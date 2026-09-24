@@ -56,10 +56,10 @@ public class DonkeyBreeder extends Worker {
 
         productivityMeasurer.reportProductivity(
             state == RESTING_IN_HOUSE ||
-                    state == GOING_OUT_TO_FEED ||
-                    state == FEEDING ||
-                    state == GOING_BACK_TO_HOUSE_AFTER_FEEDING ||
-                    state == PREPARING_DONKEY_FOR_DELIVERY
+            state == GOING_OUT_TO_FEED ||
+            state == FEEDING ||
+            state == GOING_BACK_TO_HOUSE_AFTER_FEEDING ||
+            state == PREPARING_DONKEY_FOR_DELIVERY
         );
 
         if (home instanceof DonkeyFarm donkeyFarm) {
