@@ -47,8 +47,9 @@ public class SoundLst {
     public static final int SHEEP = 36;
     public static final int DUCK_QUACK = 37;
     public static final int FIRE = 38;
-    public static final int UNKNOWN_0 = 39; // fire? wind?
-    public static final int UNKNOWN_1 = 40; // heavy fire? heavy wind? heavy water?
+    public static final int TREE_RUSTLING_1 = 39; // ???
+    public static final int TREE_RUSTLING_2 = 40; // ???
+    public static final int TREE_RUSTLING_3 = 41; // ???
 
     public static final int FIGHTING_HIT_0 = 42;
 

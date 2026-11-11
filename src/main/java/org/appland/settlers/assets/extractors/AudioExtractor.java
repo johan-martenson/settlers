@@ -62,7 +62,6 @@ public class AudioExtractor {
         debugPrint("ACTION: place the music files in audio/song[0-9].mp3");
 
         // Extract each individual sound
-        LstDecoder.debug = true;
         var gameResources = LstDecoder.loadLstFile(fromDir + "/" + SoundLst.FILENAME, defaultPalette);
 
         debugPrint(gameResources.toString());
@@ -126,6 +125,16 @@ public class AudioExtractor {
         sounds.put(toDir + "/audio/geologist-finding.wave", SoundLst.GEOLOGIST_FOUND_ORE);
         sounds.put(toDir + "/audio/new-message.wave", SoundLst.MILITARY_BUILDING_OCCUPIED);
         sounds.put(toDir + "/audio/new-message.wave", SoundLst.NEW_MESSAGE);
+
+        sounds.put(toDir + "/audio/tree-rustling-1.wave", SoundLst.TREE_RUSTLING_1);
+        sounds.put(toDir + "/audio/tree-rustling-2.wave", SoundLst.TREE_RUSTLING_2);
+        sounds.put(toDir + "/audio/tree-rustling-3.wave", SoundLst.TREE_RUSTLING_3);
+
+        sounds.put(toDir + "/audio/bird-chirping-1.wave", SoundLst.BIRD_0);
+        sounds.put(toDir + "/audio/bird-chirping-2.wave", SoundLst.BIRD_1);
+        sounds.put(toDir + "/audio/bird-chirping-3.wave", SoundLst.BIRD_2);
+        sounds.put(toDir + "/audio/bird-chirping-4.wave", SoundLst.BIRD_3);
+        sounds.put(toDir + "/audio/bird-chirping-5.wave", SoundLst.BIRD_4);
 
         // TODO: add additional sounds
         // TODO: verify that the offset remains correct. Brewer has sound 51?

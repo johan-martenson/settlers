@@ -174,6 +174,16 @@ public class UIElementsImageCollection {
                         .toList()
         );
 
+        imageBoard.placeImagesAsRow(
+                uiElements.entrySet().stream()
+                        .map(entry -> ImageBoard.makeImagePathPair(
+                                ImageUtils.scaleTo2x(entry.getValue()),
+                                "icons",
+                                entry.getKey().name().toUpperCase()
+                        ))
+                        .toList()
+        );
+
         imageBoard.writeBoard(toDir, "image-atlas-ui-elements", palette);
     }
 

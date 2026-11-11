@@ -28,7 +28,7 @@ import static java.nio.ByteOrder.LITTLE_ENDIAN;
 
 public class DatDecoder {
 
-    private static boolean debug = true;
+    private static boolean debug = false;
 
     /**
      * Prints debug information if the debug mode is active.

@@ -604,19 +604,26 @@ public class WebsocketApi implements PlayerGameViewMonitor,
                     var roomId = (String) roomIdObj;
 
                     if (roomId.startsWith("game-")) {
-                        var map = ((GameResource) idManager.getObject(roomId.substring("game-".length()))).getGameMap();
+                        var gameId = roomId.substring("game-".length());
+                        var gameResource = (GameResource) idManager.getObject(gameId);
 
-                        synchronized (ChatManager.class) {
-                            var msg = new JSONObject(Map.of(
-                                    "requestId", jsonBody.get("requestId"),
-                                    "chatHistory", jsonUtils.chatMessagesToRoomToJson(ChatManager.getChatHistoryForGame(map), roomId)
-                            ));
+                        if (gameResource.isStarted()) {
+                            var map = ((GameResource) idManager.getObject(roomId.substring("game-".length()))).getGameMap();
 
-                            sendToSession(session,
-                                    new JSONObject(Map.of(
-                                            "requestId", jsonBody.get("requestId"),
-                                            "chatHistory", jsonUtils.chatMessagesToRoomToJson(ChatManager.getChatHistoryForGame(map), roomId)
-                                    )));
+                            synchronized (ChatManager.class) {
+                                sendToSession(session,
+                                        new JSONObject(Map.of(
+                                                "requestId", jsonBody.get("requestId"),
+                                                "chatHistory", jsonUtils.chatMessagesToRoomToJson(ChatManager.getChatHistoryForGame(map), roomId)
+                                        )));
+                            }
+                        } else {
+                            synchronized (ChatManager.class) {
+                                sendToSession(session, new JSONObject(Map.of(
+                                        "requestId", jsonBody.get("requestId"),
+                                        "chatHistory", jsonUtils.chatMessagesToRoomToJson(ChatManager.getChatHistoryForRoom(roomId), roomId)
+                                )));
+                            }
                         }
                     } else {
                         synchronized (ChatManager.class) {
@@ -637,11 +644,6 @@ public class WebsocketApi implements PlayerGameViewMonitor,
                     var map = ((GameResource) idManager.getObject(roomId.substring("game-".length()))).getGameMap();
 
                     synchronized (ChatManager.class) {
-                        var msg = new JSONObject(Map.of(
-                                "requestId", jsonBody.get("requestId"),
-                                "chatHistory", jsonUtils.chatMessagesToRoomToJson(ChatManager.getChatHistoryForGame(map), roomId)
-                        ));
-
                         sendToSession(session,
                                 new JSONObject(Map.of(
                                         "requestId", jsonBody.get("requestId"),
@@ -682,9 +684,21 @@ public class WebsocketApi implements PlayerGameViewMonitor,
 
                                     if (roomIdString.startsWith("game-")) {
                                         var gameResource = (GameResource) idManager.getObject(roomIdString.substring(5));
-                                        ChatManager.addMessageListenerForGame(gameResource.getGameMap(), this);
+
+                                        if (gameResource.isStarted()) {
+                                            ChatManager.addMessageListenerForGame(gameResource.getGameMap(), this);
+
+                                            System.out.println("Listening to started game");
+                                        } else {
+                                            ChatManager.addMessageListenerForRoom(roomIdString, this);
+
+                                            System.out.println("Listening to room representing game " + roomIdString);
+                                        }
+
                                     } else {
                                         ChatManager.addMessageListenerForRoom((String) roomId, this);
+
+                                        System.out.println("Listening to room " + roomIdString);
                                     }
                                 }
 
@@ -702,22 +716,29 @@ public class WebsocketApi implements PlayerGameViewMonitor,
                 var chatMessage = (String) jsonBody.get("text");
                 var player = (Player) idManager.getObject((String) jsonBody.get("from"));
 
-                // Sending to a game uses one API while sending to another room uses another API
-                // Messages to a game starts with "game-".
+                /*
+                Sending to a game uses one API while sending to another room uses another API. Messages to a
+                game starts with "game-".
+
+                Messages to a game are sent to the GameMap instance. Before the game is created there is no
+                instance yet, so instead send to the room with the id "game-<id...>"
+                 */
 
                 if (roomId.startsWith("game-")) {
                     var game = (GameResource) idManager.getObject(roomId.substring(5));
 
-                    synchronized (ChatManager.class) {
-                        ChatManager.sendChatToGame(chatMessage, player, game.getGameMap());
+                    if (game.isStarted()) {
+                        synchronized (ChatManager.class) {
+                            ChatManager.sendChatToGame(chatMessage, player, game.getGameMap());
+                        }
+                    } else {
+                        synchronized (ChatManager.class) {
+                            ChatManager.sendChatToRoom(roomId, chatMessage, player);
+                        }
                     }
                 } else {
                     synchronized (ChatManager.class) {
-                        ChatManager.sendChatToRoom(
-                                roomId,
-                                chatMessage,
-                                (Player) idManager.getObject((String) jsonBody.get("from"))
-                        );
+                        ChatManager.sendChatToRoom(roomId, chatMessage, player);
                     }
                 }
             }
