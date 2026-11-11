@@ -1,6 +1,8 @@
 package org.appland.settlers.fuzzing;
 
 import org.appland.settlers.assets.Nation;
+import org.appland.settlers.chat.ChatManager;
+import org.appland.settlers.computer.util.GamePlay;
 import org.appland.settlers.maps.MapFile;
 import org.appland.settlers.maps.MapLoader;
 import org.appland.settlers.model.AttackStrength;
@@ -9,6 +11,8 @@ import org.appland.settlers.model.GameMap;
 import org.appland.settlers.model.InvalidUserActionException;
 import org.appland.settlers.model.Material;
 import org.appland.settlers.model.Player;
+import org.appland.settlers.model.PlayerChangeListener;
+import org.appland.settlers.model.PlayerGameViewMonitor;
 import org.appland.settlers.model.PlayerColor;
 import org.appland.settlers.model.PlayerType;
 import org.appland.settlers.model.Point;
@@ -33,6 +37,8 @@ import org.appland.settlers.model.buildings.GuardHouse;
 import org.appland.settlers.model.buildings.Headquarter;
 import org.appland.settlers.model.buildings.HunterHut;
 import org.appland.settlers.model.buildings.IronMine;
+import org.appland.settlers.model.buildings.IronSmelter;
+import org.appland.settlers.model.buildings.Metalworks;
 import org.appland.settlers.model.buildings.Mill;
 import org.appland.settlers.model.buildings.Mint;
 import org.appland.settlers.model.buildings.PigFarm;
@@ -43,6 +49,9 @@ import org.appland.settlers.model.buildings.Storehouse;
 import org.appland.settlers.model.buildings.WatchTower;
 import org.appland.settlers.model.buildings.Well;
 import org.appland.settlers.model.buildings.Woodcutter;
+import org.appland.settlers.model.actors.Rank;
+import org.appland.settlers.model.messages.Message;
+import org.appland.settlers.model.statistics.StatisticsListener;
 import org.appland.settlers.utils.TestCaseGenerator;
 
 import java.io.EOFException;
@@ -51,7 +60,9 @@ import java.io.FileInputStream;
 import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Hello world!
@@ -74,7 +85,29 @@ public class SettlersModelDriver {
     private static final Map<Integer, Class<? extends Building>> buildingClassMap = new HashMap<>();
     private static final Map<Integer, Vegetation> vegetationMap = new HashMap<>();
     private static final TestCaseGenerator testCaseGenerator = new TestCaseGenerator();
-    private static final int NUMBER_COMMANDS = 43;
+    private static final int NUMBER_COMMANDS = 81;
+    private static final PlayerChangeListener playerChangeListener = player -> {};
+    private static final PlayerGameViewMonitor playerGameViewMonitor = (player, changes) -> {};
+    private static final StatisticsListener statisticsListener = new StatisticsListener() {
+        @Override
+        public void buildingStatisticsChanged(Building building) { }
+
+        @Override
+        public void generalStatisticsChanged(Player player) { }
+    };
+    private static final Set<Player> playersWithChatListener = new HashSet<>();
+    private static final Set<String> roomsWithChatListener = new HashSet<>();
+    private static boolean listeningToGameChat;
+    private static final ChatManager.ChatListener chatListener = new ChatManager.ChatListener() {
+        @Override
+        public void newMessageForPlayer(ChatManager.ChatMessage message, Player player) { }
+
+        @Override
+        public void newMessageForRoom(ChatManager.ChatMessage message, String roomId) { }
+
+        @Override
+        public void newMessageForGame(ChatManager.ChatMessage message, GameMap game) { }
+    };
 
     public static void main(String[] args) throws Exception {
 
@@ -130,13 +163,6 @@ public class SettlersModelDriver {
         var map = mapLoader.convertMapFileToGameMap(mapFile);
 
         map.setPlayers(players);
-
-        // Start monitoring for each player
-        for (var player : players) {
-            player.monitorGameView((player1, gameChangesList) -> {
-
-            });
-        }
 
         // Execute the commands from the input file
         var arguments = new ArgumentsHandler(inputStream);
@@ -242,6 +268,7 @@ public class SettlersModelDriver {
                         break;
                     case 31: // CANCEL EVACUATION BY INDEX
                         cancelEvacuationByIndex(map, arguments);
+                        break;
                     case 32: // STOP RECEIVING COINS
                         stopReceivingCoins(map, arguments);
                         break;
@@ -274,6 +301,120 @@ public class SettlersModelDriver {
                         break;
                     case 42: // BUILD ROAD AUTOMATIC BY INDEX
                         buildRoadAutomaticByIndex(map, arguments);
+                        break;
+                    case 43: // ALLOW DELIVERY OF MATERIAL
+                        allowMaterial(map, arguments, false);
+                        break;
+                    case 44: // STOP SENDING OUT MATERIAL
+                        allowMaterial(map, arguments, true);
+                        break;
+                    case 45: // SET TOOL PRODUCTION PRIORITY
+                        setToolProductionPriority(map, arguments);
+                        break;
+                    case 46: // LISTEN TO PLAYER
+                        listenToPlayer(map, arguments, true);
+                        break;
+                    case 47: // STOP LISTENING TO PLAYER
+                        listenToPlayer(map, arguments, false);
+                        break;
+                    case 48: // LISTEN TO STATISTICS
+                        listenToStatistics(map, arguments, true);
+                        break;
+                    case 49: // STOP LISTENING TO STATISTICS
+                        listenToStatistics(map, arguments, false);
+                        break;
+                    case 50: // LISTEN TO PLAYER CHAT MESSAGES
+                        listenToChatMessages(map, arguments, true);
+                        break;
+                    case 51: // STOP LISTENING TO PLAYER CHAT MESSAGES
+                        listenToChatMessages(map, arguments, false);
+                        break;
+                    case 52: // START MONITORING GAME VIEW
+                        monitorGameView(map, arguments, true);
+                        break;
+                    case 53: // STOP MONITORING GAME VIEW
+                        monitorGameView(map, arguments, false);
+                        break;
+                    case 54: // START DETAILED MONITORING
+                        detailedMonitoring(map, arguments, true);
+                        break;
+                    case 55: // STOP DETAILED MONITORING
+                        detailedMonitoring(map, arguments, false);
+                        break;
+                    case 56: // SET SOLDIERS AVAILABLE FOR ATTACK
+                        setMilitarySetting(map, arguments, 0);
+                        break;
+                    case 57: // SET MILITARY POPULATION CLOSE TO BORDER
+                        setMilitarySetting(map, arguments, 1);
+                        break;
+                    case 58: // SET MILITARY POPULATION CLOSER TO BORDER
+                        setMilitarySetting(map, arguments, 2);
+                        break;
+                    case 59: // SET MILITARY POPULATION FAR FROM BORDER
+                        setMilitarySetting(map, arguments, 3);
+                        break;
+                    case 60: // SET DEFENSE FROM SURROUNDING BUILDINGS
+                        setMilitarySetting(map, arguments, 4);
+                        break;
+                    case 61: // SET DEFENSE STRENGTH
+                        setMilitarySetting(map, arguments, 5);
+                        break;
+                    case 62: // SET STRENGTH WHEN POPULATING MILITARY BUILDINGS
+                        setMilitarySetting(map, arguments, 6);
+                        break;
+                    case 63: // SET RESERVED SOLDIERS IN HEADQUARTERS
+                        setReservedSoldiers(map, arguments);
+                        break;
+                    case 64: // SET IRON BAR QUOTAS
+                        setQuotaFamily(map, arguments, 0);
+                        break;
+                    case 65: // SET PLANK QUOTAS
+                        setQuotaFamily(map, arguments, 1);
+                        break;
+                    case 66: // SET WATER QUOTAS
+                        setQuotaFamily(map, arguments, 2);
+                        break;
+                    case 67: // SET WHEAT QUOTAS
+                        setQuotaFamily(map, arguments, 3);
+                        break;
+                    case 68: // REMOVE ALL MESSAGES
+                        removeMessages(map, arguments, false);
+                        break;
+                    case 69: // REMOVE A MESSAGE
+                        removeMessages(map, arguments, true);
+                        break;
+                    case 70: // MARK A MESSAGE READ
+                        markMessageRead(map, arguments);
+                        break;
+                    case 71: // PLACE CONNECTION
+                        placeConnection(map, arguments);
+                        break;
+                    case 72: // PLACE FLAG AND ROAD
+                        placeFlagAndRoad(map, arguments);
+                        break;
+                    case 73: // GET TRANSPORT PRIORITY
+                        getTransportPriority(map, arguments);
+                        break;
+                    case 74: // GET STATISTICS
+                        getStatistics(map, arguments);
+                        break;
+                    case 75: // GET TOOL PRODUCTION PRIORITIES
+                        getToolProductionPriorities(map, arguments);
+                        break;
+                    case 76: // GET MILITARY SETTINGS
+                        getMilitarySettings(map, arguments);
+                        break;
+                    case 77: // GET PRODUCTION QUOTAS
+                        getProductionQuotas(map, arguments);
+                        break;
+                    case 78: // FIND NEW ROAD
+                        findNewRoad(map, arguments);
+                        break;
+                    case 79: // INFORMATION ON POINTS
+                        getPointInformation(map, arguments);
+                        break;
+                    case 80: // FLAG DEBUG INFORMATION
+                        getFlagDebugInformation(map, arguments);
                         break;
                     default:
                         System.out.println("CAN'T HANDLE: '" + commandIndex + "'");
@@ -323,6 +464,384 @@ public class SettlersModelDriver {
         testCaseGenerator.recordStopStorageOfMaterial(building, material);
 
         ((Storehouse) building).blockDeliveryOfMaterial(material);
+    }
+
+    private static void allowMaterial(GameMap map, ArgumentsHandler arguments, boolean stopSendingOut) throws SettlersModelDriverException {
+        Building building;
+        Material material;
+
+        try {
+            building = arguments.getBuildingFromChar(map);
+            material = arguments.getMaterialFromChar();
+
+            if (!(building instanceof Storehouse storehouse)) {
+                throw new SettlersModelDriverException();
+            }
+
+            if (stopSendingOut) {
+                storehouse.stopPushingOut(material);
+            } else {
+                storehouse.allowDeliveryOfMaterial(material);
+            }
+        } catch (SettlersModelDriverException e) {
+            throw e;
+        } catch (Throwable t) {
+            throw new SettlersModelDriverException();
+        }
+    }
+
+    private static void setToolProductionPriority(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException, InvalidUserActionException {
+        Player player;
+        Material tool;
+        int priority;
+
+        try {
+            player = arguments.getPlayerFromChar(map);
+            tool = Material.TOOLS.get(arguments.getUnsignedIntFor1Chars() % Material.TOOLS.size());
+            priority = arguments.getUnsignedIntFor1Chars();
+        } catch (Throwable t) {
+            throw new SettlersModelDriverException();
+        }
+
+        player.setProductionQuotaForTool(tool, priority);
+    }
+
+    private static Player getPlayer(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException {
+        try {
+            return arguments.getPlayerFromChar(map);
+        } catch (Throwable t) {
+            throw new SettlersModelDriverException();
+        }
+    }
+
+    private static void listenToPlayer(GameMap map, ArgumentsHandler arguments, boolean listen) throws SettlersModelDriverException {
+        var player = getPlayer(map, arguments);
+
+        if (listen) {
+            player.addPlayerChangeListener(playerChangeListener);
+        } else {
+            player.removePlayerChangeListener(playerChangeListener);
+        }
+    }
+
+    private static void listenToStatistics(GameMap map, ArgumentsHandler arguments, boolean listen) throws SettlersModelDriverException {
+        var player = getPlayer(map, arguments);
+        var manager = map.getStatisticsManager();
+
+        if (listen) {
+            manager.addListener(statisticsListener);
+        } else {
+            manager.removeListener(statisticsListener);
+        }
+    }
+
+    private static void listenToChatMessages(GameMap map, ArgumentsHandler arguments, boolean listen) throws SettlersModelDriverException {
+        try {
+            int target = arguments.getUnsignedIntFor1Chars() % 3;
+
+            synchronized (ChatManager.class) {
+                if (target == 0) {
+                    var player = arguments.getPlayerFromChar(map);
+
+                    if (listen && playersWithChatListener.add(player)) {
+                        ChatManager.addMessageListenerForPlayer(player, chatListener);
+                    } else if (!listen && playersWithChatListener.remove(player)) {
+                        ChatManager.removeMessageListenerForPlayer(player, chatListener);
+                    }
+                } else if (target == 1) {
+                    var roomId = "fuzz-room-" + arguments.getUnsignedIntFor1Chars();
+
+                    if (listen && roomsWithChatListener.add(roomId)) {
+                        ChatManager.addMessageListenerForRoom(roomId, chatListener);
+                    } else if (!listen && roomsWithChatListener.remove(roomId)) {
+                        ChatManager.removeMessageListenerForRoom(roomId, chatListener);
+                    }
+                } else if (listen != listeningToGameChat) {
+                    if (listen) {
+                        ChatManager.addMessageListenerForGame(map, chatListener);
+                    } else {
+                        ChatManager.removeMessageListenerForGame(map, chatListener);
+                    }
+
+                    listeningToGameChat = listen;
+                }
+            }
+        } catch (Throwable t) {
+            throw new SettlersModelDriverException();
+        }
+    }
+
+    private static void monitorGameView(GameMap map, ArgumentsHandler arguments, boolean listen) throws SettlersModelDriverException {
+        var player = getPlayer(map, arguments);
+
+        if (listen) {
+            player.monitorGameView(playerGameViewMonitor);
+        } else {
+            player.stopMonitoringGameView(playerGameViewMonitor);
+        }
+    }
+
+    private static void detailedMonitoring(GameMap map, ArgumentsHandler arguments, boolean listen) throws SettlersModelDriverException {
+        var player = getPlayer(map, arguments);
+
+        try {
+            if (arguments.getUnsignedIntFor1Chars() % 2 == 0) {
+                var building = arguments.getBuildingFromChar(map);
+
+                if (listen) {
+                    player.addDetailedMonitoring(building);
+                } else {
+                    player.removeDetailedMonitoring(building);
+                }
+            } else {
+                var flag = arguments.getFlagFromChar(map);
+
+                if (listen) {
+                    player.addDetailedMonitoring(flag);
+                } else {
+                    player.removeDetailedMonitoring(flag);
+                }
+            }
+        } catch (Throwable t) {
+            throw new SettlersModelDriverException();
+        }
+    }
+
+    private static int getBoundedValue(ArgumentsHandler arguments) throws Exception {
+        return arguments.getUnsignedIntFor1Chars() % 11;
+    }
+
+    private static void setMilitarySetting(GameMap map, ArgumentsHandler arguments, int setting) throws SettlersModelDriverException, InvalidUserActionException {
+        Player player;
+        int value;
+
+        try {
+            player = arguments.getPlayerFromChar(map);
+            value = getBoundedValue(arguments);
+        } catch (Throwable t) {
+            throw new SettlersModelDriverException();
+        }
+
+        switch (setting) {
+            case 0 -> player.setAmountOfSoldiersAvailableForAttack(value);
+            case 1 -> player.setAmountOfSoldiersWhenPopulatingCloseToBorder(value);
+            case 2 -> player.setAmountOfSoldiersWhenPopulatingAwayFromBorder(value);
+            case 3 -> player.setAmountOfSoldiersWhenPopulatingFarFromBorder(value);
+            case 4 -> player.setDefenseFromSurroundingBuildings(value);
+            case 5 -> player.setDefenseStrength(value);
+            case 6 -> player.setStrengthOfSoldiersPopulatingBuildings(value);
+            default -> throw new IllegalArgumentException("Unknown military setting: " + setting);
+        }
+    }
+
+    private static void setReservedSoldiers(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException {
+        Player player;
+        Rank rank;
+        int amount;
+
+        try {
+            player = arguments.getPlayerFromChar(map);
+            rank = Rank.values()[arguments.getUnsignedIntFor1Chars() % Rank.values().length];
+            amount = arguments.getUnsignedIntFor1Chars();
+        } catch (Throwable t) {
+            throw new SettlersModelDriverException();
+        }
+
+        player.getHeadquarter()
+                .filter(Headquarter.class::isInstance)
+                .map(Headquarter.class::cast)
+                .ifPresent(headquarter -> headquarter.setReservedSoldiers(rank, amount));
+    }
+
+    private static void setQuotaFamily(GameMap map, ArgumentsHandler arguments, int family) throws SettlersModelDriverException, InvalidUserActionException {
+        Player player;
+        int[] quotas = new int[4];
+
+        try {
+            player = arguments.getPlayerFromChar(map);
+
+            for (int i = 0; i < quotas.length; i++) {
+                quotas[i] = getBoundedValue(arguments);
+            }
+        } catch (Throwable t) {
+            throw new SettlersModelDriverException();
+        }
+
+        switch (family) {
+            case 0 -> {
+                player.setIronBarQuota(Armory.class, quotas[0]);
+                player.setIronBarQuota(Metalworks.class, quotas[1]);
+            }
+            case 1 -> {
+                player.setConstructionPlankQuota(quotas[0]);
+                player.setShipyardPlankQuota(quotas[1]);
+                player.setMetalworksPlankQuota(quotas[2]);
+            }
+            case 2 -> {
+                player.setWaterQuota(DonkeyFarm.class, quotas[0]);
+                player.setWaterQuota(PigFarm.class, quotas[1]);
+                player.setWaterQuota(Bakery.class, quotas[2]);
+                player.setWaterQuota(Brewery.class, quotas[3]);
+            }
+            case 3 -> {
+                player.setWheatQuota(DonkeyFarm.class, quotas[0]);
+                player.setWheatQuota(PigFarm.class, quotas[1]);
+                player.setWheatQuota(Mill.class, quotas[2]);
+                player.setWheatQuota(Brewery.class, quotas[3]);
+            }
+            default -> throw new IllegalArgumentException("Unknown quota family: " + family);
+        }
+    }
+
+    private static void removeMessages(GameMap map, ArgumentsHandler arguments, boolean oneMessage) throws SettlersModelDriverException {
+        Player player;
+
+        try {
+            player = arguments.getPlayerFromChar(map);
+
+            if (oneMessage) {
+                var messages = player.getMessages();
+
+                if (messages.isEmpty()) {
+                    return;
+                }
+
+                player.removeMessage(messages.get(arguments.getUnsignedIntFor1Chars() % messages.size()));
+            } else {
+                player.getMessages().stream().toList().forEach(player::removeMessage);
+            }
+        } catch (Throwable t) {
+            throw new SettlersModelDriverException();
+        }
+    }
+
+    private static void markMessageRead(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException {
+        try {
+            var player = arguments.getPlayerFromChar(map);
+            var messages = player.getMessages();
+
+            if (!messages.isEmpty()) {
+                Message message = messages.get(arguments.getUnsignedIntFor1Chars() % messages.size());
+                player.markMessageAsRead(message);
+            }
+        } catch (Throwable t) {
+            throw new SettlersModelDriverException();
+        }
+    }
+
+    private static void placeConnection(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException, InvalidUserActionException {
+        try {
+            var player = arguments.getPlayerFromChar(map);
+            var from = arguments.getPointByIndex(map);
+            var to = arguments.getPointByIndex(map);
+            GamePlay.connectToPointByRoad(from, to, player, 0.5);
+        } catch (InvalidUserActionException e) {
+            throw e;
+        } catch (Throwable t) {
+            throw new SettlersModelDriverException();
+        }
+    }
+
+    private static void placeFlagAndRoad(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException, InvalidUserActionException {
+        try {
+            var player = arguments.getPlayerFromChar(map);
+            var flagPoint = arguments.getPointForChars();
+            int numberOfPoints = arguments.getUnsignedIntFor1Chars();
+            var roadPoints = new ArrayList<Point>();
+
+            for (int i = 0; i < numberOfPoints; i++) {
+                roadPoints.add(arguments.getPointForChars());
+            }
+
+            map.placeFlag(player, flagPoint);
+            map.placeRoad(player, roadPoints);
+        } catch (InvalidUserActionException e) {
+            throw e;
+        } catch (Throwable t) {
+            throw new SettlersModelDriverException();
+        }
+    }
+
+    private static void getTransportPriority(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException {
+        var player = getPlayer(map, arguments);
+        player.getTransportPriorities();
+    }
+
+    private static void getStatistics(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException {
+        map.getStatisticsManager().getPlayerStatistics(getPlayer(map, arguments));
+    }
+
+    private static void getToolProductionPriorities(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException {
+        var player = getPlayer(map, arguments);
+        Material.TOOLS.forEach(player::getProductionQuotaForTool);
+    }
+
+    private static void getMilitarySettings(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException {
+        var player = getPlayer(map, arguments);
+        player.getAmountOfSoldiersAvailableForAttack();
+        player.getAmountOfSoldiersWhenPopulatingCloseToBorder();
+        player.getAmountOfSoldiersWhenPopulatingAwayFromBorder();
+        player.getAmountOfSoldiersWhenPopulatingFarFromBorder();
+        player.getDefenseFromSurroundingBuildings();
+        player.getDefenseStrength();
+        player.getStrengthOfSoldiersPopulatingBuildings();
+    }
+
+    private static void getProductionQuotas(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException {
+        var player = getPlayer(map, arguments);
+        player.getIronBarQuota(Armory.class);
+        player.getIronBarQuota(Metalworks.class);
+        player.getConstructionPlankQuota();
+        player.getShipyardPlankQuota();
+        player.getMetalworksPlankQuota();
+        player.getWaterQuota(DonkeyFarm.class);
+        player.getWaterQuota(PigFarm.class);
+        player.getWaterQuota(Bakery.class);
+        player.getWaterQuota(Brewery.class);
+        player.getWheatQuota(DonkeyFarm.class);
+        player.getWheatQuota(PigFarm.class);
+        player.getWheatQuota(Mill.class);
+        player.getWheatQuota(Brewery.class);
+        player.getFoodQuota(IronMine.class);
+        player.getFoodQuota(CoalMine.class);
+        player.getFoodQuota(GoldMine.class);
+        player.getFoodQuota(GraniteMine.class);
+        player.getCoalQuota(Mint.class);
+        player.getCoalQuota(Armory.class);
+        player.getCoalQuota(IronSmelter.class);
+    }
+
+    private static void findNewRoad(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException {
+        try {
+            var player = arguments.getPlayerFromChar(map);
+            var from = arguments.getPointForChars();
+            var to = arguments.getPointForChars();
+            map.findAutoSelectedRoad(player, from, to, null);
+        } catch (Throwable t) {
+            throw new SettlersModelDriverException();
+        }
+    }
+
+    private static void getPointInformation(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException {
+        try {
+            arguments.getPlayerFromChar(map);
+            int numberOfPoints = arguments.getUnsignedIntFor1Chars();
+
+            for (int i = 0; i < numberOfPoints; i++) {
+                map.getMapPoint(arguments.getPointForChars());
+            }
+        } catch (Throwable t) {
+            throw new SettlersModelDriverException();
+        }
+    }
+
+    private static void getFlagDebugInformation(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException {
+        try {
+            arguments.getPlayerFromChar(map);
+            arguments.getFlagFromChar(map).getPosition();
+        } catch (Throwable t) {
+            throw new SettlersModelDriverException();
+        }
     }
 
     private static void stopStorageOfMaterialByIndex(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException {
