@@ -195,7 +195,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
     private final Map<GameMap, Set<Session>> statisticsListeners = new HashMap<>();
     private final Map<Player, Set<Session>> playerListeners = new HashMap<>();
     private final Map<Session, Set<String>> detailedMonitoringIds = new HashMap<>();
-    private final Map<Session, Set<Player>> chatPlayerListeners = new HashMap<>();
+    private final Map<Player, Set<Session>> chatPlayerListeners = new HashMap<>();
     private final Map<Command, CommandHandler> commandHandlers = Map.ofEntries(
             Map.entry(BLOCK_MATERIAL, this::handleBlockMaterial),
             Map.entry(ALLOW_MATERIAL, this::handleAllowMaterial),
@@ -298,7 +298,6 @@ public class WebsocketApi implements PlayerGameViewMonitor,
             Map.entry(MARK_GAME_MESSAGES_READ, this::handleMarkGameMessagesRead),
             Map.entry(CHEAT, this::handleCheat)
     );
-
 
     @FunctionalInterface
     interface CommandHandler {
@@ -618,19 +617,17 @@ public class WebsocketApi implements PlayerGameViewMonitor,
             var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
 
             synchronized (chatPlayerListeners) {
-                var listeners = chatPlayerListeners.get(session);
+                var listeners = chatPlayerListeners.get(player);
 
                 if (listeners != null) {
-                    listeners.remove(player);
+                    listeners.remove(session);
 
                     if (listeners.isEmpty()) {
-                        chatPlayerListeners.remove(session);
-                    }
-                }
+                        chatPlayerListeners.remove(player);
 
-                if (chatPlayerListeners.values().stream().noneMatch(v -> v.contains(player))) {
-                    synchronized (ChatManager.class) {
-                        ChatManager.removeMessageListenerForPlayer(player, this);
+                        synchronized (ChatManager.class) {
+                            ChatManager.removeMessageListenerForPlayer(player, this);
+                        }
                     }
                 }
             }
@@ -651,27 +648,27 @@ public class WebsocketApi implements PlayerGameViewMonitor,
                                     chatRoomListeners.remove(roomIdString);
                                 }
                             }
-                        }
 
-                        synchronized (ChatManager.class) {
                             if (!chatRoomListeners.containsKey(roomIdString)) {
-                                if (roomIdString.startsWith("game-")) {
-                                    var gameResource = (GameResource) idManager.getObject(roomIdString.substring(5));
+                                synchronized (ChatManager.class) {
+                                    if (roomIdString.startsWith("game-")) {
+                                        var gameResource = (GameResource) idManager.getObject(roomIdString.substring(5));
 
-                                    if (gameResource.isStarted()) {
-                                        ChatManager.removeMessageListenerForGame(gameResource.getGameMap(), this);
+                                        if (gameResource.isStarted()) {
+                                            ChatManager.removeMessageListenerForGame(gameResource.getGameMap(), this);
 
-                                        System.out.println("Stopped listening to started game");
+                                            System.out.println("Stopped listening to started game");
+                                        } else {
+                                            ChatManager.removeMessageListenerForRoom(roomIdString, this);
+
+                                            System.out.println("Stopped listening to room representing game " + roomIdString);
+                                        }
+
                                     } else {
-                                        ChatManager.removeMessageListenerForRoom(roomIdString, this);
+                                        ChatManager.removeMessageListenerForRoom((String) roomId, this);
 
-                                        System.out.println("Stopped listening to room representing game " + roomIdString);
+                                        System.out.println("Stopped listening to room " + roomIdString);
                                     }
-
-                                } else {
-                                    ChatManager.removeMessageListenerForRoom((String) roomId, this);
-
-                                    System.out.println("Stopped listening to room " + roomIdString);
                                 }
                             }
                         }
@@ -683,16 +680,16 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         if (jsonBody.containsKey("playerId")) {
             var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
 
-            synchronized (chatPlayerListeners) {
-                if (chatPlayerListeners.values().stream().noneMatch(v -> v.contains(player))) {
-                    synchronized (ChatManager.class) {
+            synchronized (ChatManager.class) {
+                synchronized (chatPlayerListeners) {
+                    var listeners = chatPlayerListeners.computeIfAbsent(player, k -> new HashSet<>());
+
+                    if (listeners.isEmpty()) {
                         ChatManager.addMessageListenerForPlayer(player, this);
                     }
-                }
 
-                chatPlayerListeners
-                        .computeIfAbsent(session, k -> new HashSet<>())
-                        .add(player);
+                    listeners.add(session);
+                }
             }
         }
 
@@ -1924,11 +1921,17 @@ public class WebsocketApi implements PlayerGameViewMonitor,
     public void newMessageForPlayer(ChatManager.ChatMessage chatMessage, Player player) {
         System.out.println("ON NEW MESSAGE FOR PLAYER");
 
-        sendToPlayer(new JSONObject(Map.of(
-                        "type", "NEW_CHAT_MESSAGE",
-                        "chatMessage", jsonUtils.chatMessageToPlayerToJson(chatMessage, player)
-                )),
-                player);
+        List<Session> listenerSessions;
+        synchronized (chatPlayerListeners) {
+            var listeners = chatPlayerListeners.get(player);
+            listenerSessions = listeners == null ? List.of() : List.copyOf(listeners);
+        }
+
+        var message = new JSONObject(Map.of(
+                "type", "NEW_CHAT_MESSAGE",
+                "chatMessage", jsonUtils.chatMessageToPlayerToJson(chatMessage, player)
+        ));
+        listenerSessions.forEach(session -> sendToSession(session, message));
     }
 
     /**
@@ -2305,18 +2308,20 @@ public class WebsocketApi implements PlayerGameViewMonitor,
             }
         }
 
-        synchronized (ChatManager.class) {
-            synchronized (chatRoomListeners) {
-                var roomsToStopListeningTo = new ArrayList<String>();
+        synchronized (chatRoomListeners) {
+            var roomsToStopListeningTo = new ArrayList<String>();
 
-                chatRoomListeners.forEach((chatRoom, listeners) -> {
-                    listeners.remove(session);
+            chatRoomListeners.forEach((chatRoom, listeners) -> {
+                listeners.remove(session);
 
-                    if (listeners.isEmpty()) {
-                        roomsToStopListeningTo.add(chatRoom);
-                    }
-                });
+                if (listeners.isEmpty()) {
+                    roomsToStopListeningTo.add(chatRoom);
+                }
+            });
 
+            roomsToStopListeningTo.forEach(chatRoomListeners::remove);
+
+            synchronized (ChatManager.class) {
                 roomsToStopListeningTo.forEach(roomId -> {
                     ChatManager.removeMessageListenerForRoom(roomId, this);
 
@@ -2387,17 +2392,21 @@ public class WebsocketApi implements PlayerGameViewMonitor,
             player = sessionToPlayer.remove(session);
         }
 
-        synchronized (chatPlayerListeners) {
-            var playersToStopListeningTo = chatPlayerListeners.remove(session);
+        synchronized (ChatManager.class) {
+            synchronized (chatPlayerListeners) {
+                var playersToStopListeningTo = new ArrayList<Player>();
 
-            if (playersToStopListeningTo != null) {
-                synchronized (ChatManager.class) {
-                    playersToStopListeningTo.forEach(playerToStopListeningTo -> {
-                        if (chatPlayerListeners.values().stream().noneMatch(listeners -> listeners.contains(playerToStopListeningTo))) {
-                            ChatManager.removeMessageListenerForPlayer(playerToStopListeningTo, this);
-                        }
-                    });
-                }
+                chatPlayerListeners.forEach((listenedPlayer, listeners) -> {
+                    listeners.remove(session);
+
+                    if (listeners.isEmpty()) {
+                        playersToStopListeningTo.add(listenedPlayer);
+                    }
+                });
+
+                playersToStopListeningTo.forEach(chatPlayerListeners::remove);
+                playersToStopListeningTo.forEach(playerToStopListeningTo ->
+                        ChatManager.removeMessageListenerForPlayer(playerToStopListeningTo, this));
             }
         }
 

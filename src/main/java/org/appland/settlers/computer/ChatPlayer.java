@@ -83,15 +83,17 @@ public final class ChatPlayer implements GamePlayEventListener {
             return;
         }
 
-        ChatManager.sendChatToGame(
-                "%s(%s - %s)".formatted(
-                        line.text(),
-                        gamePlayEvent.name().toLowerCase(),
-                        mood.name().toLowerCase()
-                ),
-                player,
-                player.getMap()
-        );
+        synchronized (ChatManager.class) {
+            ChatManager.sendChatToGame(
+                    "%s(%s - %s)".formatted(
+                            line.text(),
+                            gamePlayEvent.name().toLowerCase(),
+                            mood.name().toLowerCase()
+                    ),
+                    player,
+                    player.getMap()
+            );
+        }
 
         var now = player.getMap().getTime();
 
