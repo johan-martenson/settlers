@@ -799,10 +799,12 @@ public class Building implements EndPoint {
     }
 
     public void evacuate() {
-        hostedSoldiers.forEach(soldier -> {
+
+        // Soldiers update the hostedSoldiers list when they leave so iterate over a copy of the list to prevent
+        // concurrent modification.
+        new ArrayList<>(hostedSoldiers).forEach(soldier -> {
             soldier.returnToStorage();
             player.reportSoldierLeftBuilding(this);
-
         });
 
         hostedSoldiers.clear();

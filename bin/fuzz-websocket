@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+
+if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
+  echo "Usage: ${0##*/} [-n WORKERS]"
+  exit 0
+fi
+
+export FUZZ_MODEL_NAME=websocket
+export FUZZ_MODEL_TARGET_CLASS=org.appland.settlers.rest.resource.SettlersWebsocketDriver
+export FUZZ_MODEL_INCLUDE_PREFIX=org.appland.settlers.model,org.appland.settlers.rest.resource
+
+exec "$script_dir/fuzz-model" "$@"

@@ -1,5 +1,6 @@
 package org.appland.settlers.fuzzing;
 
+import org.appland.settlers.maps.utils.GeometryMapping;
 import org.appland.settlers.model.Flag;
 import org.appland.settlers.model.GameMap;
 import org.appland.settlers.model.Material;
@@ -21,22 +22,12 @@ public class ArgumentsHandler {
         this.inputStream = inputStream;
     }
 
-    int getIntFor3Chars() throws SettlersModelDriverException, IOException {
-        byte[] bytes = new byte[3];
-
-        int result = inputStream.read(bytes, 0, 3);
-
-        if (result == -1) {
-            throw new EOFException();
+    int getBoundedInt(int upperBoundExclusive) throws IOException {
+        if (upperBoundExclusive <= 0) {
+            throw new IllegalArgumentException("Upper bound must be positive");
         }
 
-        var remaining = new String(bytes, StandardCharsets.ISO_8859_1);
-
-        if (remaining.length() < 3) {
-            throw new SettlersModelDriverException();
-        }
-
-        return Integer.parseInt(remaining.substring(0, 3));
+        return getUnsignedIntFor1Chars() % upperBoundExclusive;
     }
 
     int getIntFor2Chars() throws SettlersModelDriverException, IOException {
@@ -66,7 +57,7 @@ public class ArgumentsHandler {
             throw new EOFException();
         }
 
-        return Math.abs(bytes[0]);
+        return Byte.toUnsignedInt(bytes[0]);
     }
 
     public String getChar() throws IOException {
@@ -121,25 +112,19 @@ public class ArgumentsHandler {
     }
 
     public Building getBuildingFromCharByPoint(GameMap map) throws IOException {
-        var point = getPointForChars();
+        var point = getPointByIndex(map);
 
         return map.getBuildingAtPoint(point);
     }
 
+    /** Returns a valid game-map point selected from the input stream. */
     public Point getPointByIndex(GameMap map) throws IOException {
-        int pointsPerRow = map.getWidth() / 2;
+        int fileWidth = GeometryMapping.gameWidthToMapFileWidth(map.getWidth());
+        int fileHeight = GeometryMapping.gameHeightToMapFileHeight(map.getHeight());
+        int numberOfPoints = fileWidth * (fileHeight + 1);
+        int fileIndex = getUnsignedIntFor1Chars() * getUnsignedIntFor1Chars() % numberOfPoints;
+        var gamePoint = GeometryMapping.mapFileIndexToGamePoint(fileIndex, fileWidth, fileHeight);
 
-        int largeNumber = getUnsignedIntFor1Chars() * getUnsignedIntFor1Chars();
-        int amountOfPointsInMap = (pointsPerRow) * map.getHeight();
-        int index = largeNumber % amountOfPointsInMap;
-
-        int y = (int) Math.round((double)index / (double)pointsPerRow);
-        int x = largeNumber % pointsPerRow;
-
-        if (y % 2 == 0) { // TODO: needs fixing!!!
-            return new Point(x * 2, y);
-        }
-
-        return new Point(x * 2 + 1, y);
+        return new Point(gamePoint.x, gamePoint.y);
     }
 }

@@ -1,0 +1,221 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+project_dir="$(cd -- "$script_dir/.." && pwd)"
+cd "$project_dir"
+
+usage() {
+  echo "Usage: ${0##*/} [-n WORKERS]"
+}
+
+worker_override=""
+while getopts ":n:h" option; do
+  case "$option" in
+    n)
+      if [[ ! "$OPTARG" =~ ^[1-9][0-9]*$ ]]; then
+        echo "Error: -n must be a positive integer." >&2
+        usage >&2
+        exit 2
+      fi
+      worker_override="$OPTARG"
+      ;;
+    h)
+      usage
+      exit 0
+      ;;
+    :)
+      echo "Error: option -$OPTARG requires a value." >&2
+      usage >&2
+      exit 2
+      ;;
+    \?)
+      echo "Error: unknown option -$OPTARG." >&2
+      usage >&2
+      exit 2
+      ;;
+  esac
+done
+shift $((OPTIND - 1))
+if (( $# > 0 )); then
+  echo "Error: unexpected argument '$1'." >&2
+  usage >&2
+  exit 2
+fi
+
+for tool in afl-fuzz java mvn cc nc; do
+  if ! command -v "$tool" >/dev/null 2>&1; then
+    echo "Error: required command '$tool' was not found in PATH." >&2
+    exit 1
+  fi
+done
+
+if [[ "$(uname -s)" == "Darwin" ]]; then
+  core_count="$(sysctl -n hw.ncpu)"
+else
+  core_count="$(getconf _NPROCESSORS_ONLN 2>/dev/null || printf '1')"
+fi
+worker_count=$((core_count - 1))
+if (( worker_count < 1 )); then
+  worker_count=1
+fi
+if [[ -n "${FUZZ_MODEL_WORKERS:-}" ]]; then
+  if [[ ! "$FUZZ_MODEL_WORKERS" =~ ^[1-9][0-9]*$ ]]; then
+    echo "Error: FUZZ_MODEL_WORKERS must be a positive integer." >&2
+    exit 2
+  fi
+  worker_count="$FUZZ_MODEL_WORKERS"
+fi
+if [[ -n "$worker_override" ]]; then
+  worker_count="$worker_override"
+fi
+
+map_file="${SETTLERS_MODEL_MAP:-maps/WORLDS/UNTITLED.SWD}"
+if [[ "$map_file" != /* ]]; then
+  map_file="$project_dir/$map_file"
+fi
+if [[ ! -f "$map_file" ]]; then
+  echo "Error: map file '$map_file' does not exist. Set SETTLERS_MODEL_MAP to a valid .SWD file." >&2
+  exit 1
+fi
+export SETTLERS_MODEL_MAP="$map_file"
+
+fuzz_name="${FUZZ_MODEL_NAME:-model}"
+target_class="${FUZZ_MODEL_TARGET_CLASS:-org.appland.settlers.fuzzing.SettlersModelDriver}"
+include_prefix="${FUZZ_MODEL_INCLUDE_PREFIX:-org.appland.settlers.model}"
+corpus_dir="${FUZZ_MODEL_CORPUS_DIR:-$project_dir/fuzzing/$fuzz_name-corpus}"
+output_dir="${FUZZ_MODEL_FINDINGS_DIR:-$project_dir/fuzzing/$fuzz_name-findings}"
+instrumented_dir="${FUZZ_MODEL_INSTRUMENTED_DIR:-$project_dir/fuzzing/$fuzz_name-instrumented}"
+metrics_dir="$output_dir/metrics"
+kelinci_dir="$project_dir/fuzzing/kelinci"
+kelinci_jar="$kelinci_dir/target/kelinci-instrumentor-jar-with-dependencies.jar"
+driver_jar="$project_dir/target/settlers-jar-with-dependencies.jar"
+interface_bin="$kelinci_dir/target/interface-$fuzz_name"
+base_port="${KELINCI_BASE_PORT:-17007}"
+kelinci_timeout_ms="${KELINCI_TIMEOUT_MS:-30000}"
+afl_timeout_ms="${FUZZ_MODEL_AFL_TIMEOUT_MS:-31000}"
+
+mkdir -p "$corpus_dir" "$output_dir" "$metrics_dir"
+if [[ ! -f "$corpus_dir/progressive-game" ]]; then
+  # Versioned setup header, FAST_FORWARD, a productive building, and another advance.
+  printf '\377\123\115\000\001\002\002\002\002\002\002\002\001\001\001\001\001\001\001\001\001\006\004\007\000\000\000\006\004\007\000\000\000\006\004' > "$corpus_dir/progressive-game"
+fi
+
+echo "Building the model driver and Kelinci instrumentor..."
+mvn -q -DskipTests package
+mvn -q -f "$kelinci_dir/pom.xml" -DskipTests package
+
+if [[ ! -f "$driver_jar" || ! -f "$kelinci_jar" ]]; then
+  echo "Error: the model driver or Kelinci instrumentor JAR was not created." >&2
+  exit 1
+fi
+
+if [[ -L "$instrumented_dir" ]]; then
+  echo "Error: refusing to replace symlink '$instrumented_dir'." >&2
+  exit 1
+fi
+rm -rf -- "$instrumented_dir"
+
+instrument_input="$project_dir/target/classes"
+instrument_log="$project_dir/fuzzing/$fuzz_name-instrumentation.log"
+instrument_arguments=(-i "$instrument_input" -o "$instrumented_dir")
+if [[ -n "$include_prefix" ]]; then
+  instrument_arguments+=(-include "$include_prefix")
+fi
+if ! java -cp "$kelinci_jar:$driver_jar" \
+    edu.cmu.sv.kelinci.instrumentor.Instrumentor \
+    "${instrument_arguments[@]}" > "$instrument_log" 2>&1; then
+  tail -n 80 "$instrument_log" >&2
+  exit 1
+fi
+
+cc -O2 -std=gnu99 -o "$interface_bin" "$kelinci_dir/fuzzerside/interface.c"
+
+echo "Starting $worker_count AFL++ workers for the $fuzz_name target."
+if [[ -z "$worker_override" && -z "${FUZZ_MODEL_WORKERS:-}" ]]; then
+  echo "Default: one fewer worker than the $core_count detected cores."
+fi
+echo "Java coverage: instrumented $include_prefix bytecode (ASM 9.11.1)."
+echo "Corpus: $corpus_dir"
+echo "Findings: $output_dir"
+echo "Gameplay metrics: $metrics_dir (snapshots every 30 seconds)"
+echo "Map: $SETTLERS_MODEL_MAP"
+
+if [[ "$(uname -s)" == "Darwin" ]]; then
+  # macOS ReportCrash can interfere with AFL++ signal handling.
+  export AFL_I_DONT_CARE_ABOUT_MISSING_CRASHES=1
+  echo "macOS ReportCrash is enabled; AFL++ crash reporting may be delayed."
+fi
+
+server_pids=()
+fuzzer_pids=()
+cleanup() {
+  local pid
+  for pid in "${fuzzer_pids[@]}" "${server_pids[@]}"; do
+    kill "$pid" >/dev/null 2>&1 || true
+  done
+  for pid in "${fuzzer_pids[@]}" "${server_pids[@]}"; do
+    wait "$pid" 2>/dev/null || true
+  done
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+java_bin="$(command -v java)"
+for ((worker = 1; worker <= worker_count; worker++)); do
+  port=$((base_port + worker))
+  server_log="$output_dir/kelinci-worker-$worker.log"
+
+  SETTLERS_FUZZ_METRICS="$metrics_dir/worker-$worker.log" \
+    "$java_bin" -cp "$instrumented_dir:$driver_jar:$kelinci_jar" \
+    edu.cmu.sv.kelinci.Kelinci -p "$port" -v 0 -t "$kelinci_timeout_ms" \
+    "$target_class" @@ \
+    > "$server_log" 2>&1 &
+  server_pids+=("$!")
+
+  ready=0
+  for _ in {1..100}; do
+    if nc -z 127.0.0.1 "$port" >/dev/null 2>&1; then
+      ready=1
+      break
+    fi
+    sleep 0.1
+  done
+  if (( ready == 0 )); then
+    echo "Error: Kelinci worker $worker did not listen on port $port." >&2
+    tail -n 40 "$server_log" >&2
+    exit 1
+  fi
+done
+
+for ((worker = 1; worker <= worker_count; worker++)); do
+  worker_id="worker-$worker"
+  worker_output_dir="$output_dir/$worker_id"
+  port=$((base_port + worker))
+
+  if [[ -d "$worker_output_dir/queue" ]]; then
+    input_option=(-i -)
+  else
+    input_option=(-i "$corpus_dir")
+  fi
+
+  if (( worker == 1 )); then
+    sync_option=(-M "$worker_id")
+  else
+    sync_option=(-S "$worker_id")
+  fi
+
+  KELINCI_DIAGNOSTICS="$output_dir/bridge-worker-$worker.log" \
+    afl-fuzz "${sync_option[@]}" "${input_option[@]}" -o "$output_dir" \
+      -t "${afl_timeout_ms}+" -- "$interface_bin" -p "$port" @@ &
+  fuzzer_pids+=("$!")
+done
+
+exit_status=0
+for fuzzer_pid in "${fuzzer_pids[@]}"; do
+  wait "$fuzzer_pid" || exit_status=1
+done
+
+exit "$exit_status"

@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+project_dir="$(cd -- "$script_dir/.." && pwd)"
+
+if (( $# > 1 )); then
+  echo "Usage: ${0##*/} [findings-directory]" >&2
+  exit 2
+fi
+
+findings_dir="${1:-$project_dir/fuzzing/model-findings}"
+if [[ "$findings_dir" != /* ]]; then
+  findings_dir="$project_dir/$findings_dir"
+fi
+
+shopt -s nullglob
+plot_files=("$findings_dir"/worker-*/plot_data)
+if (( ${#plot_files[@]} == 0 )); then
+  echo "No worker plot_data files found in '$findings_dir'." >&2
+  exit 1
+fi
+
+printf '%-12s %-20s %8s %8s %8s %10s %10s %8s %8s\n' \
+  WORKER UPDATED ELAPSED_S CYCLES CORPUS EXEC_S EXECUTIONS CRASHES HANGS
+
+for plot_file in "${plot_files[@]}"; do
+  worker="$(basename "$(dirname "$plot_file")")"
+  updated="$(date -r "$plot_file" '+%Y-%m-%d %H:%M:%S')"
+  awk -F, -v worker="$worker" -v updated="$updated" '
+    NF >= 12 && $1 !~ /^[[:space:]]*#/ {
+      for (i = 1; i <= 12; i++) {
+        gsub(/^[[:space:]]+|[[:space:]]+$/, "", $i)
+      }
+      latest = sprintf("%-12s %-20s %8s %8s %8s %10s %10s %8s %8s", \
+        worker, updated, $1, $2, $4, $11, $12, $8, $9)
+      found = 1
+    }
+    END { if (found) print latest; else exit 1 }
+  ' "$plot_file" || {
+    printf '%-12s %-20s %s\n' "$worker" "$updated" 'No progress rows yet'
+  }
+done

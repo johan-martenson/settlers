@@ -18,13 +18,14 @@ import org.appland.settlers.model.GameMap;
 import org.appland.settlers.model.InvalidUserActionException;
 import org.appland.settlers.model.Material;
 import org.appland.settlers.model.Player;
+import org.appland.settlers.model.Point;
 import org.appland.settlers.model.PlayerChangeListener;
 import org.appland.settlers.model.PlayerColor;
 import org.appland.settlers.model.PlayerGameViewMonitor;
 import org.appland.settlers.model.PlayerType;
-import org.appland.settlers.model.Point;
 import org.appland.settlers.model.ResourceLevel;
 import org.appland.settlers.model.Road;
+import org.appland.settlers.model.TransportCategory;
 import org.appland.settlers.model.actors.Rank;
 import org.appland.settlers.model.buildings.Armory;
 import org.appland.settlers.model.buildings.Bakery;
@@ -56,10 +57,12 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
+import static org.appland.settlers.rest.resource.Command.*;
 import static org.appland.settlers.rest.resource.GameResources.GAME_RESOURCES;
 import static org.appland.settlers.rest.resource.GameUtils.startGame;
 
@@ -174,6 +177,12 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         ChatManager.ChatListener,
         StatisticsListener, PlayerChangeListener {
 
+    private static final int MISSING_REQUIRED_PARAMETERS_ERROR_CODE = 1;
+    private static final int BAD_PARAMETER_VALUES_ERROR_CODE = 3;
+    private static final int HANDLER_MISSING_ERROR_CODE = 4;
+    private static final int ERROR_WHILE_EXECUTING_HANDLER_ERROR_CODE = 5;
+    private static final int INVALID_ID_FOR_DETAILED_MONITORING_ERROR = 6;
+
     private final Map<Player, Set<Session>> playerToSessions = new HashMap<>();
     private final Map<Session, Player> sessionToPlayer = new HashMap<>();
     private final JsonUtils jsonUtils = new JsonUtils(IdManager.idManager);
@@ -187,6 +196,1717 @@ public class WebsocketApi implements PlayerGameViewMonitor,
     private final Map<Player, Set<Session>> playerListeners = new HashMap<>();
     private final Map<Session, Set<String>> detailedMonitoringIds = new HashMap<>();
     private final Map<Session, Set<Player>> chatPlayerListeners = new HashMap<>();
+    private final Map<Command, CommandHandler> commandHandlers = Map.ofEntries(
+            Map.entry(BLOCK_MATERIAL, this::handleBlockMaterial),
+            Map.entry(ALLOW_MATERIAL, this::handleAllowMaterial),
+            Map.entry(SEND_OUT_MATERIAL, this::handleSendOutMaterial),
+            Map.entry(STOP_SENDING_OUT_MATERIAL, this::handleStopSendingOutMaterial),
+            Map.entry(LISTEN_TO_PLAYER, this::handleListenToPlayer),
+            Map.entry(STOP_LISTENING_TO_PLAYER, this::handleStopListeningToPlayer),
+            Map.entry(GET_TRANSPORT_PRIORITY, this::handleGetTransportPriority),
+            Map.entry(LISTEN_TO_STATISTICS, this::handleListenToStatistics),
+            Map.entry(STOP_LISTENING_TO_STATISTICS, this::handleStopListeningToStatistics),
+            Map.entry(GET_STATISTICS, this::handleGetStatistics),
+            Map.entry(GET_TERRAIN, this::handleGetTerrain),
+            Map.entry(SET_TRANSPORT_PRIORITY, this::handleSetTransportPriority),
+            Map.entry(CANCEL_EVACUATION, this::handleCancelEvacuation),
+            Map.entry(DISABLE_PROMOTIONS, this::handleDisablePromotions),
+            Map.entry(ENABLE_PROMOTIONS, this::handleEnablePromotions),
+            Map.entry(PAUSE_PRODUCTION, this::handlePauseProduction),
+            Map.entry(RESUME_PRODUCTION, this::handleResumeProduction),
+            Map.entry(DELETE_GAME, this::handleDeleteGame),
+            Map.entry(FIND_NEW_ROAD, this::handleFindNewRoad),
+            Map.entry(EVACUATE_HOUSE, this::handleEvacuateHouse),
+            Map.entry(ATTACK_HOUSE, this::handleAttackHouse),
+            Map.entry(SET_TOOL_PRODUCTION_PRIORITY, this::handleSetToolProductionPriority),
+            Map.entry(GET_TOOL_PRODUCTION_PRIORITIES, this::handleGetToolProductionPriorities),
+            Map.entry(GET_CHAT_HISTORY_FOR_ROOMS, this::handleGetChatHistoryForRooms),
+            Map.entry(GET_CHAT_HISTORY_FOR_ROOM, this::handleGetChatHistoryForRoom),
+            Map.entry(LISTEN_TO_CHAT_MESSAGES, this::handleListenToChatMessages),
+            Map.entry(STOP_LISTENING_TO_CHAT_MESSAGES, this::handleStopListeningToChatMessages),
+            Map.entry(SEND_CHAT_MESSAGE_TO_ROOM, this::handleSendChatMessageToRoom),
+            Map.entry(SET_CHEATING_ON_OFF, this::handleSetCheatingOnOff),
+            Map.entry(LISTEN_TO_GAME_LIST, this::handleListenToGameList),
+            Map.entry(STOP_LISTENING_TO_GAME_LIST, this::handleStopListeningToGameList),
+            Map.entry(LISTEN_TO_GAME_INFO, this::handleListenToGameInfo),
+            Map.entry(START_MONITORING_GAME, this::handleStartMonitoringGame),
+            Map.entry(STOP_LISTENING_TO_GAME_INFO, this::handleStopListeningToGameInfo),
+            Map.entry(CREATE_GAME, this::handleCreateGame),
+            Map.entry(GET_MAP, this::handleGetMap),
+            Map.entry(GET_MAPS, this::handleGetMaps),
+            Map.entry(GET_MAP_WITH_TERRAIN, this::handleGetMapWithTerrain),
+            Map.entry(GET_MAPS_WITH_TERRAIN, this::handleGetMapsWithTerrain),
+            Map.entry(GET_GAMES, this::handleGetGames),
+            Map.entry(UPDATE_PLAYER, this::handleUpdatePlayer),
+            Map.entry(REMOVE_PLAYER, this::handleRemovePlayer),
+            Map.entry(CREATE_PLAYER, this::handleCreatePlayer),
+            Map.entry(ADD_PLAYER_TO_GAME, this::handleAddPlayerToGame),
+            Map.entry(SET_OTHERS_CAN_JOIN, this::handleSetOthersCanJoin),
+            Map.entry(START_GAME, this::handleStartGame),
+            Map.entry(SET_MAP, this::handleSetMap),
+            Map.entry(SET_INITIAL_RESOURCES, this::handleSetInitialResources),
+            Map.entry(SET_GAME_NAME, this::handleSetGameName),
+            Map.entry(GET_GAME_INFORMATION, this::handleGetGameInformation),
+            Map.entry(UPGRADE, this::handleUpgrade),
+            Map.entry(FLAG_DEBUG_INFORMATION, this::handleFlagDebugInformation),
+            Map.entry(GET_SOLDIERS_AVAILABLE_FOR_ATTACK, this::handleGetSoldiersAvailableForAttack),
+            Map.entry(GET_POPULATE_MILITARY_FAR_FROM_BORDER, this::handleGetPopulateMilitaryFarFromBorder),
+            Map.entry(GET_POPULATE_MILITARY_CLOSER_TO_BORDER, this::handleGetPopulateMilitaryCloserToBorder),
+            Map.entry(GET_POPULATE_MILITARY_CLOSE_TO_BORDER, this::handleGetPopulateMilitaryCloseToBorder),
+            Map.entry(SET_SOLDIERS_AVAILABLE_FOR_ATTACK, this::handleSetSoldiersAvailableForAttack),
+            Map.entry(SET_MILITARY_POPULATION_CLOSE_TO_BORDER, this::handleSetMilitaryPopulationCloseToBorder),
+            Map.entry(SET_MILITARY_POPULATION_CLOSER_TO_BORDER, this::handleSetMilitaryPopulationCloserToBorder),
+            Map.entry(SET_MILITARY_POPULATION_FAR_FROM_BORDER, this::handleSetMilitaryPopulationFarFromBorder),
+            Map.entry(SET_GAME_SPEED, this::handleSetGameSpeed),
+            Map.entry(GET_MILITARY_SETTINGS, this::handleGetMilitarySettings),
+            Map.entry(GET_DEFENSE_FROM_SURROUNDING_BUILDINGS, this::handleGetDefenseFromSurroundingBuildings),
+            Map.entry(SET_DEFENSE_FROM_SURROUNDING_BUILDINGS, this::handleSetDefenseFromSurroundingBuildings),
+            Map.entry(GET_DEFENSE_STRENGTH, this::handleGetDefenseStrength),
+            Map.entry(SET_DEFENSE_STRENGTH, this::handleSetDefenseStrength),
+            Map.entry(GET_STRENGTH_WHEN_POPULATING_MILITARY_BUILDING, this::handleGetStrengthWhenPopulatingMilitaryBuilding),
+            Map.entry(SET_STRENGTH_WHEN_POPULATING_MILITARY_BUILDING, this::handleSetStrengthWhenPopulatingMilitaryBuilding),
+            Map.entry(PAUSE_GAME, this::handlePauseGame),
+            Map.entry(RESUME_GAME, this::handleResumeGame),
+            Map.entry(SET_IRON_BAR_QUOTAS, this::handleSetIronBarQuotas),
+            Map.entry(SET_PLANK_QUOTAS, this::handleSetPlankQuotas),
+            Map.entry(GET_IRON_BAR_QUOTAS, this::handleGetIronBarQuotas),
+            Map.entry(GET_WATER_QUOTAS, this::handleGetWaterQuotas),
+            Map.entry(GET_WHEAT_QUOTAS, this::handleGetWheatQuotas),
+            Map.entry(SET_WATER_QUOTAS, this::handleSetWaterQuotas),
+            Map.entry(SET_WHEAT_QUOTAS, this::handleSetWheatQuotas),
+            Map.entry(GET_FOOD_QUOTAS, this::handleGetFoodQuotas),
+            Map.entry(GET_COAL_QUOTAS, this::handleGetCoalQuotas),
+            Map.entry(SET_FOOD_QUOTAS, this::handleSetFoodQuotas),
+            Map.entry(SET_COAL_QUOTAS, this::handleSetCoalQuotas),
+            Map.entry(REMOVE_MESSAGES, this::handleRemoveMessages),
+            Map.entry(REMOVE_MESSAGE, this::handleRemoveMessage),
+            Map.entry(START_DETAILED_MONITORING, this::handleStartDetailedMonitoring),
+            Map.entry(STOP_DETAILED_MONITORING, this::handleStopDetailedMonitoring),
+            Map.entry(SET_RESERVED_IN_HEADQUARTERS, this::handleSetReservedInHeadquarters),
+            Map.entry(INFORMATION_ON_POINTS, this::handleInformationOnPoints),
+            Map.entry(FULL_SYNC, this::handleFullSync),
+            Map.entry(CALL_SCOUT, this::handleCallScout),
+            Map.entry(CALL_GEOLOGIST, this::handleCallGeologist),
+            Map.entry(PLACE_BUILDING, this::handlePlaceBuilding),
+            Map.entry(PLACE_ROAD, this::handlePlaceRoad),
+            Map.entry(PLACE_CONNECTION, this::handlePlaceConnection),
+            Map.entry(PLACE_FLAG, this::handlePlaceFlag),
+            Map.entry(PLACE_FLAG_AND_ROAD, this::handlePlaceFlagAndRoad),
+            Map.entry(REMOVE_ROAD, this::handleRemoveRoad),
+            Map.entry(REMOVE_FLAG, this::handleRemoveFlag),
+            Map.entry(REMOVE_BUILDING, this::handleRemoveBuilding),
+            Map.entry(MARK_GAME_MESSAGES_READ, this::handleMarkGameMessagesRead),
+            Map.entry(CHEAT, this::handleCheat)
+    );
+
+
+    @FunctionalInterface
+    interface CommandHandler {
+        void handle(Session session, JSONObject jsonBody) throws Exception;
+    }
+
+    // Command handlers
+    void handleSendOutMaterial(Session session, JSONObject jsonBody) throws Exception {
+        var house = (Storehouse) idManager.getObject((String) jsonBody.get("houseId"));
+        var material = jsonUtils.jsonToMaterial((String) jsonBody.get("material"));
+
+        synchronized (house.getMap()) {
+            house.pushOutAll(material);
+        }
+    }
+
+    void handleStopSendingOutMaterial(Session session, JSONObject jsonBody) throws Exception {
+        var house = (Storehouse) idManager.getObject((String) jsonBody.get("houseId"));
+        var material = jsonUtils.jsonToMaterial((String) jsonBody.get("material"));
+
+        synchronized (house.getMap()) {
+            house.stopPushingOut(material);
+        }
+    }
+
+    void handleListenToPlayer(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+
+        synchronized (playerListeners) {
+            if (!playerListeners.containsKey(player)) {
+                playerListeners.put(player, new HashSet<>());
+            }
+
+            if (playerListeners.get(player).isEmpty()) {
+                player.addPlayerChangeListener(this);
+            }
+
+            playerListeners.get(player).add(session);
+        }
+    }
+
+    void handleStopListeningToPlayer(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+
+        synchronized (playerListeners) {
+            var listeners = playerListeners.get(player);
+
+            if (listeners != null) {
+                listeners.remove(session);
+
+                if (listeners.isEmpty()) {
+                    playerListeners.remove(player);
+                    player.removePlayerChangeListener(this);
+                }
+            }
+        }
+    }
+
+    void handleGetTransportPriority(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+
+        synchronized (player.getMap()) {
+            sendToSession(session,
+                    new JSONObject(Map.of(
+                            "requestId", jsonBody.get("requestId"),
+                            "priority", jsonUtils.transportPriorityToJson(player.getTransportPriorities())
+                    )));
+        }
+    }
+
+    void handleListenToStatistics(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = player.getMap();
+
+        synchronized (map) {
+            if (statisticsListeners.getOrDefault(map, Set.of()).isEmpty()) {
+                map.getStatisticsManager().addListener(this);
+            }
+        }
+
+        synchronized (statisticsListeners) {
+            statisticsListeners.computeIfAbsent(map, k -> new HashSet<>()).add(session);
+        }
+    }
+
+    void handleStopListeningToStatistics(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = player.getMap();
+
+        synchronized (map) {
+            var listeners = statisticsListeners.get(map);
+
+            if (listeners != null) {
+                listeners.remove(session);
+
+                if (listeners.isEmpty()) {
+                    statisticsListeners.remove(map);
+                    map.getStatisticsManager().removeListener(this);
+                }
+            }
+        }
+    }
+
+    void handleGetStatistics(Session session, JSONObject jsonBody) throws Exception {
+        var gameResource = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = gameResource.getGameMap();
+
+        synchronized (map) {
+            sendToSession(session,
+                    new JSONObject(Map.of(
+                            "requestId", jsonBody.get("requestId"),
+                            "statistics", jsonUtils.statisticsToJson(
+                                    map.getTime(),
+                                    player,
+                                    map.getPlayers(),
+                                    map.getStatisticsManager()
+                            )
+                    )));
+        }
+    }
+
+    void handleGetTerrain(Session session, JSONObject jsonBody) throws Exception {
+        sendToSession(session,
+                new JSONObject(Map.of(
+                        "requestId", jsonBody.get("requestId"),
+                        "terrain", jsonUtils.mapFileTerrainToJson((MapFile) idManager.getObject((String) jsonBody.get("mapId")))
+                )));
+    }
+
+    void handleSetTransportPriority(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = player.getMap();
+        var category = jsonUtils.jsonToTransportCategory((String) jsonBody.get("category"));
+        int priority = ((Long) jsonBody.get("priority")).intValue();
+
+        synchronized (map) {
+            player.setTransportPriority(priority, category);
+        }
+    }
+
+    void handleCancelEvacuation(Session session, JSONObject jsonBody) throws Exception {
+        var house = (Building) idManager.getObject((String) jsonBody.get("houseId"));
+
+        synchronized (house.getMap()) {
+            house.cancelEvacuation();
+        }
+    }
+
+    void handleDisablePromotions(Session session, JSONObject jsonBody) throws Exception {
+        var house = (Building) idManager.getObject((String) jsonBody.get("houseId"));
+
+        synchronized (house.getMap()) {
+            house.disablePromotions();
+        }
+    }
+
+    void handleEnablePromotions(Session session, JSONObject jsonBody) throws Exception {
+        var house = (Building) idManager.getObject((String) jsonBody.get("houseId"));
+
+        synchronized (house.getMap()) {
+            house.enablePromotions();
+        }
+    }
+
+    void handlePauseProduction(Session session, JSONObject jsonBody) throws Exception {
+        var house = (Building) idManager.getObject((String) jsonBody.get("houseId"));
+
+        synchronized (house.getMap()) {
+            house.stopProduction();
+        }
+    }
+
+    void handleResumeProduction(Session session, JSONObject jsonBody) throws Exception {
+        var house = (Building) idManager.getObject((String) jsonBody.get("houseId"));
+
+        synchronized (house.getMap()) {
+            house.resumeProduction();
+        }
+    }
+
+    void handleDeleteGame(Session session, JSONObject jsonBody) throws Exception {
+        var gameResource = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
+        GAME_RESOURCES.removeGame(gameResource);
+    }
+
+    void handleFindNewRoad(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var start = jsonUtils.jsonToPoint((JSONObject) jsonBody.get("from"));
+        var goal = jsonUtils.jsonToPoint((JSONObject) jsonBody.get("to"));
+        var map = player.getMap();
+        var avoid = (Set<Point>) null;
+
+        if (jsonBody.containsKey("avoid")) {
+            avoid = jsonUtils.jsonToPointsSet((JSONArray) jsonBody.get("avoid"));
+        }
+
+        synchronized (map) {
+            var possibleRoad = map.findAutoSelectedRoad(player, start, goal, avoid);
+
+            sendToSession(session,
+                    new JSONObject(Map.of(
+                            "requestId", jsonBody.get("requestId"),
+                            "roadIsPossible", true,
+                            "possibleRoad", jsonUtils.pointsToJson(possibleRoad),
+                            "closesRoad", map.isFlagAtPoint(goal) || (map.isRoadAtPoint(goal) && map.isAvailableFlagPoint(player, goal))
+                    )));
+        }
+    }
+
+    void handleEvacuateHouse(Session session, JSONObject jsonBody) throws Exception {
+        var house = (Building) idManager.getObject((String) jsonBody.get("houseId"));
+
+        synchronized (house.getMap()) {
+            house.evacuate();
+        }
+    }
+
+    void handleAttackHouse(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var house = (Building) idManager.getObject((String) jsonBody.get("houseId"));
+        var attackers = ((Long) jsonBody.get("attackers")).intValue();
+        var attackStrength = (AttackStrength) jsonUtils.jsonToEnum((String) jsonBody.get("attackType"), AttackStrength.class);
+
+        synchronized (house.getMap()) {
+            player.attack(house, attackers, attackStrength);
+        }
+    }
+
+    void handleSetToolProductionPriority(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var tool = jsonUtils.jsonToMaterial((String) jsonBody.get("tool"));
+        var prio = ((Long) jsonBody.get("priority")).intValue();
+
+        synchronized (player.getMap()) {
+            player.setProductionQuotaForTool(tool, prio);
+        }
+    }
+
+    void handleGetToolProductionPriorities(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+
+        synchronized (player.getMap()) {
+            sendToSession(session, new JSONObject(Map.of(
+                    "requestId", jsonBody.get("requestId"),
+                    "toolPriorities", jsonUtils.toolQuotasToJson(player)
+            )));
+        }
+    }
+
+    void handleGetChatHistoryForRooms(Session session, JSONObject jsonBody) throws Exception {
+        var roomIds = (JSONArray) jsonBody.get("roomIds");
+
+        for (var roomIdObj : roomIds) {
+            var roomId = (String) roomIdObj;
+
+            if (roomId.startsWith("game-")) {
+                var gameId = roomId.substring("game-".length());
+                var gameResource = (GameResource) idManager.getObject(gameId);
+
+                if (gameResource.isStarted()) {
+                    var map = ((GameResource) idManager.getObject(roomId.substring("game-".length()))).getGameMap();
+
+                    synchronized (ChatManager.class) {
+                        sendToSession(session,
+                                new JSONObject(Map.of(
+                                        "requestId", jsonBody.get("requestId"),
+                                        "chatHistory", jsonUtils.chatMessagesToRoomToJson(ChatManager.getChatHistoryForGame(map), roomId)
+                                )));
+                    }
+                } else {
+                    synchronized (ChatManager.class) {
+                        sendToSession(session, new JSONObject(Map.of(
+                                "requestId", jsonBody.get("requestId"),
+                                "chatHistory", jsonUtils.chatMessagesToRoomToJson(ChatManager.getChatHistoryForRoom(roomId), roomId)
+                        )));
+                    }
+                }
+            } else {
+                synchronized (ChatManager.class) {
+                    sendToSession(session,
+                            new JSONObject(Map.of(
+                                    "requestId", jsonBody.get("requestId"),
+                                    "chatHistory", jsonUtils.chatMessagesToRoomToJson(ChatManager.getChatHistoryForRoom(roomId), roomId)
+                            )));
+                }
+            }
+        }
+    }
+
+    void handleGetChatHistoryForRoom(Session session, JSONObject jsonBody) throws Exception {
+        var roomId = (String) jsonBody.get("roomId");
+
+        if (roomId.startsWith("game-")) {
+            var map = ((GameResource) idManager.getObject(roomId.substring("game-".length()))).getGameMap();
+
+            synchronized (ChatManager.class) {
+                sendToSession(session,
+                        new JSONObject(Map.of(
+                                "requestId", jsonBody.get("requestId"),
+                                "chatHistory", jsonUtils.chatMessagesToRoomToJson(ChatManager.getChatHistoryForGame(map), roomId)
+                        )));
+            }
+        } else {
+            synchronized (ChatManager.class) {
+                sendToSession(session,
+                        new JSONObject(Map.of(
+                                "requestId", jsonBody.get("requestId"),
+                                "chatHistory", jsonUtils.chatMessagesToRoomToJson(ChatManager.getChatHistoryForRoom(roomId), roomId)
+                        )));
+            }
+        }
+    }
+
+    void handleStopListeningToChatMessages(Session session, JSONObject jsonBody) {
+        if (jsonBody.containsKey("playerId")) {
+            var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+
+            synchronized (chatPlayerListeners) {
+                var listeners = chatPlayerListeners.get(session);
+
+                if (listeners != null) {
+                    listeners.remove(player);
+
+                    if (listeners.isEmpty()) {
+                        chatPlayerListeners.remove(session);
+                    }
+                }
+
+                if (chatPlayerListeners.values().stream().noneMatch(v -> v.contains(player))) {
+                    synchronized (ChatManager.class) {
+                        ChatManager.removeMessageListenerForPlayer(player, this);
+                    }
+                }
+            }
+        }
+
+        if (jsonBody.containsKey("roomIds")) {
+            ((JSONArray) jsonBody.get("roomIds"))
+                    .forEach(roomId -> {
+                        var roomIdString = (String) roomId;
+
+                        synchronized (chatRoomListeners) {
+                            var listeners = chatRoomListeners.get(roomIdString);
+
+                            if (listeners != null) {
+                                listeners.remove(session);
+
+                                if (listeners.isEmpty()) {
+                                    chatRoomListeners.remove(roomIdString);
+                                }
+                            }
+                        }
+
+                        synchronized (ChatManager.class) {
+                            if (!chatRoomListeners.containsKey(roomIdString)) {
+                                if (roomIdString.startsWith("game-")) {
+                                    var gameResource = (GameResource) idManager.getObject(roomIdString.substring(5));
+
+                                    if (gameResource.isStarted()) {
+                                        ChatManager.removeMessageListenerForGame(gameResource.getGameMap(), this);
+
+                                        System.out.println("Stopped listening to started game");
+                                    } else {
+                                        ChatManager.removeMessageListenerForRoom(roomIdString, this);
+
+                                        System.out.println("Stopped listening to room representing game " + roomIdString);
+                                    }
+
+                                } else {
+                                    ChatManager.removeMessageListenerForRoom((String) roomId, this);
+
+                                    System.out.println("Stopped listening to room " + roomIdString);
+                                }
+                            }
+                        }
+                    });
+        }
+    }
+
+    void handleListenToChatMessages(Session session, JSONObject jsonBody) throws Exception {
+        if (jsonBody.containsKey("playerId")) {
+            var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+
+            synchronized (chatPlayerListeners) {
+                if (chatPlayerListeners.values().stream().noneMatch(v -> v.contains(player))) {
+                    synchronized (ChatManager.class) {
+                        ChatManager.addMessageListenerForPlayer(player, this);
+                    }
+                }
+
+                chatPlayerListeners
+                        .computeIfAbsent(session, k -> new HashSet<>())
+                        .add(player);
+            }
+        }
+
+        if (jsonBody.containsKey("roomIds")) {
+            ((JSONArray) jsonBody.get("roomIds"))
+                    .forEach(roomId -> {
+                        var roomIdString = (String) roomId;
+
+                        synchronized (chatRoomListeners) {
+                            if (!chatRoomListeners.containsKey(roomIdString)) {
+                                synchronized (ChatManager.class) {
+                                    if (roomIdString.startsWith("game-")) {
+                                        var gameResource = (GameResource) idManager.getObject(roomIdString.substring(5));
+
+                                        if (gameResource.isStarted()) {
+                                            ChatManager.addMessageListenerForGame(gameResource.getGameMap(), this);
+
+                                            System.out.println("Listening to started game");
+                                        } else {
+                                            ChatManager.addMessageListenerForRoom(roomIdString, this);
+
+                                            System.out.println("Listening to room representing game " + roomIdString);
+                                        }
+
+                                    } else {
+                                        ChatManager.addMessageListenerForRoom((String) roomId, this);
+
+                                        System.out.println("Listening to room " + roomIdString);
+                                    }
+                                }
+
+                            }
+
+                            chatRoomListeners
+                                    .computeIfAbsent((String) roomId, k -> new HashSet<>())
+                                    .add(session);
+                        }
+                    });
+        }
+    }
+
+    void handleSendChatMessageToRoom(Session session, JSONObject jsonBody) throws Exception {
+        var roomId = (String) jsonBody.get("roomId");
+        var chatMessage = (String) jsonBody.get("text");
+        var player = (Player) idManager.getObject((String) jsonBody.get("from"));
+
+        /*
+        Sending to a game uses one API while sending to another room uses another API. Messages to a
+        game starts with "game-".
+
+        Messages to a game are sent to the GameMap instance. Before the game is created there is no
+        instance yet, so instead send to the room with the id "game-<id...>"
+         */
+
+        if (roomId.startsWith("game-")) {
+            var game = (GameResource) idManager.getObject(roomId.substring(5));
+
+            if (game.isStarted()) {
+                synchronized (ChatManager.class) {
+                    ChatManager.sendChatToGame(chatMessage, player, game.getGameMap());
+                }
+            } else {
+                synchronized (ChatManager.class) {
+                    ChatManager.sendChatToRoom(roomId, chatMessage, player);
+                }
+            }
+        } else {
+            synchronized (ChatManager.class) {
+                ChatManager.sendChatToRoom(roomId, chatMessage, player);
+            }
+        }
+    }
+
+    void handleSetCheatingOnOff(Session session, JSONObject jsonBody) throws Exception {
+        var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
+
+        synchronized (game) {
+            game.setCheatingEnabled((Boolean) jsonBody.get("cheatingEnabled"));
+        }
+    }
+
+    void handleListenToGameList(Session session, JSONObject jsonBody) throws Exception {
+        synchronized (gameListListeners) {
+            gameListListeners.add(session);
+
+            if (gameListListeners.size() == 1) {
+                GAME_RESOURCES.addAddedAndRemovedGamesListener(this);
+            }
+
+            synchronized (gameInfoListeners) {
+                GAME_RESOURCES.getGames().forEach(gameResource -> {
+                    if (!gameInfoListeners.containsKey(gameResource)) {
+                        gameResource.addChangeListener(this);
+                    }
+                });
+            }
+        }
+    }
+
+    void handleStopListeningToGameList(Session session, JSONObject jsonBody) throws Exception {
+        synchronized (gameListListeners) {
+            gameListListeners.remove(session);
+
+            if (gameListListeners.isEmpty()) {
+                GAME_RESOURCES.removeAddedAndRemovedGamesListener(this);
+
+                synchronized (gameInfoListeners) {
+                    GAME_RESOURCES.getGames().stream()
+                            .filter(gameResource -> !gameInfoListeners.containsKey(gameResource))
+                            .forEach(gameResource -> gameResource.removeChangeListener(this));
+                }
+            }
+        }
+    }
+
+    void handleListenToGameInfo(Session session, JSONObject jsonBody) throws Exception {
+        var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
+
+        synchronized (gameInfoListeners) {
+            if (!gameInfoListeners.containsKey(game)) {
+                gameInfoListeners.put(game, new HashSet<>());
+            }
+
+            gameInfoListeners.get(game).add(session);
+
+            game.addChangeListener(this);
+
+            sendToSession(session,
+                    new JSONObject(Map.of(
+                            "requestId", jsonBody.get("requestId"),
+                            "gameInformation", jsonUtils.gameToJson(game)
+                    )));
+        }
+    }
+
+    void handleStartMonitoringGame(Session session, JSONObject jsonBody) throws Exception {
+        var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = player.getMap();
+
+        var previousPlayer = (Player) null;
+
+        synchronized (sessionToPlayer) {
+            previousPlayer = sessionToPlayer.get(session);
+
+            sessionToPlayer.put(session, player);
+        }
+
+        var startMonitoring = false;
+
+        synchronized (playerToSessions) {
+
+            // Clean up previous sessions for the previous player (if any)
+            var sessionsForPreviousPlayer = playerToSessions.get(previousPlayer);
+
+            if (sessionsForPreviousPlayer != null) {
+                sessionsForPreviousPlayer.remove(session);
+
+                if (sessionsForPreviousPlayer.isEmpty()) {
+                    playerToSessions.remove(previousPlayer);
+                    previousPlayer.stopMonitoringGameView(this);
+                }
+            }
+
+            // Handle sessions for the new player
+            var sessions = playerToSessions.computeIfAbsent(player, k -> new HashSet<>());
+
+            if (sessions.isEmpty()) {
+                startMonitoring = true;
+            }
+
+            sessions.add(session);
+        }
+
+        if (startMonitoring) {
+            player.monitorGameView(this);
+        }
+
+        if (map != null) {
+            synchronized (map) {
+                sendToSession(session,
+                        new JSONObject(Map.of(
+                                "requestId", jsonBody.get("requestId"),
+                                "playerView", jsonUtils.playerViewToJson(map, player, game)
+                        )));
+            }
+        } else {
+            sendToSession(session,
+                    new JSONObject(Map.of(
+                            "requestId", jsonBody.get("requestId")
+                    )));
+        }
+    }
+
+    void handleStopListeningToGameInfo(Session session, JSONObject jsonBody) throws Exception {
+        var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
+
+        synchronized (gameInfoListeners) {
+            var listeners = gameInfoListeners.get(game);
+
+            if (listeners != null) {
+                listeners.remove(session);
+
+                if (listeners.isEmpty()) {
+                    gameInfoListeners.remove(game);
+
+                    if (gameListListeners.isEmpty()) {
+                        game.removeChangeListener(this);
+                    }
+                }
+            }
+        }
+    }
+
+    void handleCreateGame(Session session, JSONObject jsonBody) throws Exception {
+        var gameResource = new GameResource(jsonUtils);
+
+        if (jsonBody.containsKey("players")) {
+            gameResource.setPlayers(jsonUtils.jsonToPlayers((JSONArray) jsonBody.get("players")));
+        }
+
+        if (jsonBody.containsKey("name")) {
+            gameResource.setName((String) jsonBody.get("name"));
+        }
+
+        GAME_RESOURCES.addGame(gameResource);
+
+        sendToSession(session, new JSONObject(Map.of(
+                "requestId", jsonBody.get("requestId"),
+                "gameInformation", jsonUtils.gameToJson(gameResource)
+        )));
+    }
+
+    void handleGetMap(Session session, JSONObject jsonBody) throws Exception {
+        sendToSession(session,
+                new JSONObject(Map.of(
+                        "requestId", jsonBody.get("requestId"),
+                        "map", jsonUtils.mapFileToJson((MapFile) idManager.getObject((String) jsonBody.get("mapId")))
+                )));
+    }
+
+    void handleGetMaps(Session session, JSONObject jsonBody) throws Exception {
+        sendToSession(session,
+                new JSONObject(Map.of(
+                        "requestId", jsonBody.get("requestId"),
+                        "maps", jsonUtils.toJsonArray(MapsResource.mapsResource.getMaps(), jsonUtils::mapFileToJson)
+                )));
+    }
+
+    void handleGetMapWithTerrain(Session session, JSONObject jsonBody) throws Exception {
+        var mapFile = (MapFile) idManager.getObject((String) jsonBody.get("mapId"));
+        var jsonMapFile = jsonUtils.mapFileToJson(mapFile);
+
+        jsonMapFile.put("terrain", jsonUtils.mapFileTerrainToJson(mapFile));
+
+        sendToSession(session,
+                new JSONObject(Map.of(
+                        "requestId", jsonBody.get("requestId"),
+                        "map", jsonMapFile
+                )));
+    }
+
+    void handleGetMapsWithTerrain(Session session, JSONObject jsonBody) throws Exception {
+        sendToSession(session,
+                new JSONObject(Map.of(
+                        "requestId", jsonBody.get("requestId"),
+                        "maps", jsonUtils.toJsonArray(
+                                MapsResource.mapsResource.getMaps(),
+                                mapFile -> {
+                                    var jsonMapFile = jsonUtils.mapFileToJson(mapFile);
+
+                                    jsonMapFile.put("terrain", jsonUtils.mapFileTerrainToJson(mapFile));
+
+                                    return jsonMapFile;
+                                }
+                        ))));
+    }
+
+    void handleGetGames(Session session, JSONObject jsonBody) throws Exception {
+        synchronized (GAME_RESOURCES) {
+            sendToSession(session,
+                    new JSONObject(Map.of(
+                            "requestId", jsonBody.get("requestId"),
+                            "games", jsonUtils.gamesToJson(GAME_RESOURCES.getGames())
+                    )));
+        }
+    }
+
+    void handleUpdatePlayer(Session session, JSONObject jsonBody) throws Exception {
+        var playerId = (String) jsonBody.get("playerId");
+        var player = (Player) idManager.getObject(playerId);
+        var name = (String) jsonBody.get("name");
+        var color = (PlayerColor) jsonUtils.jsonToEnum((String) jsonBody.get("color"), PlayerColor.class);
+        var nation = (Nation) jsonUtils.jsonToEnum((String) jsonBody.get("nation"), Nation.class);
+
+        synchronized (player) {
+            player.update(name, nation, color);
+
+            sendToSession(session,
+                    new JSONObject(Map.of(
+                            "requestId", jsonBody.get("requestId"),
+                            "playerInformation", jsonUtils.playerToJson(player))
+                    ));
+        }
+    }
+
+    void handleRemovePlayer(Session session, JSONObject jsonBody) throws Exception {
+        var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+
+        synchronized (game) {
+            game.removePlayer(player);
+        }
+    }
+
+    void handleCreatePlayer(Session session, JSONObject jsonBody) throws Exception {
+        var name = (String) jsonBody.get("name");
+        var playerColor = (PlayerColor) jsonUtils.jsonToEnum((String) jsonBody.get("color"), PlayerColor.class);
+        var nation = (Nation) jsonUtils.jsonToEnum((String) jsonBody.get("nation"), Nation.class);
+        var playerType = (PlayerType) jsonUtils.jsonToEnum((String) jsonBody.get("type"), PlayerType.class);
+        var player = new Player(name, playerColor, nation, playerType);
+
+        sendToSession(session,
+                new JSONObject(Map.of(
+                        "requestId", jsonBody.get("requestId"),
+                        "playerInformation", jsonUtils.playerToJson(player))
+                ));
+    }
+
+    void handleAddPlayerToGame(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
+
+        synchronized (game) {
+            if (player.getPlayerType() == PlayerType.COMPUTER) {
+                game.addComputerPlayer(player);
+            } else {
+                game.addHumanPlayer(player);
+            }
+
+            sendToSession(session,
+                    new JSONObject(Map.of(
+                            "requestId", jsonBody.get("requestId"),
+                            "gameInformation", jsonUtils.gameToJson(game)
+                    )));
+        }
+    }
+
+    void handleSetOthersCanJoin(Session session, JSONObject jsonBody) throws Exception {
+        var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
+        var othersCanJoin = (Boolean) jsonBody.get("othersCanJoin");
+
+        synchronized (game) {
+            game.setOthersCanJoin(othersCanJoin);
+
+            // FIXME: this results in sending the updated player twice
+            sendToSession(session,
+                    new JSONObject(Map.of(
+                            "requestId", jsonBody.get("requestId"),
+                            "gameInformation", jsonUtils.gameToJson(game)
+                    )));
+        }
+    }
+
+    void handleStartGame(Session session, JSONObject jsonBody) throws Exception {
+        var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
+
+        synchronized (game) {
+            startGame(game, gameTicker);
+        }
+    }
+
+    void handleSetMap(Session session, JSONObject jsonBody) throws Exception {
+        var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
+
+        synchronized (game) {
+            game.setMap((MapFile) idManager.getObject((String) jsonBody.get("mapId")));
+        }
+    }
+
+    void handleSetInitialResources(Session session, JSONObject jsonBody) throws Exception {
+        var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
+        var resources = (ResourceLevel) jsonUtils.jsonToEnum((String) jsonBody.get("resources"), ResourceLevel.class);
+
+        synchronized (game) {
+            game.setResourceLevel(resources);
+        }
+    }
+
+    void handleSetGameName(Session session, JSONObject jsonBody) throws Exception {
+        var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
+
+        synchronized (game) {
+            game.setName((String) jsonBody.get("name"));
+        }
+    }
+
+    void handleGetGameInformation(Session session, JSONObject jsonBody) throws Exception {
+        var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
+
+        synchronized (game) {
+            sendToSession(session,
+                    new JSONObject(Map.of(
+                            "requestId", jsonBody.get("requestId"),
+                            "gameInformation", jsonUtils.gameToJson(game)
+                    )));
+        }
+    }
+
+    void handleUpgrade(Session session, JSONObject jsonBody) throws Exception {
+        var house = (Building) idManager.getObject((String) jsonBody.get("houseId"));
+        var map = house.getMap();
+
+        synchronized (map) {
+            house.upgrade();
+        }
+    }
+
+    void handleFlagDebugInformation(Session session, JSONObject jsonBody) throws Exception {
+        var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
+        var map = game.getGameMap();
+        var flag = (Flag) idManager.getObject((String) jsonBody.get("flagId"));
+
+        synchronized (map) {
+            sendToSession(session, new JSONObject(Map.of(
+                    "requestId", jsonBody.get("requestId"),
+                    "flag", jsonUtils.flagToDebugJson(flag)
+            )));
+        }
+    }
+
+    void handleGetSoldiersAvailableForAttack(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = player.getMap();
+
+        synchronized (map) {
+            int amount = player.getAmountOfSoldiersAvailableForAttack();
+            sendAmountReplyToPlayer(amount, player, jsonBody);
+        }
+    }
+
+    void handleGetPopulateMilitaryFarFromBorder(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = player.getMap();
+
+        synchronized (map) {
+            int amount = player.getAmountOfSoldiersWhenPopulatingFarFromBorder();
+            sendAmountReplyToPlayer(amount, player, jsonBody);
+        }
+    }
+
+    void handleGetPopulateMilitaryCloserToBorder(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = player.getMap();
+
+        synchronized (map) {
+            int amount = player.getAmountOfSoldiersWhenPopulatingAwayFromBorder();
+            sendAmountReplyToPlayer(amount, player, jsonBody);
+        }
+    }
+
+    void handleGetPopulateMilitaryCloseToBorder(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = player.getMap();
+
+        synchronized (map) {
+            int amount = player.getAmountOfSoldiersWhenPopulatingCloseToBorder();
+            sendAmountReplyToPlayer(amount, player, jsonBody);
+        }
+    }
+
+    void handleSetSoldiersAvailableForAttack(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = player.getMap();
+        var amount = ((Long) jsonBody.get("amount")).intValue();
+
+        synchronized (map) {
+            player.setAmountOfSoldiersAvailableForAttack(amount);
+        }
+    }
+
+    void handleSetMilitaryPopulationCloseToBorder(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = player.getMap();
+        var amount = ((Long) jsonBody.get("population")).intValue();
+
+        synchronized (map) {
+            player.setAmountOfSoldiersWhenPopulatingCloseToBorder(amount);
+        }
+    }
+
+    void handleSetMilitaryPopulationCloserToBorder(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = player.getMap();
+        var amount = ((Long) jsonBody.get("population")).intValue();
+
+        synchronized (map) {
+            player.setAmountOfSoldiersWhenPopulatingAwayFromBorder(amount);
+        }
+    }
+
+    void handleSetMilitaryPopulationFarFromBorder(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = player.getMap();
+        var amount = ((Long) jsonBody.get("population")).intValue();
+
+        synchronized (map) {
+            player.setAmountOfSoldiersWhenPopulatingFarFromBorder(amount);
+        }
+    }
+
+    void handleSetGameSpeed(Session session, JSONObject jsonBody) throws Exception {
+        var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
+        var speed = (GameSpeed) jsonUtils.jsonToEnum((String) jsonBody.get("speed"), GameSpeed.class);
+
+        synchronized (game) {
+            game.setGameSpeed(speed);
+        }
+    }
+
+    void handleGetMilitarySettings(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = player.getMap();
+
+        synchronized (map) {
+            sendToSession(session, new JSONObject(Map.of(
+                    "requestId", jsonBody.get("requestId"),
+                    "defenseStrength", player.getDefenseStrength(),
+                    "defenseFromSurroundingBuildings", player.getDefenseFromSurroundingBuildings(),
+                    "soldierAmountWhenPopulatingCloseToBorder", player.getAmountOfSoldiersWhenPopulatingCloseToBorder(),
+                    "soldierAmountWhenPopulatingAwayFromBorder", player.getAmountOfSoldiersWhenPopulatingAwayFromBorder(),
+                    "soldierAmountWhenPopulatingFarFromBorder", player.getAmountOfSoldiersWhenPopulatingFarFromBorder(),
+                    "soldierStrengthWhenPopulatingBuildings", player.getStrengthOfSoldiersPopulatingBuildings(),
+                    "soldierAmountsAvailableForAttack", player.getAmountOfSoldiersAvailableForAttack()
+            )));
+        }
+    }
+
+    void handleGetDefenseFromSurroundingBuildings(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = player.getMap();
+
+        synchronized (map) {
+            int amount = player.getDefenseFromSurroundingBuildings();
+            sendAmountReplyToPlayer(amount, player, jsonBody);
+        }
+    }
+
+    void handleSetDefenseFromSurroundingBuildings(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = player.getMap();
+        int strength = ((Long) jsonBody.get("strength")).intValue();
+
+        synchronized (map) {
+            player.setDefenseFromSurroundingBuildings(strength);
+        }
+    }
+
+    void handleGetDefenseStrength(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = player.getMap();
+
+        synchronized (map) {
+            int amount = player.getDefenseStrength();
+            sendAmountReplyToPlayer(amount, player, jsonBody);
+        }
+    }
+
+    void handleSetDefenseStrength(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = player.getMap();
+        int strength = ((Long) jsonBody.get("strength")).intValue();
+
+        synchronized (map) {
+            player.setDefenseStrength(strength);
+        }
+    }
+
+    void handleGetStrengthWhenPopulatingMilitaryBuilding(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = player.getMap();
+
+        synchronized (map) {
+            int amount = player.getStrengthOfSoldiersPopulatingBuildings();
+            sendAmountReplyToPlayer(amount, player, jsonBody);
+        }
+    }
+
+    void handleSetStrengthWhenPopulatingMilitaryBuilding(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = player.getMap();
+        int strength = ((Long) jsonBody.get("strength")).intValue();
+
+        synchronized (map) {
+            player.setStrengthOfSoldiersPopulatingBuildings(strength);
+        }
+    }
+
+    void handlePauseGame(Session session, JSONObject jsonBody) throws Exception {
+        var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
+
+        synchronized (game) {
+            game.setStatus(GameStatus.PAUSED);
+        }
+    }
+
+    void handleResumeGame(Session session, JSONObject jsonBody) throws Exception {
+        var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
+
+        synchronized (game) {
+            game.setStatus(GameStatus.STARTED);
+        }
+    }
+
+    void handleSetIronBarQuotas(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = player.getMap();
+        var armoryAmount = (Long) jsonBody.get("armory");
+        var metalworksAmount = (Long) jsonBody.get("metalworks");
+
+        synchronized (map) {
+            player.setIronBarQuota(Armory.class, armoryAmount.intValue());
+            player.setIronBarQuota(Metalworks.class, metalworksAmount.intValue());
+        }
+    }
+
+    void handleSetPlankQuotas(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = player.getMap();
+        var constructionAmount = (Long) jsonBody.get("construction");
+        var shipyardAmount = (Long) jsonBody.get("shipyard");
+        var metalworksAmount = (Long) jsonBody.get("metalworks");
+
+        synchronized (map) {
+            player.setConstructionPlankQuota(constructionAmount.intValue());
+            player.setShipyardPlankQuota(shipyardAmount.intValue());
+            player.setMetalworksPlankQuota(metalworksAmount.intValue());
+        }
+    }
+
+    void handleGetIronBarQuotas(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = player.getMap();
+
+        synchronized (map) {
+            sendToSession(session, new JSONObject(Map.of(
+                    "requestId", jsonBody.get("requestId"),
+                    "armory", player.getIronBarQuota(Armory.class),
+                    "metalworks", player.getIronBarQuota(Metalworks.class)
+            )));
+        }
+    }
+
+    void handleGetWaterQuotas(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = player.getMap();
+
+        synchronized (map) {
+            sendToSession(session, new JSONObject(Map.of(
+                    "requestId", jsonBody.get("requestId"),
+                    "donkeyFarm", player.getWaterQuota(DonkeyFarm.class),
+                    "pigFarm", player.getWaterQuota(PigFarm.class),
+                    "bakery", player.getWaterQuota(Bakery.class),
+                    "brewery", player.getWaterQuota(Brewery.class)
+            )));
+        }
+    }
+
+    void handleGetWheatQuotas(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = player.getMap();
+
+        synchronized (map) {
+            sendToSession(session, new JSONObject(Map.of(
+                    "requestId", jsonBody.get("requestId"),
+                    "donkeyFarm", player.getWheatQuota(DonkeyFarm.class),
+                    "pigFarm", player.getWheatQuota(PigFarm.class),
+                    "mill", player.getWheatQuota(Mill.class),
+                    "brewery", player.getWheatQuota(Brewery.class)
+            )));
+        }
+    }
+
+    void handleSetWaterQuotas(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = player.getMap();
+        var donkeyFarmAmount = (Long) jsonBody.get("donkeyFarm");
+        var pigFarmAmount = (Long) jsonBody.get("pigFarm");
+        var bakeryAmount = (Long) jsonBody.get("bakery");
+        var breweryAmount = (Long) jsonBody.get("brewery");
+
+        synchronized (map) {
+            player.setWaterQuota(DonkeyFarm.class, donkeyFarmAmount.intValue());
+            player.setWaterQuota(PigFarm.class, pigFarmAmount.intValue());
+            player.setWaterQuota(Bakery.class, bakeryAmount.intValue());
+            player.setWaterQuota(Brewery.class, breweryAmount.intValue());
+        }
+    }
+
+    void handleSetWheatQuotas(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = player.getMap();
+        var donkeyFarmAmount = (Long) jsonBody.get("donkeyFarm");
+        var pigFarmAmount = (Long) jsonBody.get("pigFarm");
+        var millAmount = (Long) jsonBody.get("mill");
+        var breweryAmount = (Long) jsonBody.get("brewery");
+
+        synchronized (map) {
+            player.setWheatQuota(DonkeyFarm.class, donkeyFarmAmount.intValue());
+            player.setWheatQuota(PigFarm.class, pigFarmAmount.intValue());
+            player.setWheatQuota(Mill.class, millAmount.intValue());
+            player.setWheatQuota(Brewery.class, breweryAmount.intValue());
+        }
+    }
+
+    void handleGetFoodQuotas(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = player.getMap();
+
+        synchronized (map) {
+            sendToSession(session, new JSONObject(Map.of(
+                    "requestId", jsonBody.get("requestId"),
+                    "ironMine", player.getFoodQuota(IronMine.class),
+                    "coalMine", player.getFoodQuota(CoalMine.class),
+                    "goldMine", player.getFoodQuota(GoldMine.class),
+                    "graniteMine", player.getFoodQuota(GraniteMine.class)
+            )));
+        }
+    }
+
+    void handleGetCoalQuotas(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = player.getMap();
+
+        synchronized (map) {
+            sendToSession(session, new JSONObject(Map.of(
+                    "requestId", jsonBody.get("requestId"),
+                    "mint", player.getCoalQuota(Mint.class),
+                    "armory", player.getCoalQuota(Armory.class),
+                    "ironSmelter", player.getCoalQuota(IronSmelter.class)
+            )));
+        }
+    }
+
+    void handleSetFoodQuotas(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = player.getMap();
+        var ironMineAmount = (Long) jsonBody.get("ironMine");
+        var coalMineAmount = (Long) jsonBody.get("coalMine");
+        var goldMineAmount = (Long) jsonBody.get("goldMine");
+        var graniteMineAmount = (Long) jsonBody.get("graniteMine");
+
+        synchronized (map) {
+            player.setFoodQuota(IronMine.class, ironMineAmount.intValue());
+            player.setFoodQuota(CoalMine.class, coalMineAmount.intValue());
+            player.setFoodQuota(GoldMine.class, goldMineAmount.intValue());
+            player.setFoodQuota(GraniteMine.class, graniteMineAmount.intValue());
+        }
+    }
+
+    void handleSetCoalQuotas(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = player.getMap();
+        var mintAmount = (Long) jsonBody.get("mint");
+        var armoryAmount = (Long) jsonBody.get("armory");
+        var ironSmelterAmount = (Long) jsonBody.get("ironSmelter");
+
+        synchronized (map) {
+            player.setCoalQuota(Mint.class, mintAmount.intValue());
+            player.setCoalQuota(Armory.class, armoryAmount.intValue());
+            player.setCoalQuota(IronSmelter.class, ironSmelterAmount.intValue());
+        }
+    }
+
+    void handleRemoveMessages(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = player.getMap();
+
+        synchronized (map) {
+            for (var messageId : (JSONArray) jsonBody.get("messageIds")) {
+                var gameMessage = (Message) idManager.getObject((String) messageId);
+                player.removeMessage(gameMessage);
+            }
+        }
+    }
+
+    void handleRemoveMessage(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = player.getMap();
+        var gameMessage = (Message) idManager.getObject((String) jsonBody.get("messageId"));
+
+        synchronized (map) {
+            player.removeMessage(gameMessage);
+        }
+    }
+
+    void handleStartDetailedMonitoring(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = player.getMap();
+        var id = (String) jsonBody.get("id");
+        var object = idManager.getObject(id);
+        var jsonPlayerViewChanges = new JSONObject();
+
+        if ((!(object instanceof Building) && !(object instanceof Flag))) {
+            sendError(
+                    session,
+                    INVALID_ID_FOR_DETAILED_MONITORING_ERROR,
+                    "The given id does not correspond to an object that can be monitored",
+                    jsonBody.toString()
+            );
+
+            return;
+        }
+
+        var jsonUpdate = new JSONObject(Map.of(
+                "type", "PLAYER_VIEW_CHANGED",
+                "playerViewChanges", jsonPlayerViewChanges
+        ));
+
+        synchronized (detailedMonitoringIds) {
+            detailedMonitoringIds.computeIfAbsent(session, k -> new HashSet<>()).add(id);
+        }
+
+        if (object instanceof Building building) {
+            synchronized (map) {
+                player.addDetailedMonitoring(building);
+
+                var jsonUpdatedBuildings = new JSONArray();
+
+                jsonPlayerViewChanges.put("changedBuildings", jsonUpdatedBuildings);
+                jsonUpdatedBuildings.add(jsonUtils.houseToJson(building, player));
+            }
+        } else if (object instanceof Flag flag) {
+            synchronized (map) {
+                player.addDetailedMonitoring(flag);
+
+                var jsonUpdatedFlags = new JSONArray();
+
+                jsonPlayerViewChanges.put("changedFlags", jsonUpdatedFlags);
+                jsonUpdatedFlags.add(jsonUtils.flagToJson(flag));
+            }
+        }
+
+        session.getAsyncRemote().sendText(jsonUpdate.toJSONString());
+    }
+
+    void handleStopDetailedMonitoring(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = player.getMap();
+        var id = (String) jsonBody.get("id");
+        var monitoredObject = idManager.getObject(id);
+
+        // FIXME: if two sessions monitor the same building, the first session closing will remove the building for both
+
+        synchronized (detailedMonitoringIds) {
+            var ids = detailedMonitoringIds.get(session);
+
+            if (ids != null) {
+                ids.remove(id);
+
+                if (ids.isEmpty()) {
+                    detailedMonitoringIds.remove(session);
+                }
+            }
+        }
+
+        synchronized (map) {
+            if (monitoredObject instanceof Building building) {
+                player.removeDetailedMonitoring(building);
+            } else if (monitoredObject instanceof Flag flag) {
+                player.removeDetailedMonitoring(flag);
+            }
+        }
+    }
+
+    void handleSetReservedInHeadquarters(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = player.getMap();
+
+        synchronized (map) {
+            var optionalHeadquarter = player.getHeadquarter();
+
+            if (optionalHeadquarter.isPresent()) {
+                var headquarter = (Headquarter) optionalHeadquarter.get();
+
+                Arrays.stream(Rank.values()).iterator().forEachRemaining(
+                        rank -> {
+                            if (jsonBody.containsKey(rank.name().toUpperCase())) {
+                                var amountLong = (Long) jsonBody.get(rank.name().toUpperCase());
+                                int amount = amountLong.intValue();
+                                headquarter.setReservedSoldiers(rank, amount);
+                            }
+                        }
+                );
+            } else {
+                System.out.println("Can't find headquarters for the player!");
+            }
+        }
+    }
+
+    void handleInformationOnPoints(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = player.getMap();
+        var jsonPointsInformation = new JSONArray();
+        var points = jsonUtils.jsonToPoints((JSONArray) jsonBody.get("points"));
+
+        synchronized (map) {
+            for (var point : points) {
+                jsonPointsInformation.add(jsonUtils.pointToDetailedJson(point, player, map));
+            }
+        }
+
+        sendToSession(session, new JSONObject(Map.of(
+                "requestId", jsonBody.get("requestId"),
+                "pointsWithInformation", jsonPointsInformation
+        )));
+    }
+
+    void handleFullSync(Session session, JSONObject jsonBody) throws Exception {
+        var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = game.getGameMap();
+
+        // FIXME: should synchronize before accessing game.status
+        switch (game.status) {
+            case STARTED, PAUSED -> {
+                synchronized (map) {
+                    sendToSession(session,
+                            new JSONObject(Map.of(
+                                    "requestId", jsonBody.get("requestId"),
+                                    "gameInformation", jsonUtils.gameToJson(game),
+                                    "playerView", jsonUtils.playerViewToJson(map, player, game)
+                            )));
+                }
+            }
+            case NOT_STARTED -> {
+                synchronized (game) {
+                    sendToSession(session,
+                            new JSONObject(Map.of(
+                                    "requestId", jsonBody.get("requestId"),
+                                    "gameInformation", jsonUtils.gameToJson(game)
+                            )));
+                }
+            }
+        }
+    }
+
+    void handleCallScout(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = player.getMap();
+        var point = jsonUtils.jsonToPoint((JSONObject) jsonBody.get("point"));
+
+        synchronized (map) {
+            var flag = map.getFlagAtPoint(point);
+            flag.callScout();
+        }
+    }
+
+    void handleCallGeologist(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = player.getMap();
+        var point = jsonUtils.jsonToPoint((JSONObject) jsonBody.get("point"));
+
+        synchronized (map) {
+            var flag = map.getFlagAtPoint(point);
+            flag.callGeologist();
+        }
+    }
+
+    void handlePlaceRoad(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = player.getMap();
+        var roadPoints = jsonUtils.jsonToPoints((JSONArray) jsonBody.get("road"));
+
+        synchronized (map) {
+            try {
+                map.placeRoad(player, roadPoints);
+            } catch (InvalidUserActionException e) {
+                System.out.printf("Refusing to place invalid road: %s", roadPoints);
+            }
+        }
+    }
+
+    void handlePlaceConnection(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = player.getMap();
+        var roadPoints = jsonUtils.jsonToPoints((JSONArray) jsonBody.get("points"));
+
+        synchronized (map) {
+            try {
+                var road = new ArrayList<Point>();
+
+                for (var point : roadPoints) {
+                    if (road.isEmpty()) {
+                        road.add(point);
+
+                        continue;
+                    }
+
+                    var lastPoint = road.getLast();
+
+                    // Is there more than one step between the current and the previous point?
+                    if (Math.abs(lastPoint.x - point.x) > 2 || Math.abs(lastPoint.y - point.y) > 1) {
+
+                        // Place the road before the gap
+                        if (road.size() > 2) {
+                            map.placeRoad(player, road);
+                        }
+
+                        road.clear();
+
+                        // Fill in the gap between the last point and the current point
+                        GamePlay.connectToPointByRoad(lastPoint, point, player, 0.5);
+                    }
+
+                    road.add(point);
+                }
+            } catch (InvalidUserActionException e) {
+                System.out.printf("Refusing to place invalid road: %s", roadPoints);
+            }
+        }
+    }
+
+    void handlePlaceFlag(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = player.getMap();
+        var jsonFlag = (JSONObject) jsonBody.get("flag");
+        var flagPoint = jsonUtils.jsonToPoint(jsonFlag);
+
+        synchronized (map) {
+            try {
+                map.placeFlag(player, flagPoint);
+            } catch (InvalidUserActionException e) {
+                throw new RuntimeException(e);
+            }
+        }
+    }
+
+    void handlePlaceFlagAndRoad(Session session, JSONObject jsonBody) throws Exception {
+        // TODO: handle case where the flag already exists
+
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = player.getMap();
+        var jsonFlag = (JSONObject) jsonBody.get("flag");
+        var jsonRoadPoints = (JSONArray) jsonBody.get("road");
+        var flagPoint = jsonUtils.jsonToPoint(jsonFlag);
+        var roadPoints = jsonUtils.jsonToPoints(jsonRoadPoints);
+
+        // Handle the case where the last point overlaps with the flag point
+        var lastPoint = roadPoints.getLast();
+
+        if (lastPoint.equals(flagPoint)) {
+            var secondLastPoint = roadPoints.get(roadPoints.size() - 2);
+            int gapX = Math.abs(lastPoint.x - secondLastPoint.x);
+            int gapY = Math.abs(lastPoint.y - secondLastPoint.y);
+
+            // Is the gap between the last point and the one before too long? Then remove it and let the code
+            // downstream fill the gap
+            if (!((gapX == 2 && gapY == 0) || gapY == 1 && gapX == 1)) {
+                roadPoints.removeLast();
+            }
+
+            // As long as there as each step is allowed, the following code can handle that last point of the
+            // road overlaps with the flag point
+        }
+
+        synchronized (map) {
+            try {
+                map.placeFlag(player, flagPoint);
+                var lastPointInRoad = roadPoints.getLast();
+
+                if (flagPoint.distance(lastPointInRoad) > 2) {
+                    var additionalRoad = map.findAutoSelectedRoad(
+                            player,
+                            lastPointInRoad,
+                            flagPoint,
+                            new HashSet<>(roadPoints)
+                    );
+
+                    // Remove the first point in the extended list because it overlaps with the given road points
+                    additionalRoad.removeFirst();
+                    roadPoints.addAll(additionalRoad);
+                }
+
+                if (map.isFlagAtPoint(flagPoint)) {
+                    map.placeRoad(player, roadPoints);
+                }
+            } catch (InvalidUserActionException e) {
+                throw new RuntimeException(e);
+            }
+        }
+    }
+
+    void handleRemoveRoad(Session session, JSONObject jsonBody) throws Exception {
+        var road = (Road) idManager.getObject((String) jsonBody.get("id"));
+        var map = road.getPlayer().getMap();
+
+        try {
+            synchronized (map) {
+                map.removeRoad(road);
+            }
+        } catch (InvalidUserActionException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    void handleRemoveFlag(Session session, JSONObject jsonBody) throws Exception {
+        var flag = (Flag) idManager.getObject((String) jsonBody.get("id"));
+        var player = flag.getPlayer();
+        var map = player.getMap();
+
+        try {
+            synchronized (map) {
+                map.removeFlag(flag);
+            }
+        } catch (InvalidUserActionException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    void handleRemoveBuilding(Session session, JSONObject jsonBody) throws Exception {
+        var building = (Building) idManager.getObject((String) jsonBody.get("id"));
+        var player = building.getPlayer();
+        var map = player.getMap();
+
+        try {
+            synchronized (map) {
+                building.tearDown();
+            }
+        } catch (InvalidUserActionException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    void handleMarkGameMessagesRead(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = player.getMap();
+
+        synchronized (map) {
+            ((JSONArray) jsonBody.get("messageIds")).stream()
+                    .map(messageId -> idManager.getObject((String) messageId))
+                    .forEach(readMessage -> player.markMessageAsRead((Message) readMessage));
+        }
+    }
+
+    void handleCheat(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = player.getMap();
+        var cheatCode = (String) jsonBody.get("cheatCode");
+
+        if (cheatCode.equals("GIVE_ME_SOME_MORE")) {
+            synchronized (map) {
+                var headquarters = map.getBuildings().stream()
+                        .filter(building -> Objects.equals(building.getPlayer(), player))
+                        .filter(building -> building instanceof Headquarter)
+                        .findFirst();
+
+                if (headquarters.isPresent()) {
+                    for (var material : Material.values()) {
+                        GameUtils.deliver(material, 10, (Headquarter) headquarters.get());
+                    }
+                }
+            }
+        } else if (cheatCode.equals("SHOW_ME_THE_WORLD")) {
+            synchronized (map) {
+                org.appland.settlers.model.GameUtils.discoverFullMap(player);
+            }
+        }
+    }
+
+    void handleBlockMaterial(Session session, JSONObject jsonBody) throws Exception {
+        var house = (Storehouse) idManager.getObject((String) jsonBody.get("houseId"));
+        var material = jsonUtils.jsonToMaterial((String) jsonBody.get("material"));
+
+        synchronized (house.getMap()) {
+            house.blockDeliveryOfMaterial(material);
+        }
+    }
+
+    void handleAllowMaterial(Session session, JSONObject jsonBody) throws Exception {
+        var house = (Storehouse) idManager.getObject((String) jsonBody.get("houseId"));
+        var material = jsonUtils.jsonToMaterial((String) jsonBody.get("material"));
+
+        synchronized (house.getMap()) {
+            house.allowDeliveryOfMaterial(material);
+        }
+    }
+
+    void handlePlaceBuilding(Session session, JSONObject jsonBody) throws Exception {
+        var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
+        var map = player.getMap();
+        var point = jsonUtils.jsonToPoint(jsonBody);
+        var building = jsonUtils.buildingFactory(jsonBody, player);
+
+        synchronized (map) {
+            try {
+                map.placeBuilding(building, point);
+            } catch (InvalidUserActionException e) {
+                throw new RuntimeException(e);
+            }
+        }
+    }
+
+    public enum ValidationType {
+        NONE,
+        BY_VALUE,
+        BY_ID
+    }
+
+    public record Parameter (String name, Class<?> type, ValidationType validationType) {
+        public Parameter(String name, Class<?> type) {
+            this(name, type, ValidationType.NONE);
+        }
+    }
 
     public WebsocketApi() {
         System.out.println("CREATED NEW WEBSOCKET MONITOR");
@@ -321,6 +2041,58 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
+    public boolean isValidValue(Object value, Parameter parameter) {
+        return switch (parameter.type) {
+            // Referenced objects have already been looked up by id.
+            case Class<?> type when type == Player.class || type == GameResource.class ||
+                    type == MapFile.class || type == Flag.class || type == Road.class ||
+                    type == Message.class || Building.class.isAssignableFrom(type) -> type.isInstance(value);
+
+            // These values are deserialized by JsonUtils before the command uses them.
+            case Class<?> type when type == Material.class -> isDeserializable(value, String.class,
+                    json -> jsonUtils.jsonToMaterial((String) json));
+            case Class<?> type when type == TransportCategory.class -> isDeserializable(value, String.class,
+                    json -> jsonUtils.jsonToTransportCategory((String) json));
+            case Class<?> type when type == Point.class -> isDeserializable(value, JSONObject.class,
+                    json -> jsonUtils.jsonToPoint((JSONObject) json));
+            case Class<?> type when type == List.class -> isDeserializable(value, JSONArray.class,
+                    json -> jsonUtils.jsonToPoints((JSONArray) json));
+            case Class<?> type when type.isEnum() -> isDeserializable(value, String.class,
+                    json -> jsonUtils.jsonToEnum((String) json, type));
+
+            // Raw JSON values are checked against the type produced by the JSON parser.
+            case Class<?> type when type == String.class || type == Boolean.class ||
+                    type == Long.class || type == Number.class || type == JSONObject.class ||
+                    type == JSONArray.class -> type.isInstance(value);
+            default -> false;
+        };
+    }
+
+    public List<String> getValidIds(Class<?> type) {
+        return idManager.getIds(type);
+    }
+
+    /** Advances the given game map by the requested number of simulation steps. */
+    public void stepGame(GameMap map, int numberOfSteps) throws InvalidUserActionException {
+        synchronized (map) {
+            for (int step = 0; step < numberOfSteps; step++) {
+                map.stepTime();
+            }
+        }
+    }
+
+    private boolean isDeserializable(Object value, Class<?> inputType, java.util.function.Function<Object, ?> deserializer) {
+        if (!inputType.isInstance(value)) {
+            return false;
+        }
+
+        try {
+            return deserializer.apply(value) != null;
+        } catch (RuntimeException exception) {
+            return false;
+        }
+    }
+
     @OnMessage
     public void onMessage(Session session, String message) throws Exception {
         System.out.println("\nON MESSAGE: " + message);
@@ -335,1525 +2107,146 @@ public class WebsocketApi implements PlayerGameViewMonitor,
 
         var command = Command.valueOf((String) jsonBody.get("command"));
 
-        switch (command) {
-            case BLOCK_MATERIAL -> {
-                var house = (Storehouse) idManager.getObject((String) jsonBody.get("houseId"));
-                var material = jsonUtils.jsonToMaterial((String) jsonBody.get("material"));
+        // Validate parameters
+        System.out.println(" - Validating parameters");
 
-                synchronized (house.getMap()) {
-                    house.blockDeliveryOfMaterial(material);
-                }
-            }
+        var commandDefinition = Commands.COMMANDS.get(command);
 
-            case ALLOW_MATERIAL -> {
-                var house = (Storehouse) idManager.getObject((String) jsonBody.get("houseId"));
-                var material = jsonUtils.jsonToMaterial((String) jsonBody.get("material"));
+        if (commandDefinition != null) {
+            var parameters = commandDefinition.parameters();
+            var missingParameters = new ArrayList<String>();
+            var wrongParameters = new ArrayList<String>();
 
-                synchronized (house.getMap()) {
-                    house.allowDeliveryOfMaterial(material);
-                }
-            }
+            for (var param : parameters) {
+                System.out.println("     -- Validating parameter: " + param.name);
 
-            case SEND_OUT_MATERIAL -> {
-                var house = (Storehouse) idManager.getObject((String) jsonBody.get("houseId"));
-                var material = jsonUtils.jsonToMaterial((String) jsonBody.get("material"));
+                if (!jsonBody.containsKey(param.name)) {
+                    System.out.println("       ++ Parameter is missing");
 
-                synchronized (house.getMap()) {
-                    house.pushOutAll(material);
-                }
-            }
+                    missingParameters.add(param.name);
 
-            case STOP_SENDING_OUT_MATERIAL -> {
-                var house = (Storehouse) idManager.getObject((String) jsonBody.get("houseId"));
-                var material = jsonUtils.jsonToMaterial((String) jsonBody.get("material"));
-
-                synchronized (house.getMap()) {
-                    house.stopPushingOut(material);
-                }
-            }
-
-            case LISTEN_TO_PLAYER -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-
-                synchronized (playerListeners) {
-                    if (!playerListeners.containsKey(player)) {
-                        playerListeners.put(player, new HashSet<>());
-                    }
-
-                    if (playerListeners.get(player).isEmpty()) {
-                        player.addPlayerChangeListener(this);
-                    }
-
-                    playerListeners.get(player).add(session);
-                }
-            }
-
-            case STOP_LISTENING_TO_PLAYER -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-
-                synchronized (playerListeners) {
-                    var listeners = playerListeners.get(player);
-
-                    if (listeners != null) {
-                        listeners.remove(session);
-
-                        if (listeners.isEmpty()) {
-                            playerListeners.remove(player);
-                            player.removePlayerChangeListener(this);
-                        }
-                    }
-                }
-            }
-
-            case GET_TRANSPORT_PRIORITY -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-
-                synchronized (player.getMap()) {
-                    sendToSession(session,
-                            new JSONObject(Map.of(
-                                    "requestId", jsonBody.get("requestId"),
-                                    "priority", jsonUtils.transportPriorityToJson(player.getTransportPriorities())
-                            )));
-                }
-            }
-
-            case LISTEN_TO_STATISTICS -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = player.getMap();
-
-                synchronized (map) {
-                    if (statisticsListeners.getOrDefault(map, Set.of()).isEmpty()) {
-                        map.getStatisticsManager().addListener(this);
-                    }
+                    continue;
                 }
 
-                synchronized (statisticsListeners) {
-                    statisticsListeners.computeIfAbsent(map, k -> new HashSet<>()).add(session);
-                }
-            }
+                var value = jsonBody.get(param.name);
 
-            case STOP_LISTENING_TO_STATISTICS -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = player.getMap();
+                switch (param.validationType) {
+                    case BY_VALUE -> {
+                        if (!isValidValue(value, param)) {
+                            System.out.println("       ++ Parameter value is invalid");
 
-                synchronized (map) {
-                    var listeners = statisticsListeners.get(map);
-
-                    if (listeners != null) {
-                        listeners.remove(session);
-
-                        if (listeners.isEmpty()) {
-                            statisticsListeners.remove(map);
-                            map.getStatisticsManager().removeListener(this);
-                        }
-                    }
-                }
-            }
-
-            case GET_STATISTICS -> {
-                var gameResource = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = gameResource.getGameMap();
-
-                synchronized (map) {
-                    sendToSession(session,
-                            new JSONObject(Map.of(
-                                    "requestId", jsonBody.get("requestId"),
-                                    "statistics", jsonUtils.statisticsToJson(
-                                            map.getTime(),
-                                            player,
-                                            map.getPlayers(),
-                                            map.getStatisticsManager()
-                                    )
-                            )));
-                }
-            }
-
-            case GET_TERRAIN -> {
-                sendToSession(session,
-                        new JSONObject(Map.of(
-                                "requestId", jsonBody.get("requestId"),
-                                "terrain", jsonUtils.mapFileTerrainToJson((MapFile) idManager.getObject((String) jsonBody.get("mapId")))
-                        )));
-            }
-
-            case SET_TRANSPORT_PRIORITY -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = player.getMap();
-                var category = jsonUtils.jsonToTransportCategory((String) jsonBody.get("category"));
-                int priority = ((Long) jsonBody.get("priority")).intValue();
-
-                synchronized (map) {
-                    player.setTransportPriority(priority, category);
-                }
-            }
-
-            case CANCEL_EVACUATION -> {
-                var house = (Building) idManager.getObject((String) jsonBody.get("houseId"));
-
-                synchronized (house.getMap()) {
-                    house.cancelEvacuation();
-                }
-            }
-
-            case DISABLE_PROMOTIONS -> {
-                var house = (Building) idManager.getObject((String) jsonBody.get("houseId"));
-
-                synchronized (house.getMap()) {
-                    house.disablePromotions();
-                }
-            }
-
-            case ENABLE_PROMOTIONS -> {
-                var house = (Building) idManager.getObject((String) jsonBody.get("houseId"));
-
-                synchronized (house.getMap()) {
-                    house.enablePromotions();
-                }
-            }
-
-            case PAUSE_PRODUCTION -> {
-                var house = (Building) idManager.getObject((String) jsonBody.get("houseId"));
-
-                synchronized (house.getMap()) {
-                    house.stopProduction();
-                }
-            }
-
-            case RESUME_PRODUCTION -> {
-                var house = (Building) idManager.getObject((String) jsonBody.get("houseId"));
-
-                synchronized (house.getMap()) {
-                    house.resumeProduction();
-                }
-            }
-
-            case DELETE_GAME -> {
-                var gameResource = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
-                GAME_RESOURCES.removeGame(gameResource);
-            }
-
-            case FIND_NEW_ROAD -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var start = jsonUtils.jsonToPoint((JSONObject) jsonBody.get("from"));
-                var goal = jsonUtils.jsonToPoint((JSONObject) jsonBody.get("to"));
-                var map = player.getMap();
-                var avoid = (Set<Point>) null;
-
-                if (jsonBody.containsKey("avoid")) {
-                    avoid = jsonUtils.jsonToPointsSet((JSONArray) jsonBody.get("avoid"));
-                }
-
-                synchronized (map) {
-                    var possibleRoad = map.findAutoSelectedRoad(player, start, goal, avoid);
-
-                    sendToSession(session,
-                            new JSONObject(Map.of(
-                                    "requestId", jsonBody.get("requestId"),
-                                    "roadIsPossible", true,
-                                    "possibleRoad", jsonUtils.pointsToJson(possibleRoad),
-                                    "closesRoad", map.isFlagAtPoint(goal) || (map.isRoadAtPoint(goal) && map.isAvailableFlagPoint(player, goal))
-                            )));
-                }
-            }
-
-            case EVACUATE_HOUSE -> {
-                var house = (Building) idManager.getObject((String) jsonBody.get("houseId"));
-
-                synchronized (house.getMap()) {
-                    house.evacuate();
-                }
-            }
-
-            case ATTACK_HOUSE -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var house = (Building) idManager.getObject((String) jsonBody.get("houseId"));
-                var attackers = ((Long) jsonBody.get("attackers")).intValue();
-                var attackStrength = AttackStrength.valueOf((String) jsonBody.get("attackType"));
-
-                synchronized (house.getMap()) {
-                    player.attack(house, attackers, attackStrength);
-                }
-            }
-
-            case SET_TOOL_PRODUCTION_PRIORITY -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var tool = Material.valueOf((String) jsonBody.get("tool"));
-                var prio = ((Long) jsonBody.get("priority")).intValue();
-
-                synchronized (player.getMap()) {
-                    player.setProductionQuotaForTool(tool, prio);
-                }
-            }
-
-            case GET_TOOL_PRODUCTION_PRIORITIES -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-
-                synchronized (player.getMap()) {
-                    sendToSession(session, new JSONObject(Map.of(
-                            "requestId", jsonBody.get("requestId"),
-                            "toolPriorities", jsonUtils.toolQuotasToJson(player)
-                    )));
-                }
-            }
-
-            case GET_CHAT_HISTORY_FOR_ROOMS -> {
-                var roomIds = (JSONArray) jsonBody.get("roomIds");
-
-                for (var roomIdObj : roomIds) {
-                    var roomId = (String) roomIdObj;
-
-                    if (roomId.startsWith("game-")) {
-                        var gameId = roomId.substring("game-".length());
-                        var gameResource = (GameResource) idManager.getObject(gameId);
-
-                        if (gameResource.isStarted()) {
-                            var map = ((GameResource) idManager.getObject(roomId.substring("game-".length()))).getGameMap();
-
-                            synchronized (ChatManager.class) {
-                                sendToSession(session,
-                                        new JSONObject(Map.of(
-                                                "requestId", jsonBody.get("requestId"),
-                                                "chatHistory", jsonUtils.chatMessagesToRoomToJson(ChatManager.getChatHistoryForGame(map), roomId)
-                                        )));
-                            }
-                        } else {
-                            synchronized (ChatManager.class) {
-                                sendToSession(session, new JSONObject(Map.of(
-                                        "requestId", jsonBody.get("requestId"),
-                                        "chatHistory", jsonUtils.chatMessagesToRoomToJson(ChatManager.getChatHistoryForRoom(roomId), roomId)
-                                )));
-                            }
-                        }
-                    } else {
-                        synchronized (ChatManager.class) {
-                            sendToSession(session,
-                                    new JSONObject(Map.of(
-                                            "requestId", jsonBody.get("requestId"),
-                                            "chatHistory", jsonUtils.chatMessagesToRoomToJson(ChatManager.getChatHistoryForRoom(roomId), roomId)
-                                    )));
-                        }
-                    }
-                }
-            }
-
-            case GET_CHAT_HISTORY_FOR_ROOM -> {
-                var roomId = (String) jsonBody.get("roomId");
-
-                if (roomId.startsWith("game-")) {
-                    var map = ((GameResource) idManager.getObject(roomId.substring("game-".length()))).getGameMap();
-
-                    synchronized (ChatManager.class) {
-                        sendToSession(session,
-                                new JSONObject(Map.of(
-                                        "requestId", jsonBody.get("requestId"),
-                                        "chatHistory", jsonUtils.chatMessagesToRoomToJson(ChatManager.getChatHistoryForGame(map), roomId)
-                                )));
-                    }
-                } else {
-                    synchronized (ChatManager.class) {
-                        sendToSession(session,
-                                new JSONObject(Map.of(
-                                        "requestId", jsonBody.get("requestId"),
-                                        "chatHistory", jsonUtils.chatMessagesToRoomToJson(ChatManager.getChatHistoryForRoom(roomId), roomId)
-                                )));
-                    }
-                }
-            }
-
-            case LISTEN_TO_CHAT_MESSAGES -> {
-                if (jsonBody.containsKey("playerId")) {
-                    var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-
-                    synchronized (ChatManager.class) {
-                        ChatManager.addMessageListenerForPlayer(player, this);
-                    }
-
-                    synchronized (chatPlayerListeners) {
-                        chatPlayerListeners
-                                .computeIfAbsent(session, k -> new HashSet<>())
-                                .add(player);
-                    }
-                }
-
-                if (jsonBody.containsKey("roomIds")) {
-                    ((JSONArray) jsonBody.get("roomIds"))
-                            .forEach(roomId -> {
-                                synchronized (ChatManager.class) {
-                                    var roomIdString = (String) roomId;
-
-                                    if (roomIdString.startsWith("game-")) {
-                                        var gameResource = (GameResource) idManager.getObject(roomIdString.substring(5));
-
-                                        if (gameResource.isStarted()) {
-                                            ChatManager.addMessageListenerForGame(gameResource.getGameMap(), this);
-
-                                            System.out.println("Listening to started game");
-                                        } else {
-                                            ChatManager.addMessageListenerForRoom(roomIdString, this);
-
-                                            System.out.println("Listening to room representing game " + roomIdString);
-                                        }
-
-                                    } else {
-                                        ChatManager.addMessageListenerForRoom((String) roomId, this);
-
-                                        System.out.println("Listening to room " + roomIdString);
-                                    }
-                                }
-
-                                synchronized (chatRoomListeners) {
-                                    chatRoomListeners
-                                            .computeIfAbsent((String) roomId, k -> new HashSet<>())
-                                            .add(session);
-                                }
-                            });
-                }
-            }
-
-            case SEND_CHAT_MESSAGE_TO_ROOM -> {
-                var roomId = (String) jsonBody.get("roomId");
-                var chatMessage = (String) jsonBody.get("text");
-                var player = (Player) idManager.getObject((String) jsonBody.get("from"));
-
-                /*
-                Sending to a game uses one API while sending to another room uses another API. Messages to a
-                game starts with "game-".
-
-                Messages to a game are sent to the GameMap instance. Before the game is created there is no
-                instance yet, so instead send to the room with the id "game-<id...>"
-                 */
-
-                if (roomId.startsWith("game-")) {
-                    var game = (GameResource) idManager.getObject(roomId.substring(5));
-
-                    if (game.isStarted()) {
-                        synchronized (ChatManager.class) {
-                            ChatManager.sendChatToGame(chatMessage, player, game.getGameMap());
-                        }
-                    } else {
-                        synchronized (ChatManager.class) {
-                            ChatManager.sendChatToRoom(roomId, chatMessage, player);
-                        }
-                    }
-                } else {
-                    synchronized (ChatManager.class) {
-                        ChatManager.sendChatToRoom(roomId, chatMessage, player);
-                    }
-                }
-            }
-
-            case SET_CHEATING_ON_OFF -> {
-                var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
-
-                synchronized (game) {
-                    game.setCheatingEnabled((Boolean) jsonBody.get("cheatingEnabled"));
-                }
-            }
-
-            case LISTEN_TO_GAME_LIST -> {
-                synchronized (gameListListeners) {
-                    gameListListeners.add(session);
-
-                    if (gameListListeners.size() == 1) {
-                        GAME_RESOURCES.addAddedAndRemovedGamesListener(this);
-                    }
-
-                    synchronized (gameInfoListeners) {
-                        GAME_RESOURCES.getGames().forEach(gameResource -> {
-                            if (!gameInfoListeners.containsKey(gameResource)) {
-                                gameResource.addChangeListener(this);
-                            }
-                        });
-                    }
-                }
-            }
-
-            case STOP_LISTENING_TO_GAME_LIST -> {
-                synchronized (gameListListeners) {
-                    gameListListeners.remove(session);
-
-                    if (gameListListeners.isEmpty()) {
-                        GAME_RESOURCES.removeAddedAndRemovedGamesListener(this);
-
-                        synchronized (gameInfoListeners) {
-                            GAME_RESOURCES.getGames().stream()
-                                    .filter(gameResource -> !gameInfoListeners.containsKey(gameResource))
-                                    .forEach(gameResource -> gameResource.removeChangeListener(this));
-                        }
-                    }
-                }
-            }
-
-            case LISTEN_TO_GAME_INFO -> {
-                var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
-
-                synchronized (gameInfoListeners) {
-                    if (!gameInfoListeners.containsKey(game)) {
-                        gameInfoListeners.put(game, new HashSet<>());
-                    }
-
-                    gameInfoListeners.get(game).add(session);
-
-                    game.addChangeListener(this);
-
-                    sendToSession(session,
-                            new JSONObject(Map.of(
-                                    "requestId", jsonBody.get("requestId"),
-                                    "gameInformation", jsonUtils.gameToJson(game)
-                            )));
-                }
-            }
-
-            case START_MONITORING_GAME -> {
-                var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = player.getMap();
-
-                var previousPlayer = (Player) null;
-
-                synchronized (sessionToPlayer) {
-                    previousPlayer = sessionToPlayer.get(session);
-
-                    sessionToPlayer.put(session, player);
-                }
-
-                var startMonitoring = false;
-
-                synchronized (playerToSessions) {
-
-                    // Clean up previous sessions for the previous player (if any)
-                    var sessionsForPreviousPlayer = playerToSessions.get(previousPlayer);
-
-                    if (sessionsForPreviousPlayer != null) {
-                        sessionsForPreviousPlayer.remove(session);
-
-                        if (sessionsForPreviousPlayer.isEmpty()) {
-                            playerToSessions.remove(previousPlayer);
-                            previousPlayer.stopMonitoringGameView(this);
+                            wrongParameters.add(param.name);
                         }
                     }
 
-                    // Handle sessions for the new player
-                    var sessions = playerToSessions.computeIfAbsent(player, k -> new HashSet<>());
+                    case BY_ID -> {
+                        if (value == null) {
+                            System.out.println("       ++ Parameter is missing");
 
-                    if (sessions.isEmpty()) {
-                        startMonitoring = true;
-                    }
+                            missingParameters.add(param.name);
 
-                    sessions.add(session);
-                }
-
-                if (startMonitoring) {
-                    player.monitorGameView(this);
-                }
-
-                if (map != null) {
-                    synchronized (map) {
-                        sendToSession(session,
-                                new JSONObject(Map.of(
-                                        "requestId", jsonBody.get("requestId"),
-                                        "playerView", jsonUtils.playerViewToJson(map, player, game)
-                                )));
-                    }
-                } else {
-                    sendToSession(session,
-                            new JSONObject(Map.of(
-                                    "requestId", jsonBody.get("requestId")
-                            )));
-                }
-            }
-
-            case STOP_LISTENING_TO_GAME_INFO -> {
-                var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
-
-                synchronized (gameInfoListeners) {
-                    var listeners = gameInfoListeners.get(game);
-
-                    if (listeners != null) {
-                        listeners.remove(session);
-
-                        if (listeners.isEmpty()) {
-                            gameInfoListeners.remove(game);
-
-                            if (gameListListeners.isEmpty()) {
-                                game.removeChangeListener(this);
-                            }
-                        }
-                    }
-                }
-            }
-
-            case CREATE_GAME -> {
-                var gameResource = new GameResource(jsonUtils);
-
-                if (jsonBody.containsKey("players")) {
-                    gameResource.setPlayers(jsonUtils.jsonToPlayers((JSONArray) jsonBody.get("players")));
-                }
-
-                if (jsonBody.containsKey("name")) {
-                    gameResource.setName((String) jsonBody.get("name"));
-                }
-
-                GAME_RESOURCES.addGame(gameResource);
-
-                sendToSession(session, new JSONObject(Map.of(
-                        "requestId", jsonBody.get("requestId"),
-                        "gameInformation", jsonUtils.gameToJson(gameResource)
-                )));
-            }
-
-            case GET_MAP -> {
-                sendToSession(session,
-                        new JSONObject(Map.of(
-                                "requestId", jsonBody.get("requestId"),
-                                "map", jsonUtils.mapFileToJson((MapFile) idManager.getObject((String) jsonBody.get("mapId")))
-                        )));
-            }
-
-            case GET_MAPS -> {
-                sendToSession(session,
-                        new JSONObject(Map.of(
-                                "requestId", jsonBody.get("requestId"),
-                                "maps", jsonUtils.toJsonArray(MapsResource.mapsResource.getMaps(), jsonUtils::mapFileToJson)
-                        )));
-            }
-
-            case GET_MAP_WITH_TERRAIN -> {
-                var mapFile = (MapFile) idManager.getObject((String) jsonBody.get("mapId"));
-                var jsonMapFile = jsonUtils.mapFileToJson(mapFile);
-
-                jsonMapFile.put("terrain", jsonUtils.mapFileTerrainToJson(mapFile));
-
-                sendToSession(session,
-                        new JSONObject(Map.of(
-                                "requestId", jsonBody.get("requestId"),
-                                "map", jsonMapFile
-                        )));
-            }
-
-            case GET_MAPS_WITH_TERRAIN -> {
-                sendToSession(session,
-                        new JSONObject(Map.of(
-                                "requestId", jsonBody.get("requestId"),
-                                "maps", jsonUtils.toJsonArray(
-                                        MapsResource.mapsResource.getMaps(),
-                                        mapFile -> {
-                                            var jsonMapFile = jsonUtils.mapFileToJson(mapFile);
-
-                                            jsonMapFile.put("terrain", jsonUtils.mapFileTerrainToJson(mapFile));
-
-                                            return jsonMapFile;
-                                        }
-                                ))));
-            }
-
-            case GET_GAMES -> {
-                synchronized (GAME_RESOURCES) {
-                    sendToSession(session,
-                            new JSONObject(Map.of(
-                                    "requestId", jsonBody.get("requestId"),
-                                    "games", jsonUtils.gamesToJson(GAME_RESOURCES.getGames())
-                            )));
-                }
-            }
-
-            case UPDATE_PLAYER -> {
-                var playerId = (String) jsonBody.get("playerId");
-                var player = (Player) idManager.getObject(playerId);
-                var name = (String) jsonBody.get("name");
-                var color = PlayerColor.valueOf((String) jsonBody.get("color"));
-                var nation = Nation.valueOf((String) jsonBody.get("nation"));
-
-                synchronized (player) {
-                    player.update(name, nation, color);
-
-                    sendToSession(session,
-                            new JSONObject(Map.of(
-                                    "requestId", jsonBody.get("requestId"),
-                                    "playerInformation", jsonUtils.playerToJson(player))
-                            ));
-                }
-            }
-
-            case REMOVE_PLAYER -> {
-                var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-
-                synchronized (game) {
-                    game.removePlayer(player);
-                }
-            }
-
-            case CREATE_PLAYER -> {
-                var name = (String) jsonBody.get("name");
-                var playerColor = PlayerColor.valueOf((String) jsonBody.get("color"));
-                var nation = Nation.valueOf((String) jsonBody.get("nation"));
-                var playerType = PlayerType.valueOf((String) jsonBody.get("type"));
-                var player = new Player(name, playerColor, nation, playerType);
-
-                sendToSession(session,
-                        new JSONObject(Map.of(
-                                "requestId", jsonBody.get("requestId"),
-                                "playerInformation", jsonUtils.playerToJson(player))
-                        ));
-            }
-
-            case ADD_PLAYER_TO_GAME -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
-
-                synchronized (game) {
-                    if (player.getPlayerType() == PlayerType.COMPUTER) {
-                        game.addComputerPlayer(player);
-                    } else {
-                        game.addHumanPlayer(player);
-                    }
-
-                    sendToSession(session,
-                            new JSONObject(Map.of(
-                                    "requestId", jsonBody.get("requestId"),
-                                    "gameInformation", jsonUtils.gameToJson(game)
-                            )));
-                }
-            }
-
-            case SET_OTHERS_CAN_JOIN -> {
-                var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
-                var othersCanJoin = (Boolean) jsonBody.get("othersCanJoin");
-
-                synchronized (game) {
-                    game.setOthersCanJoin(othersCanJoin);
-
-                    // FIXME: this results in sending the updated player twice
-                    sendToSession(session,
-                            new JSONObject(Map.of(
-                                    "requestId", jsonBody.get("requestId"),
-                                    "gameInformation", jsonUtils.gameToJson(game)
-                            )));
-                }
-            }
-
-            case START_GAME -> {
-                var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
-
-                synchronized (game) {
-                    startGame(game, gameTicker);
-                }
-            }
-
-            case SET_MAP -> {
-                var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
-
-                synchronized (game) {
-                    game.setMap((MapFile) idManager.getObject((String) jsonBody.get("mapId")));
-                }
-            }
-
-            case SET_INITIAL_RESOURCES -> {
-                var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
-                var resources = ResourceLevel.valueOf((String) jsonBody.get("resources"));
-
-                synchronized (game) {
-                    game.setResourceLevel(resources);
-                }
-            }
-
-            case SET_GAME_NAME -> {
-                var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
-
-                synchronized (game) {
-                    game.setName((String) jsonBody.get("name"));
-                }
-            }
-
-            case GET_GAME_INFORMATION -> {
-                var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
-
-                if (game != null) {
-                    synchronized (game) {
-                        sendToSession(session,
-                                new JSONObject(Map.of(
-                                        "requestId", jsonBody.get("requestId"),
-                                        "gameInformation", jsonUtils.gameToJson(game)
-                                )));
-                    }
-                } else {
-                    sendToSession(session,
-                            new JSONObject(Map.of(
-                                    "requestId", jsonBody.get("requestId"),
-                                    "error", "The game doesn't exist on the server."
-                            )));
-                }
-            }
-
-            case UPGRADE -> {
-                var house = (Building) idManager.getObject((String) jsonBody.get("houseId"));
-                var map = house.getMap();
-
-                synchronized (map) {
-                    house.upgrade();
-                }
-            }
-
-            case FLAG_DEBUG_INFORMATION -> {
-                var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
-                var map = game.getGameMap();
-                var flag = (Flag) idManager.getObject((String) jsonBody.get("flagId"));
-
-                synchronized (map) {
-                    sendToSession(session, new JSONObject(Map.of(
-                            "requestId", jsonBody.get("requestId"),
-                            "flag", jsonUtils.flagToDebugJson(flag)
-                    )));
-                }
-            }
-
-            case GET_SOLDIERS_AVAILABLE_FOR_ATTACK -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = player.getMap();
-
-                synchronized (map) {
-                    int amount = player.getAmountOfSoldiersAvailableForAttack();
-                    sendAmountReplyToPlayer(amount, player, jsonBody);
-                }
-            }
-
-            case GET_POPULATE_MILITARY_FAR_FROM_BORDER -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = player.getMap();
-
-                synchronized (map) {
-                    int amount = player.getAmountOfSoldiersWhenPopulatingFarFromBorder();
-                    sendAmountReplyToPlayer(amount, player, jsonBody);
-                }
-            }
-
-            case GET_POPULATE_MILITARY_CLOSER_TO_BORDER -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = player.getMap();
-
-                synchronized (map) {
-                    int amount = player.getAmountOfSoldiersWhenPopulatingAwayFromBorder();
-                    sendAmountReplyToPlayer(amount, player, jsonBody);
-                }
-            }
-
-            case GET_POPULATE_MILITARY_CLOSE_TO_BORDER -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = player.getMap();
-
-                synchronized (map) {
-                    int amount = player.getAmountOfSoldiersWhenPopulatingCloseToBorder();
-                    sendAmountReplyToPlayer(amount, player, jsonBody);
-                }
-            }
-
-            case SET_SOLDIERS_AVAILABLE_FOR_ATTACK -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = player.getMap();
-                var amount = ((Long) jsonBody.get("amount")).intValue();
-
-                synchronized (map) {
-                    player.setAmountOfSoldiersAvailableForAttack(amount);
-                }
-            }
-
-            case SET_MILITARY_POPULATION_CLOSE_TO_BORDER -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = player.getMap();
-                var amount = ((Long) jsonBody.get("population")).intValue();
-
-                synchronized (map) {
-                    player.setAmountOfSoldiersWhenPopulatingCloseToBorder(amount);
-                }
-            }
-
-            case SET_MILITARY_POPULATION_CLOSER_TO_BORDER -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = player.getMap();
-                var amount = ((Long) jsonBody.get("population")).intValue();
-
-                synchronized (map) {
-                    player.setAmountOfSoldiersWhenPopulatingAwayFromBorder(amount);
-                }
-            }
-
-            case SET_MILITARY_POPULATION_FAR_FROM_BORDER -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = player.getMap();
-                var amount = ((Long) jsonBody.get("population")).intValue();
-
-                synchronized (map) {
-                    player.setAmountOfSoldiersWhenPopulatingFarFromBorder(amount);
-                }
-            }
-
-            case SET_GAME_SPEED -> {
-                var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
-                var speed = GameSpeed.valueOf((String) jsonBody.get("speed"));
-
-                synchronized (game) {
-                    game.setGameSpeed(speed);
-                }
-            }
-
-            case GET_MILITARY_SETTINGS -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = player.getMap();
-
-                synchronized (map) {
-                    sendToSession(session, new JSONObject(Map.of(
-                            "requestId", jsonBody.get("requestId"),
-                            "defenseStrength", player.getDefenseStrength(),
-                            "defenseFromSurroundingBuildings", player.getDefenseFromSurroundingBuildings(),
-                            "soldierAmountWhenPopulatingCloseToBorder", player.getAmountOfSoldiersWhenPopulatingCloseToBorder(),
-                            "soldierAmountWhenPopulatingAwayFromBorder", player.getAmountOfSoldiersWhenPopulatingAwayFromBorder(),
-                            "soldierAmountWhenPopulatingFarFromBorder", player.getAmountOfSoldiersWhenPopulatingFarFromBorder(),
-                            "soldierStrengthWhenPopulatingBuildings", player.getStrengthOfSoldiersPopulatingBuildings(),
-                            "soldierAmountsAvailableForAttack", player.getAmountOfSoldiersAvailableForAttack()
-                    )));
-                }
-            }
-
-            case GET_DEFENSE_FROM_SURROUNDING_BUILDINGS -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = player.getMap();
-
-                synchronized (map) {
-                    int amount = player.getDefenseFromSurroundingBuildings();
-                    sendAmountReplyToPlayer(amount, player, jsonBody);
-                }
-            }
-
-            case SET_DEFENSE_FROM_SURROUNDING_BUILDINGS -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = player.getMap();
-                int strength = ((Long) jsonBody.get("strength")).intValue();
-
-                synchronized (map) {
-                    player.setDefenseFromSurroundingBuildings(strength);
-                }
-            }
-
-            case GET_DEFENSE_STRENGTH -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = player.getMap();
-
-                synchronized (map) {
-                    int amount = player.getDefenseStrength();
-                    sendAmountReplyToPlayer(amount, player, jsonBody);
-                }
-            }
-
-            case SET_DEFENSE_STRENGTH -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = player.getMap();
-                int strength = ((Long) jsonBody.get("strength")).intValue();
-
-                synchronized (map) {
-                    player.setDefenseStrength(strength);
-                }
-            }
-
-            case GET_STRENGTH_WHEN_POPULATING_MILITARY_BUILDING -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = player.getMap();
-
-                synchronized (map) {
-                    int amount = player.getStrengthOfSoldiersPopulatingBuildings();
-                    sendAmountReplyToPlayer(amount, player, jsonBody);
-                }
-            }
-
-            case SET_STRENGTH_WHEN_POPULATING_MILITARY_BUILDING -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = player.getMap();
-                int strength = ((Long) jsonBody.get("strength")).intValue();
-
-                synchronized (map) {
-                    player.setStrengthOfSoldiersPopulatingBuildings(strength);
-                }
-            }
-
-            case PAUSE_GAME -> {
-                var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
-
-                synchronized (game) {
-                    game.setStatus(GameStatus.PAUSED);
-                }
-            }
-
-            case RESUME_GAME -> {
-                var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
-
-                synchronized (game) {
-                    game.setStatus(GameStatus.STARTED);
-                }
-            }
-
-            case SET_IRON_BAR_QUOTAS -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = player.getMap();
-                var armoryAmount = (Long) jsonBody.get("armory");
-                var metalworksAmount = (Long) jsonBody.get("metalworks");
-
-                synchronized (map) {
-                    player.setIronBarQuota(Armory.class, armoryAmount.intValue());
-                    player.setIronBarQuota(Metalworks.class, metalworksAmount.intValue());
-                }
-            }
-
-            case SET_PLANK_QUOTAS -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = player.getMap();
-                var constructionAmount = (Long) jsonBody.get("construction");
-                var shipyardAmount = (Long) jsonBody.get("shipyard");
-                var metalworksAmount = (Long) jsonBody.get("metalworks");
-
-                synchronized (map) {
-                    player.setConstructionPlankQuota(constructionAmount.intValue());
-                    player.setShipyardPlankQuota(shipyardAmount.intValue());
-                    player.setMetalworksPlankQuota(metalworksAmount.intValue());
-                }
-            }
-
-            case GET_IRON_BAR_QUOTAS -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = player.getMap();
-
-                synchronized (map) {
-                    sendToSession(session, new JSONObject(Map.of(
-                            "requestId", jsonBody.get("requestId"),
-                            "armory", player.getIronBarQuota(Armory.class),
-                            "metalworks", player.getIronBarQuota(Metalworks.class)
-                    )));
-                }
-            }
-
-            case GET_WATER_QUOTAS -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = player.getMap();
-
-                synchronized (map) {
-                    sendToSession(session, new JSONObject(Map.of(
-                            "requestId", jsonBody.get("requestId"),
-                            "donkeyFarm", player.getWaterQuota(DonkeyFarm.class),
-                            "pigFarm", player.getWaterQuota(PigFarm.class),
-                            "bakery", player.getWaterQuota(Bakery.class),
-                            "brewery", player.getWaterQuota(Brewery.class)
-                    )));
-                }
-            }
-
-            case GET_WHEAT_QUOTAS -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = player.getMap();
-
-                synchronized (map) {
-                    sendToSession(session, new JSONObject(Map.of(
-                            "requestId", jsonBody.get("requestId"),
-                            "donkeyFarm", player.getWheatQuota(DonkeyFarm.class),
-                            "pigFarm", player.getWheatQuota(PigFarm.class),
-                            "mill", player.getWheatQuota(Mill.class),
-                            "brewery", player.getWheatQuota(Brewery.class)
-                    )));
-                }
-            }
-
-            case SET_WATER_QUOTAS -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = player.getMap();
-                var donkeyFarmAmount = (Long) jsonBody.get("donkeyFarm");
-                var pigFarmAmount = (Long) jsonBody.get("pigFarm");
-                var bakeryAmount = (Long) jsonBody.get("bakery");
-                var breweryAmount = (Long) jsonBody.get("brewery");
-
-                synchronized (map) {
-                    player.setWaterQuota(DonkeyFarm.class, donkeyFarmAmount.intValue());
-                    player.setWaterQuota(PigFarm.class, pigFarmAmount.intValue());
-                    player.setWaterQuota(Bakery.class, bakeryAmount.intValue());
-                    player.setWaterQuota(Brewery.class, breweryAmount.intValue());
-                }
-            }
-
-            case SET_WHEAT_QUOTAS -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = player.getMap();
-                var donkeyFarmAmount = (Long) jsonBody.get("donkeyFarm");
-                var pigFarmAmount = (Long) jsonBody.get("pigFarm");
-                var millAmount = (Long) jsonBody.get("mill");
-                var breweryAmount = (Long) jsonBody.get("brewery");
-
-                synchronized (map) {
-                    player.setWheatQuota(DonkeyFarm.class, donkeyFarmAmount.intValue());
-                    player.setWheatQuota(PigFarm.class, pigFarmAmount.intValue());
-                    player.setWheatQuota(Mill.class, millAmount.intValue());
-                    player.setWheatQuota(Brewery.class, breweryAmount.intValue());
-                }
-            }
-
-            case GET_FOOD_QUOTAS -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = player.getMap();
-
-                synchronized (map) {
-                    sendToSession(session, new JSONObject(Map.of(
-                            "requestId", jsonBody.get("requestId"),
-                            "ironMine", player.getFoodQuota(IronMine.class),
-                            "coalMine", player.getFoodQuota(CoalMine.class),
-                            "goldMine", player.getFoodQuota(GoldMine.class),
-                            "graniteMine", player.getFoodQuota(GraniteMine.class)
-                    )));
-                }
-            }
-
-            case GET_COAL_QUOTAS -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = player.getMap();
-
-                synchronized (map) {
-                    sendToSession(session, new JSONObject(Map.of(
-                            "requestId", jsonBody.get("requestId"),
-                            "mint", player.getCoalQuota(Mint.class),
-                            "armory", player.getCoalQuota(Armory.class),
-                            "ironSmelter", player.getCoalQuota(IronSmelter.class)
-                    )));
-                }
-            }
-
-            case SET_FOOD_QUOTAS -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = player.getMap();
-                var ironMineAmount = (Long) jsonBody.get("ironMine");
-                var coalMineAmount = (Long) jsonBody.get("coalMine");
-                var goldMineAmount = (Long) jsonBody.get("goldMine");
-                var graniteMineAmount = (Long) jsonBody.get("graniteMine");
-
-                synchronized (map) {
-                    player.setFoodQuota(IronMine.class, ironMineAmount.intValue());
-                    player.setFoodQuota(CoalMine.class, coalMineAmount.intValue());
-                    player.setFoodQuota(GoldMine.class, goldMineAmount.intValue());
-                    player.setFoodQuota(GraniteMine.class, graniteMineAmount.intValue());
-                }
-            }
-
-            case SET_COAL_QUOTAS -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = player.getMap();
-                var mintAmount = (Long) jsonBody.get("mint");
-                var armoryAmount = (Long) jsonBody.get("armory");
-                var ironSmelterAmount = (Long) jsonBody.get("ironSmelter");
-
-                synchronized (map) {
-                    player.setCoalQuota(Mint.class, mintAmount.intValue());
-                    player.setCoalQuota(Armory.class, armoryAmount.intValue());
-                    player.setCoalQuota(IronSmelter.class, ironSmelterAmount.intValue());
-                }
-            }
-
-            case REMOVE_MESSAGES -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = player.getMap();
-
-                synchronized (map) {
-                    for (var messageId : (JSONArray) jsonBody.get("messageIds")) {
-                        var gameMessage = (Message) idManager.getObject((String) messageId);
-                        player.removeMessage(gameMessage);
-                    }
-                }
-            }
-
-            case REMOVE_MESSAGE -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = player.getMap();
-                var gameMessage = (Message) idManager.getObject((String) jsonBody.get("messageId"));
-
-                synchronized (map) {
-                    player.removeMessage(gameMessage);
-                }
-            }
-
-            case START_DETAILED_MONITORING -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = player.getMap();
-                var id = (String) jsonBody.get("id");
-                var object = idManager.getObject(id);
-                var jsonPlayerViewChanges = new JSONObject();
-
-                var jsonUpdate = new JSONObject(Map.of(
-                        "type", "PLAYER_VIEW_CHANGED",
-                        "playerViewChanges", jsonPlayerViewChanges
-                ));
-
-                synchronized (detailedMonitoringIds) {
-                    detailedMonitoringIds.computeIfAbsent(session, k -> new HashSet<>()).add(id);
-                }
-
-                if (object instanceof Building building) {
-                    synchronized (map) {
-                        player.addDetailedMonitoring(building);
-
-                        var jsonUpdatedBuildings = new JSONArray();
-
-                        jsonPlayerViewChanges.put("changedBuildings", jsonUpdatedBuildings);
-                        jsonUpdatedBuildings.add(jsonUtils.houseToJson(building, player));
-                    }
-                } else if (object instanceof Flag flag) {
-                    synchronized (map) {
-                        player.addDetailedMonitoring(flag);
-
-                        var jsonUpdatedFlags = new JSONArray();
-
-                        jsonPlayerViewChanges.put("changedFlags", jsonUpdatedFlags);
-                        jsonUpdatedFlags.add(jsonUtils.flagToJson(flag));
-                    }
-                }
-
-                session.getAsyncRemote().sendText(jsonUpdate.toJSONString());
-            }
-
-            case STOP_DETAILED_MONITORING -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = player.getMap();
-                var id = (String) jsonBody.get("id");
-                var monitoredObject = idManager.getObject(id);
-
-                // FIXME: if two sessions monitor the same building, the first session closing will remove the building for both
-
-                synchronized (detailedMonitoringIds) {
-                    var ids = detailedMonitoringIds.get(session);
-
-                    if (ids != null) {
-                        ids.remove(id);
-
-                        if (ids.isEmpty()) {
-                            detailedMonitoringIds.remove(session);
-                        }
-                    }
-                }
-
-                synchronized (map) {
-                    if (monitoredObject instanceof Building building) {
-                        player.removeDetailedMonitoring(building);
-                    } else if (monitoredObject instanceof Flag flag) {
-                        player.removeDetailedMonitoring(flag);
-                    }
-                }
-            }
-
-            case SET_RESERVED_IN_HEADQUARTERS -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = player.getMap();
-
-                synchronized (map) {
-                    var optionalHeadquarter = player.getHeadquarter();
-
-                    if (optionalHeadquarter.isPresent()) {
-                        var headquarter = (Headquarter) optionalHeadquarter.get();
-
-                        Arrays.stream(Rank.values()).iterator().forEachRemaining(
-                                rank -> {
-                                    if (jsonBody.containsKey(rank.name().toUpperCase())) {
-                                        var amountLong = (Long) jsonBody.get(rank.name().toUpperCase());
-                                        int amount = amountLong.intValue();
-                                        headquarter.setReservedSoldiers(rank, amount);
-                                    }
-                                }
-                        );
-                    } else {
-                        System.out.println("Can't find headquarters for the player!");
-                    }
-                }
-            }
-
-            case INFORMATION_ON_POINTS -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = player.getMap();
-                var jsonPointsInformation = new JSONArray();
-                var points = jsonUtils.jsonToPoints((JSONArray) jsonBody.get("points"));
-
-                synchronized (map) {
-                    for (var point : points) {
-                        jsonPointsInformation.add(jsonUtils.pointToDetailedJson(point, player, map));
-                    }
-                }
-
-                sendToSession(session, new JSONObject(Map.of(
-                        "requestId", jsonBody.get("requestId"),
-                        "pointsWithInformation", jsonPointsInformation
-                )));
-            }
-
-            case FULL_SYNC -> {
-                var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = game.getGameMap();
-
-                // FIXME: should synchronize before accessing game.status
-                switch (game.status) {
-                    case STARTED, PAUSED -> {
-                        synchronized (map) {
-                            sendToSession(session,
-                                    new JSONObject(Map.of(
-                                            "requestId", jsonBody.get("requestId"),
-                                            "gameInformation", jsonUtils.gameToJson(game),
-                                            "playerView", jsonUtils.playerViewToJson(map, player, game)
-                                    )));
-                        }
-                    }
-                    case NOT_STARTED -> {
-                        synchronized (game) {
-                            sendToSession(session,
-                                    new JSONObject(Map.of(
-                                            "requestId", jsonBody.get("requestId"),
-                                            "gameInformation", jsonUtils.gameToJson(game)
-                                    )));
-                        }
-                    }
-                }
-            }
-
-            case CALL_SCOUT -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = player.getMap();
-                var point = jsonUtils.jsonToPoint((JSONObject) jsonBody.get("point"));
-
-                synchronized (map) {
-                    var flag = map.getFlagAtPoint(point);
-                    flag.callScout();
-                }
-            }
-
-            case CALL_GEOLOGIST -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = player.getMap();
-                var point = jsonUtils.jsonToPoint((JSONObject) jsonBody.get("point"));
-
-                synchronized (map) {
-                    var flag = map.getFlagAtPoint(point);
-                    flag.callGeologist();
-                }
-            }
-
-            case PLACE_BUILDING -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = player.getMap();
-                var point = jsonUtils.jsonToPoint(jsonBody);
-                var building = jsonUtils.buildingFactory(jsonBody, player);
-
-                synchronized (map) {
-                    try {
-                        map.placeBuilding(building, point);
-                    } catch (InvalidUserActionException e) {
-                        throw new RuntimeException(e);
-                    }
-                }
-            }
-
-            case PLACE_ROAD -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = player.getMap();
-                var roadPoints = jsonUtils.jsonToPoints((JSONArray) jsonBody.get("road"));
-
-                synchronized (map) {
-                    try {
-                        map.placeRoad(player, roadPoints);
-                    } catch (InvalidUserActionException e) {
-                        System.out.printf("Refusing to place invalid road: %s", roadPoints);
-                    }
-                }
-            }
-
-            case PLACE_CONNECTION -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = player.getMap();
-                var roadPoints = jsonUtils.jsonToPoints((JSONArray) jsonBody.get("points"));
-
-                synchronized (map) {
-                    try {
-                        var road = new ArrayList<Point>();
-
-                        for (var point : roadPoints) {
-                            if (road.isEmpty()) {
-                                road.add(point);
-
-                                continue;
-                            }
-
-                            var lastPoint = road.getLast();
-
-                            // Is there more than one step between the current and the previous point?
-                            if (Math.abs(lastPoint.x - point.x) > 2 || Math.abs(lastPoint.y - point.y) > 1) {
-
-                                // Place the road before the gap
-                                if (road.size() > 2) {
-                                    map.placeRoad(player, road);
-                                }
-
-                                road.clear();
-
-                                // Fill in the gap between the last point and the current point
-                                GamePlay.connectToPointByRoad(lastPoint, point, player, 0.5);
-                            }
-
-                            road.add(point);
-                        }
-                    } catch (InvalidUserActionException e) {
-                        System.out.printf("Refusing to place invalid road: %s", roadPoints);
-                    }
-                }
-            }
-
-            case PLACE_FLAG -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = player.getMap();
-                var jsonFlag = (JSONObject) jsonBody.get("flag");
-                var flagPoint = jsonUtils.jsonToPoint(jsonFlag);
-
-                synchronized (map) {
-                    try {
-                        map.placeFlag(player, flagPoint);
-                    } catch (InvalidUserActionException e) {
-                        throw new RuntimeException(e);
-                    }
-                }
-            }
-
-            case PLACE_FLAG_AND_ROAD -> {
-                // TODO: handle case where the flag already exists
-
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = player.getMap();
-                var jsonFlag = (JSONObject) jsonBody.get("flag");
-                var jsonRoadPoints = (JSONArray) jsonBody.get("road");
-                var flagPoint = jsonUtils.jsonToPoint(jsonFlag);
-                var roadPoints = jsonUtils.jsonToPoints(jsonRoadPoints);
-
-                // Handle the case where the last point overlaps with the flag point
-                var lastPoint = roadPoints.getLast();
-
-                if (lastPoint.equals(flagPoint)) {
-                    var secondLastPoint = roadPoints.get(roadPoints.size() - 2);
-                    int gapX = Math.abs(lastPoint.x - secondLastPoint.x);
-                    int gapY = Math.abs(lastPoint.y - secondLastPoint.y);
-
-                    // Is the gap between the last point and the one before too long? Then remove it and let the code
-                    // downstream fill the gap
-                    if (!((gapX == 2 && gapY == 0) || gapY == 1 && gapX == 1)) {
-                        roadPoints.removeLast();
-                    }
-
-                    // As long as there as each step is allowed, the following code can handle that last point of the
-                    // road overlaps with the flag point
-                }
-
-                synchronized (map) {
-                    try {
-                        var flag = map.placeFlag(player, flagPoint);
-                        var lastPointInRoad = roadPoints.getLast();
-
-                        if (flagPoint.distance(lastPointInRoad) > 2) {
-                            var additionalRoad = map.findAutoSelectedRoad(
-                                    player,
-                                    lastPointInRoad,
-                                    flagPoint,
-                                    new HashSet<>(roadPoints)
-                            );
-
-                            // Remove the first point in the extended list because it overlaps with the given road points
-                            additionalRoad.removeFirst();
-                            roadPoints.addAll(additionalRoad);
+                            continue;
                         }
 
-                        if (map.isFlagAtPoint(flagPoint)) {
-                            var road = map.placeRoad(player, roadPoints);
+                        if (!(value instanceof String)) {
+                            System.out.println("       ++ Parameter value is invalid");
+                            wrongParameters.add(param.name);
+
+                            continue;
                         }
-                    } catch (InvalidUserActionException e) {
-                        throw new RuntimeException(e);
-                    }
-                }
-            }
 
-            case REMOVE_ROAD -> {
-                var road = (Road) idManager.getObject((String) jsonBody.get("id"));
-                var map = road.getPlayer().getMap();
+                        var referencedObject = idManager.getObject((String) value);
 
-                try {
-                    synchronized (map) {
-                        map.removeRoad(road);
-                    }
-                } catch (InvalidUserActionException e) {
-                    throw new RuntimeException(e);
-                }
-            }
+                        if (referencedObject == null) {
+                            System.out.println("       ++ Parameter value is invalid");
 
-            case REMOVE_FLAG -> {
-                var flag = (Flag) idManager.getObject((String) jsonBody.get("id"));
-                var player = flag.getPlayer();
-                var map = player.getMap();
+                            wrongParameters.add(param.name);
+                        } else if (!isValidValue(referencedObject, param)) {
+                            System.out.println("       ++ Parameter value is invalid");
 
-                try {
-                    synchronized (map) {
-                        map.removeFlag(flag);
-                    }
-                } catch (InvalidUserActionException e) {
-                    throw new RuntimeException(e);
-                }
-            }
-
-            case REMOVE_BUILDING -> {
-                var building = (Building) idManager.getObject((String) jsonBody.get("id"));
-                var player = building.getPlayer();
-                var map = player.getMap();
-
-                try {
-                    synchronized (map) {
-                        building.tearDown();
-                    }
-                } catch (InvalidUserActionException e) {
-                    throw new RuntimeException(e);
-                }
-            }
-
-            case MARK_GAME_MESSAGES_READ -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = player.getMap();
-
-                synchronized (map) {
-                    ((JSONArray) jsonBody.get("messageIds")).stream()
-                            .map(messageId -> idManager.getObject((String) messageId))
-                            .forEach(readMessage -> player.markMessageAsRead((Message) readMessage));
-                }
-            }
-
-            case CHEAT -> {
-                var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
-                var map = player.getMap();
-                var cheatCode = (String) jsonBody.get("cheatCode");
-
-                if (cheatCode.equals("GIVE_ME_SOME_MORE")) {
-                    synchronized (map) {
-                        var headquarters = map.getBuildings().stream()
-                                .filter(building -> Objects.equals(building.getPlayer(), player))
-                                .filter(building -> building instanceof Headquarter)
-                                .findFirst();
-
-                        if (headquarters.isPresent()) {
-                            for (var material : Material.values()) {
-                                GameUtils.deliver(material, 10, (Headquarter) headquarters.get());
-                            }
+                            wrongParameters.add(param.name);
                         }
                     }
-                } else if (cheatCode.equals("SHOW_ME_THE_WORLD")) {
-                    synchronized (map) {
-                        org.appland.settlers.model.GameUtils.discoverFullMap(player);
-                    }
+
+                    default -> { }
                 }
             }
 
-            default -> throw new RuntimeException("Message contains unknown command: " + message);
+            if (!missingParameters.isEmpty() || !wrongParameters.isEmpty()) {
+                System.out.println("Missing parameters: " + missingParameters);
+                System.out.println("Wrong parameters: " + wrongParameters);
+            }
+
+            if (!missingParameters.isEmpty()) {
+                sendErrorAsReplyIfPossible(
+                        session,
+                        requestIdFrom(jsonBody),
+                        MISSING_REQUIRED_PARAMETERS_ERROR_CODE,
+                        "Missing required parameters: " + missingParameters,
+                        message
+                );
+                return;
+            } else if (!wrongParameters.isEmpty()) {
+                sendErrorAsReplyIfPossible(
+                        session,
+                        requestIdFrom(jsonBody),
+                        BAD_PARAMETER_VALUES_ERROR_CODE,
+                        "Bad parameter values: " + wrongParameters,
+                        message
+                );
+
+                return;
+            }
+        } else {
+            System.out.println("   + Missing parameter definition for command: " + command);
         }
+
+        // Perform the command
+        System.out.println(" - Type checks passed. Performing command.");
+
+        var handler = commandHandlers.get(command);
+
+        if (handler == null) {
+            System.out.println("   + Missing handler for command: " + command.name());
+
+            sendErrorAsReplyIfPossible(
+                    session,
+                    requestIdFrom(jsonBody),
+                    HANDLER_MISSING_ERROR_CODE,
+                    "Cannot handle command: " + command.name(),
+                    message
+            );
+
+            return;
+        }
+
+        try {
+            handler.handle(session, jsonBody);
+        } catch (Exception e) {
+            System.out.println("   + Failed to execute command: " + e);
+
+            sendErrorAsReplyIfPossible(
+                    session,
+                    requestIdFrom(jsonBody),
+                    ERROR_WHILE_EXECUTING_HANDLER_ERROR_CODE,
+                    "Error while executing command: " + command.name() + ", " + e,
+                    message
+            );
+        }
+    }
+
+    private void sendErrorAsReplyIfPossible(Session session, Integer requestId, int errorCode, String description, String message) {
+        if (requestId != null) {
+            sendErrorReply(session, requestId, errorCode, description, message);
+        } else {
+            sendError(session, errorCode, description, message);
+        }
+    }
+
+    private Integer requestIdFrom(JSONObject jsonBody) {
+        var requestId = jsonBody.get("requestId");
+
+        return requestId instanceof Long value ? value.intValue() : null;
     }
 
     private void sendAmountReplyToPlayer(int amount, Player player, JSONObject jsonMessage) {
@@ -1994,18 +2387,17 @@ public class WebsocketApi implements PlayerGameViewMonitor,
             player = sessionToPlayer.remove(session);
         }
 
-        Set<Player> playersToStopListeningTo;
-
         synchronized (chatPlayerListeners) {
-            playersToStopListeningTo = chatPlayerListeners.remove(session);
-        }
+            var playersToStopListeningTo = chatPlayerListeners.remove(session);
 
-        if (playersToStopListeningTo != null) {
-            synchronized (ChatManager.class) {
-                playersToStopListeningTo.forEach(
-                        playerToStopListeningTo ->
-                                ChatManager.removeMessageListenerForPlayer(playerToStopListeningTo, this)
-                );
+            if (playersToStopListeningTo != null) {
+                synchronized (ChatManager.class) {
+                    playersToStopListeningTo.forEach(playerToStopListeningTo -> {
+                        if (chatPlayerListeners.values().stream().noneMatch(listeners -> listeners.contains(playerToStopListeningTo))) {
+                            ChatManager.removeMessageListenerForPlayer(playerToStopListeningTo, this);
+                        }
+                    });
+                }
             }
         }
 
@@ -2029,8 +2421,9 @@ public class WebsocketApi implements PlayerGameViewMonitor,
     @OnError
     public void onError(Session session, Throwable throwable) {
         System.out.println(">> ERROR IN WEBSOCKET: " + throwable);
-        System.out.println(throwable.getCause());
-        System.out.println(Arrays.asList(throwable.getCause().getStackTrace()));
+        var cause = throwable.getCause();
+        System.out.println(cause);
+        System.out.println(cause == null ? "[]" : Arrays.asList(cause.getStackTrace()));
         System.out.println(throwable.getMessage());
         System.out.println(Arrays.toString(throwable.getStackTrace()));
 
@@ -2148,5 +2541,22 @@ public class WebsocketApi implements PlayerGameViewMonitor,
                             "player", jsonUtils.playerToJson(player)
                     ))));
         }
+    }
+
+    public void sendError(Session session, int errorCode, String description, String originalMessage) {
+        sendToSession(session, new JSONObject(Map.of(
+                "error", errorCode,
+                "description", description,
+                "originalRequest", originalMessage
+        )));
+    }
+
+    public void sendErrorReply(Session session, int requestId, int errorCode, String description, String originalMessage) {
+        sendToSession(session, new JSONObject(Map.of(
+            "requestId", requestId,
+            "error", errorCode,
+            "description", description,
+            "originalRequest", originalMessage
+        )));
     }
 }

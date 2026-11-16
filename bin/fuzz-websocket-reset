@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+project_dir="$(cd -- "$script_dir/.." && pwd)"
+
+if (( $# > 0 )); then
+  echo "Usage: ${0##*/}" >&2
+  exit 2
+fi
+
+findings_dir="$project_dir/fuzzing/websocket-findings"
+
+if pgrep -f '[o]rg.appland.settlers.rest.resource.SettlersWebsocketDriver' >/dev/null 2>&1; then
+  echo "Stop the fuzzing workers with Ctrl+C before resetting their results." >&2
+  exit 1
+fi
+
+if [[ -L "$findings_dir" ]]; then
+  echo "Refusing to reset findings directory because it is a symbolic link: $findings_dir" >&2
+  exit 1
+fi
+
+rm -rf -- "$findings_dir"
+mkdir -p "$findings_dir"
+
+echo "Fuzzing results reset: $findings_dir"
+echo "Seed corpus preserved: $project_dir/fuzzing/websocket-corpus"

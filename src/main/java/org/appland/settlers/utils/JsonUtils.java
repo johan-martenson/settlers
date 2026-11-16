@@ -218,10 +218,10 @@ public class JsonUtils {
 
         var name = (String) jsonPlayer.get("name");
         var color = jsonToPlayerColor((String) jsonPlayer.get("color"));
-        var nation = Nation.valueOf((String) jsonPlayer.get("nation"));
+        var nation = (Nation) jsonToEnum((String) jsonPlayer.get("nation"), Nation.class);
 
         if (jsonPlayer.containsKey("type")) {
-            var playerType = PlayerType.valueOf((String) jsonPlayer.get("type"));
+            var playerType = (PlayerType) jsonToEnum((String) jsonPlayer.get("type"), PlayerType.class);
             return new Player(name, color, nation, playerType);
         } else {
             return new Player(name, color, nation, PlayerType.HUMAN);
@@ -229,7 +229,7 @@ public class JsonUtils {
     }
 
     private PlayerColor jsonToPlayerColor(String colorName) {
-        return PlayerColor.valueOf(colorName);
+        return (PlayerColor) jsonToEnum(colorName, PlayerColor.class);
     }
 
     public JSONObject pointToDetailedJson(Point point, Player player, GameMap map) throws InvalidUserActionException {
@@ -1883,5 +1883,16 @@ public class JsonUtils {
 
     public Material jsonToMaterial(String material) {
         return Material.valueOf(material);
+    }
+
+    public Enum<?> jsonToEnum(String value, Class<?> enumType) {
+        if (!enumType.isEnum()) {
+            throw new IllegalArgumentException("Type is not an enum: " + enumType.getName());
+        }
+
+        @SuppressWarnings({"rawtypes", "unchecked"})
+        var result = Enum.valueOf((Class<? extends Enum>) enumType, value);
+
+        return result;
     }
 }

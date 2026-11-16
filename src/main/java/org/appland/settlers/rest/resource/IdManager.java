@@ -1,6 +1,7 @@
 package org.appland.settlers.rest.resource;
 
 import java.util.HashMap;
+import java.util.List;
 
 public class IdManager {
 
@@ -29,32 +30,66 @@ public class IdManager {
     }
 
     public Object getObject(String id) {
-        int numberId = Integer.parseInt(id);
+        int numberId;
 
-        return idToObject.get(numberId);
+        try {
+            numberId = Integer.parseInt(id);
+        } catch (NumberFormatException exception) {
+            return null;
+        }
+
+        synchronized (objectToId) {
+            return idToObject.get(numberId);
+        }
     }
 
     Object getObject(int id) {
-        return idToObject.get(id);
+        synchronized (objectToId) {
+            return idToObject.get(id);
+        }
+    }
+
+    public List<String> getIds(Class<?> type) {
+        synchronized (objectToId) {
+            return idToObject.entrySet().stream()
+                    .filter(entry -> type.isInstance(entry.getValue()))
+                    .map(entry -> entry.getKey().toString())
+                    .sorted((first, second) -> Integer.compare(Integer.parseInt(first), Integer.parseInt(second)))
+                    .toList();
+        }
     }
 
     void remove(Object gameObject) {
-        int id = objectToId.get(gameObject);
-        objectToId.remove(gameObject);
-        idToObject.remove(id);
+        synchronized (objectToId) {
+            var id = objectToId.remove(gameObject);
+
+            if (id != null) {
+                idToObject.remove(id);
+            }
+        }
     }
 
     public void updateObject(Object oldObject, Object updatedObject) {
-        Integer id = objectToId.get(oldObject);
+        synchronized (objectToId) {
+            Integer id = objectToId.get(oldObject);
 
-        if (id == null) {
-            return;
+            if (id == null) {
+                return;
+            }
+
+            objectToId.remove(oldObject);
+            idToObject.remove(id);
+
+            idToObject.put(id, updatedObject);
+            objectToId.put(updatedObject, id);
         }
+    }
 
-        objectToId.remove(oldObject);
-        idToObject.remove(id);
-
-        idToObject.put(id, updatedObject);
-        objectToId.put(updatedObject, id);
+    void clear() {
+        synchronized (objectToId) {
+            objectToId.clear();
+            idToObject.clear();
+            ids = 0;
+        }
     }
 }

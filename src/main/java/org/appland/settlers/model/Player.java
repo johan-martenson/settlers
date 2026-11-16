@@ -67,6 +67,12 @@ public class Player {
     private static final int MAX_PRODUCTION_QUOTA = 10;
     private static final int MIN_PRODUCTION_QUOTA = 0;
 
+    private static final Set<Class<? extends Building>> COAL_USERS = Set.of(IronSmelter.class, Mint.class, Armory.class);
+    private static final Set<Class<? extends Building>> IRON_USERS = Set.of(Armory.class, Metalworks.class);
+    private static final Set<Class<? extends Building>> WHEAT_USERS = Set.of(Mill.class, DonkeyFarm.class, PigFarm.class, Brewery.class);
+    private static final Set<Class<? extends Building>> WATER_USERS = Set.of(Bakery.class, DonkeyFarm.class, PigFarm.class, Brewery.class);
+    private static final Set<Class<? extends Building>> FOOD_USERS = Set.of(CoalMine.class, IronMine.class, GraniteMine.class, GoldMine.class);
+
     private GameMap     map;
     private PlayerColor color;
     private Nation      nation;
@@ -503,7 +509,11 @@ public class Player {
         return foodAllocation.get(aClass);
     }
 
-    public void setFoodQuota(Class<? extends Building> aClass, int amount) {
+    public void setFoodQuota(Class<? extends Building> aClass, int amount) throws InvalidUserActionException {
+        if (!FOOD_USERS.contains(aClass)) {
+            throw new InvalidUserActionException("Can't set food quota for %s".formatted(aClass.getName()));
+        }
+
         var previousAmount = foodAllocation.put(aClass, amount);
 
         foodAllocation.put(aClass, amount);
@@ -513,7 +523,11 @@ public class Player {
         }
     }
 
-    public void setCoalQuota(Class<? extends Building> aClass, int amount) {
+    public void setCoalQuota(Class<? extends Building> aClass, int amount) throws InvalidUserActionException {
+        if (!COAL_USERS.contains(aClass)) {
+            throw new InvalidUserActionException("Can't set coal quota for %s".formatted(aClass.getName()));
+        }
+
         var previousAmount = coalAllocation.get(aClass);
 
         coalAllocation.put(aClass, amount);
@@ -1634,8 +1648,12 @@ public class Player {
         detailedMonitoring.add(flag);
     }
 
-    public void setWheatQuota(Class<? extends Building> aClass, int amount) {
-        var previousAmount = wheatAllocation.get(aClass);;
+    public void setWheatQuota(Class<? extends Building> aClass, int amount) throws InvalidUserActionException {
+        if (!WHEAT_USERS.contains(aClass)) {
+            throw new InvalidUserActionException("Can't set wheat quota for %s".formatted(aClass.getName()));
+        }
+
+        var previousAmount = wheatAllocation.get(aClass);
 
         wheatAllocation.put(aClass, amount);
 
@@ -1648,7 +1666,11 @@ public class Player {
         return wheatAllocation.get(aClass);
     }
 
-    public void setWaterQuota(Class<? extends Building> aClass, int amount) {
+    public void setWaterQuota(Class<? extends Building> aClass, int amount) throws InvalidUserActionException {
+        if (!WATER_USERS.contains(aClass)) {
+            throw new InvalidUserActionException("Can't set water quota for %s".formatted(aClass.getSimpleName()));
+        }
+
         var previousAmount = waterAllocation.get(aClass);
 
         waterAllocation.put(aClass, amount);
@@ -1662,7 +1684,11 @@ public class Player {
         return waterAllocation.get(aClass);
     }
 
-    public void setIronBarQuota(Class<? extends Building> buildingClass, int amount) {
+    public void setIronBarQuota(Class<? extends Building> buildingClass, int amount) throws InvalidUserActionException {
+        if (!IRON_USERS.contains(buildingClass)) {
+            throw new InvalidUserActionException("Can't set iron bar quota for %s".formatted(buildingClass.getSimpleName()));
+        }
+
         var previousAmount = ironBarAllocation.get(buildingClass);
 
         ironBarAllocation.put(buildingClass, amount);

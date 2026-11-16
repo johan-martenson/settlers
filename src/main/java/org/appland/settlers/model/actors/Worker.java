@@ -537,7 +537,7 @@ public abstract class Worker {
         if (state == State.IDLE_INSIDE) {
             if (!map.isBuildingAtPoint(position)) {
                 System.out.println("No building at point!");
-                System.exit(1);
+                throw new InvalidGameLogicException("No building at point!");
             }
 
             if (map.getBuildingAtPoint(position).isReady()) {

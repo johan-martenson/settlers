@@ -467,7 +467,7 @@ public class TestPlayer {
     }
 
     @Test
-    public void testSetCoalQuotaTriggersNotification() {
+    public void testSetCoalQuotaTriggersNotification() throws InvalidUserActionException {
 
         var player = new Player("Player", BLUE, Nation.ROMANS, PlayerType.HUMAN);
         var monitor = new Utils.PlayerMonitor();
@@ -484,7 +484,7 @@ public class TestPlayer {
     }
 
     @Test
-    public void testSetIronQuotaTriggersNotification() {
+    public void testSetIronQuotaTriggersNotification() throws InvalidUserActionException {
 
         var player = new Player("Player", BLUE, Nation.ROMANS, PlayerType.HUMAN);
         var monitor = new Utils.PlayerMonitor();
@@ -501,7 +501,7 @@ public class TestPlayer {
     }
 
     @Test
-    public void testSetFoodQuotaTriggersNotification() {
+    public void testSetFoodQuotaTriggersNotification() throws InvalidUserActionException {
 
         var player = new Player("Player", BLUE, Nation.ROMANS, PlayerType.HUMAN);
         var monitor = new Utils.PlayerMonitor();
@@ -518,7 +518,7 @@ public class TestPlayer {
     }
 
     @Test
-    public void testSetWaterQuotaTriggersNotification() {
+    public void testSetWaterQuotaTriggersNotification() throws InvalidUserActionException {
 
         var player = new Player("Player", BLUE, Nation.ROMANS, PlayerType.HUMAN);
         var monitor = new Utils.PlayerMonitor();
@@ -535,7 +535,7 @@ public class TestPlayer {
     }
 
     @Test
-    public void testSetWheatQuotaTriggersNotification() {
+    public void testSetWheatQuotaTriggersNotification() throws InvalidUserActionException {
 
         var player = new Player("Player", BLUE, Nation.ROMANS, PlayerType.HUMAN);
         var monitor = new Utils.PlayerMonitor();
@@ -552,8 +552,7 @@ public class TestPlayer {
     }
 
     @Test
-    public void testSetCoalQuotaNoNotificationWhenUnchanged() {
-
+    public void testSetCoalQuotaNoNotificationWhenUnchanged() throws InvalidUserActionException {
         var player = new Player("Player", BLUE, Nation.ROMANS, PlayerType.HUMAN);
         var monitor = new Utils.PlayerMonitor();
         player.addPlayerChangeListener(monitor);
@@ -566,8 +565,7 @@ public class TestPlayer {
     }
 
     @Test
-    public void testSetFoodQuotaNoNotificationWhenUnchanged() {
-
+    public void testSetFoodQuotaNoNotificationWhenUnchanged() throws InvalidUserActionException {
         var player = new Player("Player", BLUE, Nation.ROMANS, PlayerType.HUMAN);
         var monitor = new Utils.PlayerMonitor();
         player.addPlayerChangeListener(monitor);
@@ -580,8 +578,7 @@ public class TestPlayer {
     }
 
     @Test
-    public void testSetWaterQuotaNoNotificationWhenUnchanged() {
-
+    public void testSetWaterQuotaNoNotificationWhenUnchanged() throws InvalidUserActionException {
         var player = new Player("Player", BLUE, Nation.ROMANS, PlayerType.HUMAN);
         var monitor = new Utils.PlayerMonitor();
         player.addPlayerChangeListener(monitor);
@@ -594,7 +591,7 @@ public class TestPlayer {
     }
 
     @Test
-    public void testSetWheatQuotaNoNotificationWhenUnchanged() {
+    public void testSetWheatQuotaNoNotificationWhenUnchanged() throws InvalidUserActionException {
 
         var player = new Player("Player", BLUE, Nation.ROMANS, PlayerType.HUMAN);
         var monitor = new Utils.PlayerMonitor();

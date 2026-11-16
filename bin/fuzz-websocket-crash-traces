@@ -1,0 +1,206 @@
+#!/usr/bin/env python3
+
+import argparse
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from collections import defaultdict
+from pathlib import Path
+
+
+PROJECT_DIR = Path(__file__).resolve().parent.parent
+DEFAULT_FINDINGS_DIR = PROJECT_DIR / "fuzzing" / "websocket-findings"
+JAR = PROJECT_DIR / "target" / "settlers-jar-with-dependencies.jar"
+DEFAULT_MAP = PROJECT_DIR / "maps" / "WORLDS" / "UNTITLED.SWD"
+RUN_TIMEOUT_SECONDS = max(1, int(os.environ.get("FUZZ_CRASH_TRACE_TIMEOUT_SECONDS", "30")))
+REPLAY_JOBS = max(1, int(os.environ.get(
+    "FUZZ_CRASH_TRACE_JOBS", str(min(4, os.cpu_count() or 1))
+)))
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(
+        description="Print unique backtraces from saved WebSocket fuzzing crashes."
+    )
+    parser.add_argument(
+        "-n",
+        type=int,
+        metavar="COUNT",
+        help="replay and print up to COUNT crash inputs (default: all)",
+    )
+    parser.add_argument(
+        "findings_directory",
+        nargs="?",
+        help="findings directory (default: fuzzing/websocket-findings)",
+    )
+    args = parser.parse_args()
+    if args.n is not None and args.n < 1:
+        parser.error("-n must be a positive integer")
+    return args
+
+
+def crash_inputs(findings_dir):
+    return sorted(
+        crash_file
+        for crash_file in findings_dir.glob("worker-*/crashes/id:*")
+        if crash_file.is_file()
+    )
+
+
+def extract_backtrace(output, error_file):
+    if error_file is not None and error_file.exists():
+        output += "\n" + error_file.read_text(errors="replace")
+
+    lines = output.splitlines()
+    traces = []
+    exception_header = re.compile(
+        r"^(?:Exception in thread .*|[\w.$]*(?:Exception|Error|Throwable)(?::.*)?)$"
+    )
+    stack_line = re.compile(r"^\s+(?:at |Caused by:|Suppressed:|\.\.\. \d+ more)")
+
+    index = 0
+    while index < len(lines):
+        line = lines[index].rstrip()
+        if exception_header.match(line.strip()):
+            block = [line]
+            index += 1
+            while index < len(lines) and stack_line.match(lines[index]):
+                block.append(lines[index].rstrip())
+                index += 1
+            if len(block) > 1:
+                traces.append("\n".join(block))
+            continue
+        index += 1
+
+    fatal_markers = (
+        "A fatal error has been detected by the Java Runtime Environment",
+        "# Problematic frame:",
+        "# Native frames:",
+        "# Java frames:",
+    )
+    if any(marker in output for marker in fatal_markers):
+        fatal_lines = []
+        keep = False
+        for line in lines:
+            if any(marker in line for marker in fatal_markers):
+                keep = True
+            if keep and (line.startswith("#") or re.match(r"^[A-Z] ", line)):
+                fatal_lines.append(line.rstrip())
+        if fatal_lines:
+            traces.append("\n".join(fatal_lines))
+
+    return "\n\n".join(traces)
+
+
+def replay(crash_file, map_file):
+    with tempfile.TemporaryDirectory(prefix="settlers-fuzz-crash-") as run_dir:
+        error_file = Path(run_dir) / "hs_err_pid%p.log"
+        command = [
+            "java",
+            f"-XX:ErrorFile={error_file}",
+            "-cp",
+            str(JAR),
+            "org.appland.settlers.rest.resource.SettlersWebsocketDriver",
+            str(crash_file),
+        ]
+        environment = os.environ.copy()
+        environment["SETTLERS_MODEL_MAP"] = str(map_file)
+        try:
+            result = subprocess.run(
+                command,
+                cwd=run_dir,
+                env=environment,
+                capture_output=True,
+                text=True,
+                errors="replace",
+                timeout=RUN_TIMEOUT_SECONDS,
+            )
+            output = result.stdout + "\n" + result.stderr
+            error_files = list(Path(run_dir).glob("hs_err_pid*.log"))
+            saved_error_file = error_files[0] if error_files else None
+            return extract_backtrace(output, saved_error_file), result.returncode, False
+        except subprocess.TimeoutExpired as error:
+            output = (error.stdout or "") + "\n" + (error.stderr or "")
+            error_files = list(Path(run_dir).glob("hs_err_pid*.log"))
+            saved_error_file = error_files[0] if error_files else None
+            return extract_backtrace(output, saved_error_file), None, True
+
+
+def main():
+    args = parse_args()
+
+    findings_dir = (
+        Path(args.findings_directory)
+        if args.findings_directory
+        else DEFAULT_FINDINGS_DIR
+    )
+    if not findings_dir.is_absolute():
+        findings_dir = PROJECT_DIR / findings_dir
+    findings_dir = findings_dir.resolve()
+
+    if not JAR.is_file():
+        print(f"Missing packaged driver: {JAR}. Run bin/fuzz-websocket first.", file=sys.stderr)
+        return 1
+
+    map_file = Path(os.environ.get("SETTLERS_MODEL_MAP", str(DEFAULT_MAP)))
+    if not map_file.is_absolute():
+        map_file = PROJECT_DIR / map_file
+    map_file = map_file.resolve()
+    if not map_file.is_file():
+        print(f"Map file not found: {map_file}", file=sys.stderr)
+        return 1
+
+    all_inputs = crash_inputs(findings_dir)
+    if not all_inputs:
+        print(f"No saved crash inputs found in {findings_dir}.")
+        return 0
+    inputs = all_inputs[:args.n] if args.n is not None else all_inputs
+
+    replay_results = {}
+    with ThreadPoolExecutor(max_workers=REPLAY_JOBS) as executor:
+        futures = {
+            executor.submit(replay, crash_file, map_file): crash_file
+            for crash_file in inputs
+        }
+        for completed, future in enumerate(as_completed(futures), start=1):
+            crash_file = futures[future]
+            replay_results[crash_file] = future.result()
+            print(
+                f"\rReplayed {completed}/{len(inputs)} crash inputs "
+                f"({REPLAY_JOBS} parallel; {RUN_TIMEOUT_SECONDS}s timeout each)",
+                file=sys.stderr,
+                end="\n" if completed == len(inputs) else "",
+                flush=True,
+            )
+
+    unique_traces = defaultdict(list)
+    for crash_file in inputs:
+        trace, return_code, timed_out = replay_results[crash_file]
+        if not trace:
+            if timed_out:
+                trace = f"No backtrace captured; replay timed out after {RUN_TIMEOUT_SECONDS} seconds."
+            elif return_code is not None and return_code < 0:
+                trace = f"No backtrace captured; process terminated by signal {-return_code}."
+            else:
+                trace = f"No backtrace captured; replay exited with status {return_code}."
+        unique_traces[trace].append(crash_file)
+
+    limit_note = f", limited to first {args.n}" if args.n is not None else ""
+    print(
+        f"Unique crash backtraces: {len(unique_traces)} "
+        f"(from {len(inputs)} of {len(all_inputs)} saved inputs{limit_note})"
+    )
+    for index, (trace, files) in enumerate(unique_traces.items(), start=1):
+        print(f"\n[{index}] {len(files)} input(s):")
+        for crash_file in files:
+            print(f"  {crash_file.relative_to(findings_dir)}")
+        print(trace)
+
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

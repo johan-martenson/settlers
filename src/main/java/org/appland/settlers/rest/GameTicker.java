@@ -211,4 +211,9 @@ public class GameTicker {
             }
         }
     }
+
+    /** Removes a game from the ticker's active game set. */
+    public void stopGame(GameResource gameResource) {
+        games.remove(gameResource);
+    }
 }
