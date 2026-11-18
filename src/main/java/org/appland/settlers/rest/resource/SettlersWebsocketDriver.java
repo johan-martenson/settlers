@@ -31,7 +31,9 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static org.appland.settlers.rest.resource.GameResources.GAME_RESOURCES;
 
@@ -46,6 +48,8 @@ public final class SettlersWebsocketDriver {
     private static final int SETUP_MAGIC_2 = 0x57;
     private static final int SETUP_MAGIC_3 = 0x53;
     private static final int[] GAME_STEP_COUNTS = {0, 1, 2, 4, 8, 16};
+    private static final int MALFORMED_SHAPE_MODE_COUNT = 10;
+    private static final int LIFECYCLE_MODE_COUNT = 12;
     private static final Command[] FUZZABLE_COMMANDS = Arrays.stream(Command.values())
             .filter(command -> command != Command.CLEAR_GAME
                     && command != Command.SET_GAME
@@ -125,6 +129,7 @@ public final class SettlersWebsocketDriver {
         game.setPlayers(players);
         game.createGameMap();
         GAME_RESOURCES.addGame(game);
+        var gameId = IdManager.idManager.getId(game);
 
         var map = game.getGameMap();
         boolean placeStartingHeadquarters = (headquartersSelector & 1) == 0;
@@ -145,10 +150,11 @@ public final class SettlersWebsocketDriver {
                 int gameStepSelector = cursor.readOrZero();
 
                 if (message != null) {
-                    applyMalformedShape(command, message, scenario & 0x07);
-                    sessions.dispatch(command, message, (scenario >>> 3) & 0x07, game);
+                    applyMalformedShape(command, message,
+                            (scenario & 0x0f) % MALFORMED_SHAPE_MODE_COUNT, api, cursor);
+                    sessions.dispatch(command, message, (scenario >>> 3) % LIFECYCLE_MODE_COUNT, game);
                 }
-                api.stepGame(currentMap, GAME_STEP_COUNTS[gameStepSelector % GAME_STEP_COUNTS.length]);
+                api.stepGameForward(GAME_STEP_COUNTS[gameStepSelector % GAME_STEP_COUNTS.length], gameId);
 
                 commandByte = cursor.read();
                 if (commandByte < 0) {
@@ -578,47 +584,99 @@ public final class SettlersWebsocketDriver {
         return json;
     }
 
-    private static void applyMalformedShape(Command command, JSONObject message, int mode) {
+    private static void applyMalformedShape(
+            Command command,
+            JSONObject message,
+            int mode,
+            WebsocketApi api,
+            InputCursor cursor
+    ) {
         if (mode == 0) {
-            return;
-        }
-        if (mode == 7) {
-            message.remove("requestId");
             return;
         }
 
         var definition = Commands.COMMANDS.get(command);
         var parameters = definition == null ? List.<WebsocketApi.Parameter>of()
                 : definition.parameters().stream().sorted(Comparator.comparing(WebsocketApi.Parameter::name)).toList();
-        if (mode == 6) {
-            message.put("unexpectedField", List.of("fuzz", 1L));
-            return;
-        }
-        if (parameters.isEmpty()) {
-            message.put("unexpectedField", "malformed");
-            return;
-        }
 
-        var parameter = parameters.get(message.get("requestId").hashCode() % parameters.size());
-        if (mode == 4) {
-            var enumParameter = parameters.stream().filter(candidate -> candidate.type().isEnum()).findFirst();
-            if (enumParameter.isPresent()) {
-                parameter = enumParameter.get();
-            } else {
-                var stringParameter = parameters.stream().filter(candidate -> candidate.type() == String.class).findFirst();
-                if (stringParameter.isPresent()) {
-                    parameter = stringParameter.get();
+        switch (mode) {
+            case 1 -> {
+                var parameter = chooseParameter(cursor, parameters, candidate -> !candidate.name().equals("requestId"));
+                if (parameter == null && !parameters.isEmpty()) {
+                    parameter = parameters.get(cursor.choose(parameters.size()));
+                }
+                if (parameter != null) {
+                    message.remove(parameter.name());
                 }
             }
-        }
-        switch (mode) {
-            case 1 -> message.remove(parameter.name());
-            case 2 -> message.put(parameter.name(), null);
-            case 3 -> message.put(parameter.name(), wrongPrimitive(parameter.type()));
-            case 4 -> message.put(parameter.name(), unknownEnum(parameter.type()));
-            case 5 -> message.put(parameter.name(), malformedNestedValue(parameter.type()));
+            case 2 -> {
+                var parameter = chooseParameter(cursor, parameters, candidate -> !candidate.name().equals("requestId"));
+                if (parameter != null) {
+                    message.put(parameter.name(), null);
+                }
+            }
+            case 3 -> {
+                var parameter = chooseParameter(cursor, parameters,
+                        candidate -> candidate.validationType() != WebsocketApi.ValidationType.BY_ID);
+                if (parameter == null && !parameters.isEmpty()) {
+                    parameter = parameters.get(cursor.choose(parameters.size()));
+                }
+                if (parameter != null) {
+                    message.put(parameter.name(), wrongPrimitive(parameter.type()));
+                }
+            }
+            case 4 -> {
+                var parameter = chooseParameter(cursor, parameters,
+                        candidate -> candidate.type().isEnum() || candidate.type() == String.class);
+                if (parameter != null) {
+                    message.put(parameter.name(), unknownEnum(parameter.type()));
+                }
+            }
+            case 5 -> {
+                var parameter = chooseParameter(cursor, parameters,
+                        candidate -> candidate.type() == Point.class
+                                || List.class.isAssignableFrom(candidate.type())
+                                || JSONArray.class.isAssignableFrom(candidate.type()));
+                if (parameter != null) {
+                    message.put(parameter.name(), malformedNestedValue(parameter.type()));
+                }
+            }
+            case 6 -> message.put("unexpectedField", List.of("fuzz", 1L));
+            case 7 -> message.remove("requestId");
+            case 8 -> {
+                var parameter = chooseParameter(cursor, parameters,
+                        candidate -> candidate.validationType() == WebsocketApi.ValidationType.BY_ID);
+                if (parameter != null) {
+                    var wrongTypeIds = api.getValidIds(Object.class).stream()
+                            .filter(id -> {
+                                var referencedObject = IdManager.idManager.getObject(id);
+                                return referencedObject != null && !parameter.type().isInstance(referencedObject);
+                            })
+                            .toList();
+                    if (!wrongTypeIds.isEmpty()) {
+                        message.put(parameter.name(), wrongTypeIds.get(cursor.choose(wrongTypeIds.size())));
+                    }
+                }
+            }
+            case 9 -> {
+                var parameter = chooseParameter(cursor, parameters,
+                        candidate -> candidate.validationType() == WebsocketApi.ValidationType.BY_ID);
+                if (parameter != null) {
+                    var missingId = Long.toString((long) Integer.MAX_VALUE + 1 + cursor.readOrZero());
+                    message.put(parameter.name(), missingId);
+                }
+            }
             default -> { }
         }
+    }
+
+    private static WebsocketApi.Parameter chooseParameter(
+            InputCursor cursor,
+            List<WebsocketApi.Parameter> parameters,
+            java.util.function.Predicate<WebsocketApi.Parameter> condition
+    ) {
+        var candidates = parameters.stream().filter(condition).toList();
+        return candidates.isEmpty() ? null : candidates.get(cursor.choose(candidates.size()));
     }
 
     private static Object wrongPrimitive(Class<?> type) {
@@ -793,8 +851,7 @@ public final class SettlersWebsocketDriver {
     private static final class SessionPool {
         private final WebsocketApi api;
         private final List<Session> sessions = new ArrayList<>();
-        private final List<Session> allSessions = new ArrayList<>();
-        private final List<Boolean> open = new ArrayList<>();
+        private final Set<Session> openSessions = new HashSet<>();
 
         private SessionPool(WebsocketApi api) {
             this.api = api;
@@ -802,16 +859,20 @@ public final class SettlersWebsocketDriver {
         }
 
         private List<Session> sessions() {
-            return allSessions;
+            return sessions.stream().filter(openSessions::contains).toList();
         }
 
         private void dispatch(Command command, JSONObject message, int lifecycleMode, GameResource game) throws Exception {
             int index = lifecycleMode % sessions.size();
 
             switch (lifecycleMode) {
-                case 0 -> send(sessions.get(0), command, message, game);
+                case 0 -> {
+                    ensureOpen(index);
+                    send(sessions.get(index), command, message, game);
+                }
                 case 1 -> {
                     ensureSecondSession();
+                    ensureOpen(1);
                     send(sessions.get(1), command, message, game);
                 }
                 case 2 -> {
@@ -819,23 +880,30 @@ public final class SettlersWebsocketDriver {
                     send(sessions.get(index), command, message, game);
                 }
                 case 3 -> {
-                    close(index);
+                    ensureOpen(index);
                     send(sessions.get(index), command, message, game);
+                    close(index);
                 }
                 case 4 -> {
-                    api.onError(sessions.get(index), new IllegalStateException("fuzzed websocket error"));
-                    send(sessions.get(index), command, message, game);
+                    ensureOpen(index);
+                    var session = sessions.get(index);
+                    signalErrorUnlessAlreadyReported(session, send(session, command, message, game));
+                    close(index);
                 }
                 case 5 -> {
                     ensureSecondSession();
+                    ensureOpen(0);
+                    ensureOpen(1);
                     send(sessions.get(0), command, message, game);
                     send(sessions.get(1), command, message, game);
                 }
                 case 6 -> {
+                    ensureOpen(index);
                     send(sessions.get(index), command, message, game);
                     send(sessions.get(index), command, message, game);
                 }
                 case 7 -> {
+                    ensureOpen(index);
                     send(sessions.get(index), command, message, game);
                     var pairedCommand = pairedSubscription(command);
                     if (pairedCommand != null) {
@@ -844,15 +912,41 @@ public final class SettlersWebsocketDriver {
                         send(sessions.get(index), pairedCommand, pairedMessage, game);
                     } else {
                         close(index);
-                        send(sessions.get(index), command, message, game);
                         reopen(index);
+                        send(sessions.get(index), command, message, game);
                     }
+                }
+                case 8 -> {
+                    reopen(index);
+                    send(sessions.get(index), command, message, game);
+                    close(index);
+                }
+                case 9 -> {
+                    reopen(index);
+                    api.onError(sessions.get(index), new IllegalStateException("fuzzed websocket error"));
+                    close(index);
+                }
+                case 10 -> {
+                    ensureOpen(index);
+                    var session = sessions.get(index);
+                    signalErrorUnlessAlreadyReported(session, send(session, command, message, game));
+                    close(index);
+                    reopen(index);
+                    send(sessions.get(index), command, message, game);
+                }
+                case 11 -> {
+                    ensureOpen(index);
+                    close(index);
+                    reopen(index);
+                    var session = sessions.get(index);
+                    signalErrorUnlessAlreadyReported(session, send(session, command, message, game));
+                    close(index);
                 }
                 default -> throw new IllegalStateException("Unexpected lifecycle mode");
             }
         }
 
-        private void send(Session session, Command command, JSONObject message, GameResource game) throws Exception {
+        private boolean send(Session session, Command command, JSONObject message, GameResource game) throws Exception {
             try {
                 if (needsPlayerSession(command)) {
                     var monitorMessage = new JSONObject();
@@ -863,20 +957,27 @@ public final class SettlersWebsocketDriver {
                     api.onMessage(session, monitorMessage.toJSONString());
                 }
                 api.onMessage(session, message.toJSONString());
+                return false;
             } catch (Exception exception) {
                 api.onError(session, exception);
                 if (!(exception instanceof InvalidUserActionException)
                         && !(exception.getCause() instanceof InvalidUserActionException)) {
                     throw exception;
                 }
+                return true;
+            }
+        }
+
+        private void signalErrorUnlessAlreadyReported(Session session, boolean alreadyReported) {
+            if (!alreadyReported) {
+                api.onError(session, new IllegalStateException("fuzzed websocket error"));
             }
         }
 
         private void addSession() {
             var session = createSession();
             sessions.add(session);
-            allSessions.add(session);
-            open.add(true);
+            openSessions.add(session);
             api.onOpen(session, (EndpointConfig) null);
         }
 
@@ -886,10 +987,16 @@ public final class SettlersWebsocketDriver {
             }
         }
 
+        private void ensureOpen(int index) {
+            if (!openSessions.contains(sessions.get(index))) {
+                reopen(index);
+            }
+        }
+
         private void close(int index) {
-            if (open.get(index)) {
-                api.onClose(sessions.get(index));
-                open.set(index, false);
+            var session = sessions.get(index);
+            if (openSessions.remove(session)) {
+                api.onClose(session);
             }
         }
 
@@ -897,14 +1004,13 @@ public final class SettlersWebsocketDriver {
             close(index);
             var session = createSession();
             sessions.set(index, session);
-            allSessions.add(session);
-            open.set(index, true);
+            openSessions.add(session);
             api.onOpen(session, (EndpointConfig) null);
         }
 
         private void closeAll() {
-            allSessions.forEach(api::onClose);
-            java.util.Collections.fill(open, false);
+            new ArrayList<>(openSessions).forEach(api::onClose);
+            openSessions.clear();
         }
     }
 

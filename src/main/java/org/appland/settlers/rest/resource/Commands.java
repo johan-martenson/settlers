@@ -23,8 +23,7 @@ import java.util.Map;
 import java.util.Set;
 
 import static org.appland.settlers.rest.resource.Command.*;
-import static org.appland.settlers.rest.resource.WebsocketApi.ValidationType.BY_ID;
-import static org.appland.settlers.rest.resource.WebsocketApi.ValidationType.BY_VALUE;
+import static org.appland.settlers.rest.resource.WebsocketApi.ValidationType.*;
 
 public class Commands {
     public static final Map<Command, CommandDefinition> COMMANDS = Map.ofEntries(
@@ -109,30 +108,29 @@ public class Commands {
             entry(GET_COAL_QUOTAS, id("playerId", Player.class)),
             entry(SET_FOOD_QUOTAS, id("playerId", Player.class), value("ironMine", Long.class), value("coalMine", Long.class), value("goldMine", Long.class), value("graniteMine", Long.class)),
             entry(SET_COAL_QUOTAS, id("playerId", Player.class), value("mint", Long.class), value("armory", Long.class), value("ironSmelter", Long.class)),
-            entry(REMOVE_MESSAGES, id("playerId", Player.class), value("messageIds", JSONArray.class)),
+            entry(REMOVE_MESSAGES, id("playerId", Player.class), values("messageIds", String.class)),
             entry(REMOVE_MESSAGE, id("playerId", Player.class), id("messageId", Message.class)),
             entry(START_DETAILED_MONITORING, id("playerId", Player.class), value("id", String.class)),
             entry(STOP_DETAILED_MONITORING, id("playerId", Player.class), value("id", String.class)),
             entry(SET_RESERVED_IN_HEADQUARTERS, id("playerId", Player.class)),
-            entry(INFORMATION_ON_POINTS, id("playerId", Player.class), value("points", List.class)),
+            entry(INFORMATION_ON_POINTS, id("playerId", Player.class), values("points", Point.class)),
             entry(FULL_SYNC, id("gameId", GameResource.class), id("playerId", Player.class)),
             entry(CALL_SCOUT, id("playerId", Player.class), value("point", Point.class)),
             entry(CALL_GEOLOGIST, id("playerId", Player.class), value("point", Point.class)),
             entry(PLACE_BUILDING, id("playerId", Player.class), value("x", Long.class), value("y", Long.class), value("type", String.class)),
-            entry(PLACE_ROAD, id("playerId", Player.class), value("road", List.class)),
-            entry(PLACE_CONNECTION, id("playerId", Player.class), value("points", List.class)),
+            entry(PLACE_ROAD, id("playerId", Player.class), values("road", Point.class)),
+            entry(PLACE_CONNECTION, id("playerId", Player.class), values("points", Point.class)),
             entry(PLACE_FLAG, id("playerId", Player.class), value("flag", Point.class)),
-            entry(PLACE_FLAG_AND_ROAD, id("playerId", Player.class), value("flag", Point.class), value("road", List.class)),
+            entry(PLACE_FLAG_AND_ROAD, id("playerId", Player.class), value("flag", Point.class), values("road", Point.class)),
             entry(REMOVE_ROAD, id("id", Road.class)),
             entry(REMOVE_FLAG, id("id", Flag.class)),
             entry(REMOVE_BUILDING, id("id", Building.class)),
-            entry(MARK_GAME_MESSAGES_READ, id("playerId", Player.class), value("messageIds", JSONArray.class)),
+            entry(MARK_GAME_MESSAGES_READ, id("playerId", Player.class), values("messageIds", String.class)),
             entry(CHEAT, id("playerId", Player.class), value("cheatCode", String.class))
     );
 
     private static Map.Entry<Command, CommandDefinition> entry(Command command, WebsocketApi.Parameter... parameters) {
-        var requiredParameters = new HashSet<WebsocketApi.Parameter>();
-        requiredParameters.addAll(List.of(parameters));
+        var requiredParameters = new HashSet<>(List.of(parameters));
         if (usesRequestId(command)) {
             requiredParameters.add(value("requestId", Long.class));
         }
@@ -164,6 +162,10 @@ public class Commands {
 
     private static WebsocketApi.Parameter value(String name, Class<?> type) {
         return new WebsocketApi.Parameter(name, type, BY_VALUE);
+    }
+
+    private static WebsocketApi.Parameter values(String name, Class<?> type) {
+        return new WebsocketApi.Parameter(name, type, BY_LIST);
     }
 
     public record CommandDefinition(Set<WebsocketApi.Parameter> parameters) { }

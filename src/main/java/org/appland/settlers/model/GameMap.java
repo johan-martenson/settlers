@@ -1036,25 +1036,25 @@ public class GameMap {
      * Places a road according to the given points
      *
      * @param player The player that will own the new road
-     * @param wayPoints The points of the new road
+     * @param points The points of the new road
      * @return The newly placed road
      * @throws InvalidUserActionException Thrown if the road is too short or outside the player's border
      */
-    public Road placeRoad(Player player, List<Point> wayPoints) throws InvalidUserActionException {
+    public Road placeRoad(Player player, List<Point> points) throws InvalidUserActionException {
         /* Only allow roads that are at least three points long
          *   -- Driveways are shorter, but they are created with a separate method
          */
-        if (wayPoints.size() < 3) {
+        if (points.size() < 3) {
             throw new InvalidUserActionException("Cannot place road with less than three points.");
         }
 
         // Verify that all points of the road are within the border
-        if (!player.isWithinBorder(wayPoints)) {
-            throw new InvalidUserActionException(String.format("Can't place road %s with a point outside the border", wayPoints));
+        if (!player.isWithinBorder(points)) {
+            throw new InvalidUserActionException(String.format("Can't place road %s with a point outside the border", points));
         }
 
-        var start = wayPoints.getFirst();
-        var end = wayPoints.getLast();
+        var start = points.getFirst();
+        var end = points.getLast();
 
         var mapPointStart = getMapPoint(start);
         var mapPointEnd = getMapPoint(end);
@@ -1067,13 +1067,13 @@ public class GameMap {
             throw new InvalidUserActionException(String.format("There must be a flag at the endpoint: %s", end));
         }
 
-        // Verify that the road does not overlap itself
-        if (!areAllUnique(wayPoints)) {
+        // Verify that the road does not overlap itself. It's ok though to have the same start and end.
+        if (!areAllUnique(points.subList(0, points.size() - 1))) {
             throw new InvalidUserActionException("Cannot create a road that overlaps itself");
         }
 
         // Verify that all points are possible as road
-        var maybeInvalidPoint = wayPoints.stream()
+        var maybeInvalidPoint = points.stream()
                 .filter(point -> !Objects.equals(point, start))
                 .filter(point -> !Objects.equals(point, end) || !isPossibleAsEndPointInRoad(player, point))
                 .filter(point -> !isPossibleAsAnyPointInRoad(player, point))
@@ -1081,10 +1081,10 @@ public class GameMap {
 
 
         if (maybeInvalidPoint.isPresent()) {
-            throw new InvalidUserActionException("While placing road %s, found point %s to be invalid".formatted(wayPoints, maybeInvalidPoint.get()));
+            throw new InvalidUserActionException("While placing road %s, found point %s to be invalid".formatted(points, maybeInvalidPoint.get()));
         }
 
-        return doPlaceRoad(player, wayPoints);
+        return doPlaceRoad(player, points);
     }
 
     private Road doPlaceRoad(Player player, List<Point> wayPoints) {

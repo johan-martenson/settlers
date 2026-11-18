@@ -27,6 +27,7 @@ import org.appland.settlers.model.actors.Courier;
 import org.appland.settlers.model.actors.Pig;
 import org.appland.settlers.model.actors.Rank;
 import org.appland.settlers.model.actors.Ship;
+import org.appland.settlers.model.actors.Soldier;
 import org.appland.settlers.model.actors.WildAnimal;
 import org.appland.settlers.model.actors.Worker;
 import org.appland.settlers.model.buildings.Armory;
@@ -1418,8 +1419,20 @@ public class JsonUtils {
                 worker -> !(worker instanceof WildAnimal) && !(worker instanceof Ship));
     }
 
+    private String rankToCamelCaseJson(Rank rank) {
+        return switch (rank) {
+            case PRIVATE_RANK -> "Private";
+            case PRIVATE_FIRST_CLASS_RANK -> "PrivateFirstClass";
+            case SERGEANT_RANK -> "Sergeant";
+            case OFFICER_RANK -> "Officer";
+            case GENERAL_RANK -> "General";
+        };
+    }
+
     private String workerTypeToJson(Worker worker) {
-        return worker.getClass().getSimpleName();
+        return worker.isSoldier()
+                ? rankToCamelCaseJson(((Soldier) worker).getRank())
+                : worker.getClass().getSimpleName();
     }
 
     public JSONArray transportPriorityToJson(List<TransportCategory> transportPriorityList) {

@@ -182,6 +182,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
     private static final int HANDLER_MISSING_ERROR_CODE = 4;
     private static final int ERROR_WHILE_EXECUTING_HANDLER_ERROR_CODE = 5;
     private static final int INVALID_ID_FOR_DETAILED_MONITORING_ERROR = 6;
+    private static final int PLACING_INVALID_ROAD_ERROR = 7;
 
     private final Map<Player, Set<Session>> playerToSessions = new HashMap<>();
     private final Map<Session, Player> sessionToPlayer = new HashMap<>();
@@ -1669,6 +1670,14 @@ public class WebsocketApi implements PlayerGameViewMonitor,
                 map.placeRoad(player, roadPoints);
             } catch (InvalidUserActionException e) {
                 System.out.printf("Refusing to place invalid road: %s", roadPoints);
+                System.out.println("Exception: " + e);
+
+                sendError(
+                        session,
+                        PLACING_INVALID_ROAD_ERROR,
+                        "Can't place invalid road: %s".formatted(roadPoints),
+                        jsonBody.toJSONString()
+                );
             }
         }
     }
@@ -1896,6 +1905,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
     public enum ValidationType {
         NONE,
         BY_VALUE,
+        BY_LIST,
         BY_ID
     }
 
@@ -2139,6 +2149,20 @@ public class WebsocketApi implements PlayerGameViewMonitor,
                             System.out.println("       ++ Parameter value is invalid");
 
                             wrongParameters.add(param.name);
+                        }
+                    }
+
+                    case BY_LIST -> {
+                        if (!(value instanceof JSONArray)) {
+                            wrongParameters.add(param.name);
+                        } else {
+                            ((JSONArray) value).stream().forEach(v -> {
+                                if (!isValidValue(v, param)) {
+                                    System.out.println("      ++ Parameter values are invalid");
+
+                                    wrongParameters.add(param.name);
+                                }
+                            });
                         }
                     }
 
@@ -2567,5 +2591,15 @@ public class WebsocketApi implements PlayerGameViewMonitor,
             "description", description,
             "originalRequest", originalMessage
         )));
+    }
+
+    public void stepGameForward(int steps, String gameId) {
+        try {
+            var gameResource = (GameResource) idManager.getObject(gameId);
+            var game = gameResource.getGameMap();
+            for (int i = 0; i < steps; i++) {
+                game.stepTime();
+            }
+        } catch (Exception e) { }
     }
 }

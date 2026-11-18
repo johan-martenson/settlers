@@ -2151,24 +2151,39 @@ public class TestRoads {
         var map = new GameMap(List.of(player0), 40, 41);
 
         // Place headquarters
-        var point38 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point38);
+        var point0 = new Point(5, 5);
+        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
 
-        // Place flag
-        var point39 = new Point(10, 8);
-        var flag0 = map.placeFlag(player0, point39);
+        // Place flags
+        var point1 = new Point(10, 8);
+        var point11 = new Point(14, 10);
+        var flag0 = map.placeFlag(player0, point1);
+        var flag1 = map.placeFlag(player0, point11);
 
         // Place road between (6, 4) and (10, 8)
-        var point40 = new Point(6, 4);
-        var point41 = new Point(7, 5);
-        var point42 = new Point(8, 6);
-        var point43 = new Point(9, 7);
-        var point44 = new Point(11, 9);
-        var point45 = new Point(10, 10);
-        var point46 = new Point(9, 9);
+        var point2 = new Point(6, 4);
+        var point3 = new Point(7, 5);
+        var point4 = new Point(8, 6);
+        var point5 = new Point(9, 7);
+        var point6 = new Point(11, 9);
+        var point7 = new Point(10, 10);
+        var point8 = new Point(9, 9);
+        var point9 = new Point(12, 10);
 
         try {
-            var road0 = map.placeRoad(player0, point40, point41, point42, point43, point39, point44, point45, point46, point39);
+            var road0 = map.placeRoad(
+                    player0,
+                    point2,
+                    point3,
+                    point4,
+                    point5,
+                    point1,
+                    point6,
+                    point7,
+                    point8,
+                    point1,
+                    point9,
+                    point11);
 
             fail();
         } catch (Exception e) {}
@@ -2649,5 +2664,29 @@ public class TestRoads {
 
             fail();
         } catch (InvalidUserActionException e) { }
+    }
+
+    @Test
+    public void testPlaceRoadWithSameStartAndEndFlag() throws InvalidUserActionException {
+
+        // Creating new game
+        var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
+        var map = new GameMap(List.of(player0), 40, 41);
+
+        // Place headquarters
+        var point0 = new Point(15, 15);
+        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+
+        // Verify that it's possible to place a road with the same starting and ending flag
+        var point1 = new Point(16, 14);
+        var point2 = new Point(15, 13);
+        var point3 = new Point(14, 12);
+        var point4 = new Point(13, 13);
+        var point5 = new Point(12, 14);
+        var point6 = new Point(14, 14);
+        var road0 = map.placeRoad(player0, List.of(point1, point2, point3, point4, point5, point6, point1));
+
+        assertNotNull(road0);
+        assertTrue(map.getRoads().contains(road0));
     }
 }
