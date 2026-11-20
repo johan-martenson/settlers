@@ -62,7 +62,9 @@ public class Courier extends Worker {
         IDLE_JUMPING_SKIP_ROPE,
         IDLE_SITTING_DOWN,
         WAITING_FOR_FIGHTING_AT_FLAG,
-        GOING_TO_DIE, DEAD, RETURNING_TO_STORAGE
+        GOING_TO_DIE,
+        DEAD,
+        RETURNING_TO_STORAGE
     }
 
     public Courier(Player player, GameMap map) {
@@ -285,6 +287,9 @@ public class Courier extends Worker {
 
                 // Cannot deliver if the building has just been torn down
                 if (building == null || building.isBurningDown() || building.isDestroyed()) {
+
+                    // FIXME: I think this is wrong. This would result in a road without a courier. Instead, the courier
+                    // should go back to its road and the cargo should be redirected to a headquarters.
 
                     // Return to the headquarters off-road because the driveway is gone
                     state = GOING_OFFROAD_TO_FLAG_THEN_GOING_TO_BUILDING_TO_DELIVER_CARGO;

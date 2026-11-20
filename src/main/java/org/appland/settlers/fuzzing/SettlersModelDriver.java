@@ -17,7 +17,6 @@ import org.appland.settlers.model.PlayerColor;
 import org.appland.settlers.model.PlayerType;
 import org.appland.settlers.model.Point;
 import org.appland.settlers.model.ResourceLevel;
-import org.appland.settlers.model.Road;
 import org.appland.settlers.model.TransportCategory;
 import org.appland.settlers.model.Vegetation;
 import org.appland.settlers.model.buildings.Armory;
@@ -315,10 +314,9 @@ public class SettlersModelDriver {
         var arguments = new ArgumentsHandler(input);
 
         while (true) {
+            int commandByte;
 
             try {
-                int commandByte;
-
                 if (setup.firstCommandByte() >= 0) {
                     commandByte = setup.firstCommandByte();
                     setup = new Setup(setup.mapSelector(), setup.playerCountSelector(), setup.nationSelectors(),
@@ -326,11 +324,27 @@ public class SettlersModelDriver {
                 } else {
                     commandByte = arguments.getUnsignedIntFor1Chars();
                 }
+            } catch (EOFException e) {
+                SettlersModelFuzzMetrics.observeSituation(map);
+                return;
+            } catch (Exception e) {
+                rejectCommand(e);
+                SettlersModelFuzzMetrics.observeSituation(map);
+                return;
+            }
 
-                int commandIndex = commandByte % NUMBER_COMMANDS;
-                SettlersModelFuzzMetrics.commandStarted();
-                long gameTimeBeforeCommand = map.getTime();
+            int commandIndex = commandByte % NUMBER_COMMANDS;
+            long gameTimeBeforeCommand;
+            try {
+                gameTimeBeforeCommand = map.getTime();
+            } catch (Exception exception) {
+                rejectCommand(exception);
+                continue;
+            }
+            SettlersModelFuzzMetrics.commandStarted();
 
+            boolean commandCallCompleted = false;
+            try {
                 switch (commandIndex) {
                     case 0: // BUILD_ROAD_AUTO PLAYER_ID START.X START.Y END.X END.Y
                         buildRoadAutomatic(map, arguments);
@@ -587,209 +601,259 @@ public class SettlersModelDriver {
                     case 84: // USE GOODS FROM A STOREHOUSE
                         useStoredGoods(map, arguments);
                         break;
+                    case 85: // SET INITIAL RESOURCES FOR A HEADQUARTERS
+                        setInitialResources(map, arguments);
+                        break;
                     default:
                         System.out.println("CAN'T HANDLE: '" + commandIndex + "'");
                         SettlersModelFuzzMetrics.observeSituation(map);
                         return;
                 }
-                SettlersModelFuzzMetrics.commandAccepted(map.getTime() - gameTimeBeforeCommand);
+                commandCallCompleted = true;
             } catch (SettlersModelDriverException | InvalidUserActionException e) {
-                SettlersModelFuzzMetrics.commandRejected();
-                System.out.println(e);
-            } catch (EOFException e) {
-                SettlersModelFuzzMetrics.observeSituation(map);
-                return;
+                rejectCommand(e);
+            } catch (Exception e) {
+                var invalidAction = findInvalidUserActionCause(e);
+                if (invalidAction == null) {
+                    throw e;
+                }
+
+                rejectCommand(invalidAction);
             }
+
+            if (!commandCallCompleted) {
+                continue;
+            }
+
+            long elapsedGameTime = 0;
+            try {
+                elapsedGameTime = map.getTime() - gameTimeBeforeCommand;
+            } catch (Exception exception) {
+                System.err.println("Could not measure game time after command: " + exception);
+            }
+            SettlersModelFuzzMetrics.commandAccepted(elapsedGameTime);
         }
     }
 
-    private static void buildRoadAutomaticByIndex(GameMap map, ArgumentsHandler arguments) throws InvalidUserActionException, SettlersModelDriverException {
-        Player player;
-        Point start;
-        Point end;
-
-        try {
-            player = arguments.getPlayerFromChar(map);
-
-            start = arguments.getPointByIndex(map);
-            end = arguments.getPointByIndex(map);
-        } catch (Throwable t) {
-            throw new SettlersModelDriverException();
-        }
-
-        map.placeAutoSelectedRoad(player, start, end);
+    private static void rejectCommand(Exception exception) {
+        SettlersModelFuzzMetrics.commandRejected();
+        System.out.println(exception);
     }
 
-    private static void stopStorageOfMaterial(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException {
-        Building building = chooseLiveCandidateUnchecked(map.getBuildings().stream()
-                .filter(Storehouse.class::isInstance).toList(), arguments);
-        Material material;
-
-        try {
-            material = arguments.getMaterialFromChar();
-        } catch (Throwable t) {
-            throw new SettlersModelDriverException();
+    private static InvalidUserActionException findInvalidUserActionCause(Throwable throwable) {
+        var current = throwable;
+        while (current != null) {
+            if (current instanceof InvalidUserActionException invalidAction) {
+                return invalidAction;
+            }
+            current = current.getCause();
         }
-
-        if (building == null) {
-            return;
-        }
-
-        testCaseGenerator.recordStopStorageOfMaterial(building, material);
-
-        ((Storehouse) building).blockDeliveryOfMaterial(material);
+        return null;
     }
 
-    private static void allowMaterial(GameMap map, ArgumentsHandler arguments, boolean stopSendingOut) throws SettlersModelDriverException {
-        Building building = chooseLiveCandidateUnchecked(map.getBuildings().stream()
-                .filter(Storehouse.class::isInstance).toList(), arguments);
-        Material material;
+    @FunctionalInterface
+    private interface CommandSetup<T> {
+        T prepare() throws Exception;
+    }
 
+    @FunctionalInterface
+    private interface ModelCommandCall {
+        void execute() throws Exception;
+    }
+
+    @FunctionalInterface
+    private interface ModelCommand<T> {
+        void execute(T selectedObject) throws Exception;
+    }
+
+    private static <T> T prepareCommandSetup(CommandSetup<T> setup) throws SettlersModelDriverException {
         try {
-            material = arguments.getMaterialFromChar();
-        } catch (Throwable t) {
+            return setup.prepare();
+        } catch (Exception exception) {
             throw new SettlersModelDriverException();
-        }
-
-        if (building == null) {
-            return;
-        }
-
-        var storehouse = (Storehouse) building;
-        if (stopSendingOut) {
-            storehouse.stopPushingOut(material);
-        } else {
-            storehouse.allowDeliveryOfMaterial(material);
         }
     }
 
-    private static void setToolProductionPriority(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException, InvalidUserActionException {
-        Player player;
-        Material tool;
-        int priority;
+    private static ModelCommandCall prepareModelCommand(CommandSetup<ModelCommandCall> setup)
+            throws SettlersModelDriverException {
+        return prepareCommandSetup(setup);
+    }
 
-        try {
-            player = arguments.getPlayerFromChar(map);
-            tool = Material.TOOLS.get(arguments.getUnsignedIntFor1Chars() % Material.TOOLS.size());
-            priority = arguments.getUnsignedIntFor1Chars();
-        } catch (Throwable t) {
-            throw new SettlersModelDriverException();
-        }
+    private static void executeSelectedBuildingCommand(
+            GameMap map,
+            ArgumentsHandler arguments,
+            java.util.function.Consumer<Building> recordCommand,
+            ModelCommand<Building> command
+    ) throws Exception {
+        prepareModelCommand(() -> {
+            var building = chooseLiveCandidate(map.getBuildings(), arguments);
+            if (building == null) {
+                return () -> { };
+            }
 
-        player.setProductionQuotaForTool(tool, priority);
+            recordCommand.accept(building);
+            return () -> command.execute(building);
+        }).execute();
+    }
+
+    private static void buildRoadAutomaticByIndex(GameMap map, ArgumentsHandler arguments) throws Exception {
+        prepareModelCommand(() -> {
+            var player = arguments.getPlayerFromChar(map);
+            var start = arguments.getPointByIndex(map);
+            var end = arguments.getPointByIndex(map);
+            return () -> map.placeAutoSelectedRoad(player, start, end);
+        }).execute();
+    }
+
+    private static void stopStorageOfMaterial(GameMap map, ArgumentsHandler arguments) throws Exception {
+        prepareModelCommand(() -> {
+            var storehouses = map.getBuildings().stream().filter(Storehouse.class::isInstance).toList();
+            var building = chooseLiveCandidate(storehouses, arguments);
+            var material = arguments.getMaterialFromChar();
+            if (building == null) {
+                return () -> { };
+            }
+
+            testCaseGenerator.recordStopStorageOfMaterial(building, material);
+            return () -> ((Storehouse) building).blockDeliveryOfMaterial(material);
+        }).execute();
+    }
+
+    private static void allowMaterial(GameMap map, ArgumentsHandler arguments, boolean stopSendingOut) throws Exception {
+        prepareModelCommand(() -> {
+            var storehouses = map.getBuildings().stream().filter(Storehouse.class::isInstance).toList();
+            var building = chooseLiveCandidate(storehouses, arguments);
+            var material = arguments.getMaterialFromChar();
+            if (building == null) {
+                return () -> { };
+            }
+
+            var storehouse = (Storehouse) building;
+            return () -> {
+                if (stopSendingOut) {
+                    storehouse.stopPushingOut(material);
+                } else {
+                    storehouse.allowDeliveryOfMaterial(material);
+                }
+            };
+        }).execute();
+    }
+
+    private static void setToolProductionPriority(GameMap map, ArgumentsHandler arguments) throws Exception {
+        prepareModelCommand(() -> {
+            var player = arguments.getPlayerFromChar(map);
+            var tool = Material.TOOLS.get(arguments.getUnsignedIntFor1Chars() % Material.TOOLS.size());
+            var priority = arguments.getUnsignedIntFor1Chars();
+            return () -> player.setProductionQuotaForTool(tool, priority);
+        }).execute();
     }
 
     private static Player getPlayer(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException {
-        try {
-            return arguments.getPlayerFromChar(map);
-        } catch (Throwable t) {
-            throw new SettlersModelDriverException();
-        }
+        return prepareCommandSetup(() -> arguments.getPlayerFromChar(map));
     }
 
-    private static void listenToPlayer(GameMap map, ArgumentsHandler arguments, boolean listen) throws SettlersModelDriverException {
+    private static void listenToPlayer(GameMap map, ArgumentsHandler arguments, boolean listen) throws Exception {
         var player = getPlayer(map, arguments);
-
-        if (listen) {
-            player.addPlayerChangeListener(playerChangeListener);
-        } else {
-            player.removePlayerChangeListener(playerChangeListener);
-        }
-    }
-
-    private static void listenToStatistics(GameMap map, ArgumentsHandler arguments, boolean listen) throws SettlersModelDriverException {
-        var player = getPlayer(map, arguments);
-        var manager = map.getStatisticsManager();
-
-        if (listen) {
-            manager.addListener(statisticsListener);
-        } else {
-            manager.removeListener(statisticsListener);
-        }
-    }
-
-    private static void listenToChatMessages(GameMap map, ArgumentsHandler arguments, boolean listen) throws SettlersModelDriverException {
-        try {
-            int target = arguments.getUnsignedIntFor1Chars() % 3;
-
-            synchronized (ChatManager.class) {
-                if (target == 0) {
-                    var player = arguments.getPlayerFromChar(map);
-
-                    if (listen && playersWithChatListener.add(player)) {
-                        ChatManager.addMessageListenerForPlayer(player, chatListener);
-                    } else if (!listen && playersWithChatListener.remove(player)) {
-                        ChatManager.removeMessageListenerForPlayer(player, chatListener);
-                    }
-                } else if (target == 1) {
-                    var roomId = "fuzz-room-" + arguments.getUnsignedIntFor1Chars();
-
-                    if (listen && roomsWithChatListener.add(roomId)) {
-                        ChatManager.addMessageListenerForRoom(roomId, chatListener);
-                    } else if (!listen && roomsWithChatListener.remove(roomId)) {
-                        ChatManager.removeMessageListenerForRoom(roomId, chatListener);
-                    }
-                } else if (listen != listeningToGameChat) {
-                    if (listen) {
-                        ChatManager.addMessageListenerForGame(map, chatListener);
-                    } else {
-                        ChatManager.removeMessageListenerForGame(map, chatListener);
-                    }
-
-                    listeningToGameChat = listen;
-                }
+        prepareModelCommand(() -> () -> {
+            if (listen) {
+                player.addPlayerChangeListener(playerChangeListener);
+            } else {
+                player.removePlayerChangeListener(playerChangeListener);
             }
-        } catch (Throwable t) {
-            throw new SettlersModelDriverException();
-        }
+        }).execute();
     }
 
-    private static void monitorGameView(GameMap map, ArgumentsHandler arguments, boolean listen) throws SettlersModelDriverException {
-        var player = getPlayer(map, arguments);
-
-        if (listen) {
-            player.monitorGameView(playerGameViewMonitor);
-        } else {
-            player.stopMonitoringGameView(playerGameViewMonitor);
-        }
+    private static void listenToStatistics(GameMap map, ArgumentsHandler arguments, boolean listen) throws Exception {
+        prepareModelCommand(() -> {
+            arguments.getPlayerFromChar(map);
+            var manager = map.getStatisticsManager();
+            return () -> {
+                if (listen) {
+                    manager.addListener(statisticsListener);
+                } else {
+                    manager.removeListener(statisticsListener);
+                }
+            };
+        }).execute();
     }
 
-    private static void detailedMonitoring(GameMap map, ArgumentsHandler arguments, boolean listen) throws SettlersModelDriverException {
-        var player = getPlayer(map, arguments);
+    private static void listenToChatMessages(GameMap map, ArgumentsHandler arguments, boolean listen) throws Exception {
+        prepareModelCommand(() -> {
+            int target = arguments.getUnsignedIntFor1Chars() % 3;
+            Player player = target == 0 ? arguments.getPlayerFromChar(map) : null;
+            String roomId = target == 1 ? "fuzz-room-" + arguments.getUnsignedIntFor1Chars() : null;
 
-        try {
+            return () -> {
+                synchronized (ChatManager.class) {
+                    if (target == 0) {
+                        if (listen && !playersWithChatListener.contains(player)) {
+                            ChatManager.addMessageListenerForPlayer(player, chatListener);
+                            playersWithChatListener.add(player);
+                        } else if (!listen && playersWithChatListener.contains(player)) {
+                            ChatManager.removeMessageListenerForPlayer(player, chatListener);
+                            playersWithChatListener.remove(player);
+                        }
+                    } else if (target == 1) {
+                        if (listen && !roomsWithChatListener.contains(roomId)) {
+                            ChatManager.addMessageListenerForRoom(roomId, chatListener);
+                            roomsWithChatListener.add(roomId);
+                        } else if (!listen && roomsWithChatListener.contains(roomId)) {
+                            ChatManager.removeMessageListenerForRoom(roomId, chatListener);
+                            roomsWithChatListener.remove(roomId);
+                        }
+                    } else if (listen != listeningToGameChat) {
+                        if (listen) {
+                            ChatManager.addMessageListenerForGame(map, chatListener);
+                        } else {
+                            ChatManager.removeMessageListenerForGame(map, chatListener);
+                        }
+                        listeningToGameChat = listen;
+                    }
+                }
+            };
+        }).execute();
+    }
+
+    private static void monitorGameView(GameMap map, ArgumentsHandler arguments, boolean listen) throws Exception {
+        var player = getPlayer(map, arguments);
+        prepareModelCommand(() -> () -> {
+            if (listen) {
+                player.monitorGameView(playerGameViewMonitor);
+            } else {
+                player.stopMonitoringGameView(playerGameViewMonitor);
+            }
+        }).execute();
+    }
+
+    private static void detailedMonitoring(GameMap map, ArgumentsHandler arguments, boolean listen) throws Exception {
+        prepareModelCommand(() -> {
+            var player = arguments.getPlayerFromChar(map);
             if (arguments.getUnsignedIntFor1Chars() % 2 == 0) {
                 var building = chooseLiveCandidate(map.getBuildings(), arguments);
-
                 if (building == null) {
-
-                    return;
-
+                    return () -> { };
                 }
-
-                if (listen) {
-                    player.addDetailedMonitoring(building);
-                } else {
-                    player.removeDetailedMonitoring(building);
-                }
+                return () -> {
+                    if (listen) {
+                        player.addDetailedMonitoring(building);
+                    } else {
+                        player.removeDetailedMonitoring(building);
+                    }
+                };
             } else {
                 var flag = chooseLiveCandidate(map.getFlags(), arguments);
-
                 if (flag == null) {
-
-                    return;
-
+                    return () -> { };
                 }
-
-                if (listen) {
-                    player.addDetailedMonitoring(flag);
-                } else {
-                    player.removeDetailedMonitoring(flag);
-                }
+                return () -> {
+                    if (listen) {
+                        player.addDetailedMonitoring(flag);
+                    } else {
+                        player.removeDetailedMonitoring(flag);
+                    }
+                };
             }
-        } catch (Throwable t) {
-            throw new SettlersModelDriverException();
-        }
+        }).execute();
     }
 
     private static int getBoundedValue(ArgumentsHandler arguments) throws Exception {
@@ -802,148 +866,119 @@ public class SettlersModelDriver {
         return candidates.isEmpty() ? null : candidates.get(selector % candidates.size());
     }
 
-    private static <T> T chooseLiveCandidateUnchecked(List<T> candidates, ArgumentsHandler arguments)
-            throws SettlersModelDriverException {
-        try {
-            return chooseLiveCandidate(candidates, arguments);
-        } catch (java.io.IOException exception) {
-            throw new SettlersModelDriverException();
-        }
-    }
-
-    private static void setMilitarySetting(GameMap map, ArgumentsHandler arguments, int setting) throws SettlersModelDriverException, InvalidUserActionException {
-        Player player;
-        int value;
-
-        try {
-            player = arguments.getPlayerFromChar(map);
-            value = getBoundedValue(arguments);
-        } catch (Throwable t) {
-            throw new SettlersModelDriverException();
-        }
-
-        switch (setting) {
-            case 0 -> player.setAmountOfSoldiersAvailableForAttack(value);
-            case 1 -> player.setAmountOfSoldiersWhenPopulatingCloseToBorder(value);
-            case 2 -> player.setAmountOfSoldiersWhenPopulatingAwayFromBorder(value);
-            case 3 -> player.setAmountOfSoldiersWhenPopulatingFarFromBorder(value);
-            case 4 -> player.setDefenseFromSurroundingBuildings(value);
-            case 5 -> player.setDefenseStrength(value);
-            case 6 -> player.setStrengthOfSoldiersPopulatingBuildings(value);
-            default -> throw new IllegalArgumentException("Unknown military setting: " + setting);
-        }
-    }
-
-    private static void setReservedSoldiers(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException {
-        Player player;
-        Rank rank;
-        int amount;
-
-        try {
-            player = arguments.getPlayerFromChar(map);
-            rank = Rank.values()[arguments.getUnsignedIntFor1Chars() % Rank.values().length];
-            amount = arguments.getUnsignedIntFor1Chars();
-        } catch (Throwable t) {
-            throw new SettlersModelDriverException();
-        }
-
-        player.getHeadquarter()
-                .filter(Headquarter.class::isInstance)
-                .map(Headquarter.class::cast)
-                .ifPresent(headquarter -> headquarter.setReservedSoldiers(rank, amount));
-    }
-
-    private static void setQuotaFamily(GameMap map, ArgumentsHandler arguments, int family) throws SettlersModelDriverException, InvalidUserActionException {
-        Player player;
-        int[] quotas = new int[4];
-
-        try {
-            player = arguments.getPlayerFromChar(map);
-
-            for (int i = 0; i < quotas.length; i++) {
-                quotas[i] = getBoundedValue(arguments);
-            }
-        } catch (Throwable t) {
-            throw new SettlersModelDriverException();
-        }
-
-        switch (family) {
-            case 0 -> {
-                player.setIronBarQuota(Armory.class, quotas[0]);
-                player.setIronBarQuota(Metalworks.class, quotas[1]);
-            }
-            case 1 -> {
-                player.setConstructionPlankQuota(quotas[0]);
-                player.setShipyardPlankQuota(quotas[1]);
-                player.setMetalworksPlankQuota(quotas[2]);
-            }
-            case 2 -> {
-                player.setWaterQuota(DonkeyFarm.class, quotas[0]);
-                player.setWaterQuota(PigFarm.class, quotas[1]);
-                player.setWaterQuota(Bakery.class, quotas[2]);
-                player.setWaterQuota(Brewery.class, quotas[3]);
-            }
-            case 3 -> {
-                player.setWheatQuota(DonkeyFarm.class, quotas[0]);
-                player.setWheatQuota(PigFarm.class, quotas[1]);
-                player.setWheatQuota(Mill.class, quotas[2]);
-                player.setWheatQuota(Brewery.class, quotas[3]);
-            }
-            default -> throw new IllegalArgumentException("Unknown quota family: " + family);
-        }
-    }
-
-    private static void removeMessages(GameMap map, ArgumentsHandler arguments, boolean oneMessage) throws SettlersModelDriverException {
-        Player player;
-
-        try {
-            player = arguments.getPlayerFromChar(map);
-
-            if (oneMessage) {
-                var messages = player.getMessages();
-
-                if (messages.isEmpty()) {
-                    return;
+    private static void setMilitarySetting(GameMap map, ArgumentsHandler arguments, int setting) throws Exception {
+        prepareModelCommand(() -> {
+            var player = arguments.getPlayerFromChar(map);
+            int value = getBoundedValue(arguments);
+            return () -> {
+                switch (setting) {
+                    case 0 -> player.setAmountOfSoldiersAvailableForAttack(value);
+                    case 1 -> player.setAmountOfSoldiersWhenPopulatingCloseToBorder(value);
+                    case 2 -> player.setAmountOfSoldiersWhenPopulatingAwayFromBorder(value);
+                    case 3 -> player.setAmountOfSoldiersWhenPopulatingFarFromBorder(value);
+                    case 4 -> player.setDefenseFromSurroundingBuildings(value);
+                    case 5 -> player.setDefenseStrength(value);
+                    case 6 -> player.setStrengthOfSoldiersPopulatingBuildings(value);
+                    default -> throw new IllegalArgumentException("Unknown military setting: " + setting);
                 }
-
-                player.removeMessage(messages.get(arguments.getUnsignedIntFor1Chars() % messages.size()));
-            } else {
-                player.getMessages().stream().toList().forEach(player::removeMessage);
-            }
-        } catch (Throwable t) {
-            throw new SettlersModelDriverException();
-        }
+            };
+        }).execute();
     }
 
-    private static void markMessageRead(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException {
-        try {
+    private static void setReservedSoldiers(GameMap map, ArgumentsHandler arguments) throws Exception {
+        prepareModelCommand(() -> {
+            var player = arguments.getPlayerFromChar(map);
+            var rank = Rank.values()[arguments.getUnsignedIntFor1Chars() % Rank.values().length];
+            int amount = arguments.getUnsignedIntFor1Chars();
+            var headquarters = player.getHeadquarter()
+                    .filter(Headquarter.class::isInstance)
+                    .map(Headquarter.class::cast)
+                    .orElse(null);
+            return () -> {
+                if (headquarters != null) {
+                    headquarters.setReservedSoldiers(rank, amount);
+                }
+            };
+        }).execute();
+    }
+
+    private static void setQuotaFamily(GameMap map, ArgumentsHandler arguments, int family) throws Exception {
+        prepareModelCommand(() -> {
+            var player = arguments.getPlayerFromChar(map);
+            int[] quotas = new int[4];
+            for (int index = 0; index < quotas.length; index++) {
+                quotas[index] = getBoundedValue(arguments);
+            }
+
+            return () -> {
+                switch (family) {
+                    case 0 -> {
+                        player.setIronBarQuota(Armory.class, quotas[0]);
+                        player.setIronBarQuota(Metalworks.class, quotas[1]);
+                    }
+                    case 1 -> {
+                        player.setConstructionPlankQuota(quotas[0]);
+                        player.setShipyardPlankQuota(quotas[1]);
+                        player.setMetalworksPlankQuota(quotas[2]);
+                    }
+                    case 2 -> {
+                        player.setWaterQuota(DonkeyFarm.class, quotas[0]);
+                        player.setWaterQuota(PigFarm.class, quotas[1]);
+                        player.setWaterQuota(Bakery.class, quotas[2]);
+                        player.setWaterQuota(Brewery.class, quotas[3]);
+                    }
+                    case 3 -> {
+                        player.setWheatQuota(DonkeyFarm.class, quotas[0]);
+                        player.setWheatQuota(PigFarm.class, quotas[1]);
+                        player.setWheatQuota(Mill.class, quotas[2]);
+                        player.setWheatQuota(Brewery.class, quotas[3]);
+                    }
+                    default -> throw new IllegalArgumentException("Unknown quota family: " + family);
+                }
+            };
+        }).execute();
+    }
+
+    private static void removeMessages(GameMap map, ArgumentsHandler arguments, boolean oneMessage) throws Exception {
+        prepareModelCommand(() -> {
             var player = arguments.getPlayerFromChar(map);
             var messages = player.getMessages();
-
-            if (!messages.isEmpty()) {
-                Message message = messages.get(arguments.getUnsignedIntFor1Chars() % messages.size());
-                player.markMessageAsRead(message);
+            if (oneMessage) {
+                if (messages.isEmpty()) {
+                    return () -> { };
+                }
+                var message = messages.get(arguments.getUnsignedIntFor1Chars() % messages.size());
+                return () -> player.removeMessage(message);
             }
-        } catch (Throwable t) {
-            throw new SettlersModelDriverException();
-        }
+
+            var messagesToRemove = List.copyOf(messages);
+            return () -> messagesToRemove.forEach(player::removeMessage);
+        }).execute();
     }
 
-    private static void placeConnection(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException, InvalidUserActionException {
-        try {
+    private static void markMessageRead(GameMap map, ArgumentsHandler arguments) throws Exception {
+        prepareModelCommand(() -> {
+            var player = arguments.getPlayerFromChar(map);
+            var messages = player.getMessages();
+            if (messages.isEmpty()) {
+                return () -> { };
+            }
+            Message message = messages.get(arguments.getUnsignedIntFor1Chars() % messages.size());
+            return () -> player.markMessageAsRead(message);
+        }).execute();
+    }
+
+    private static void placeConnection(GameMap map, ArgumentsHandler arguments) throws Exception {
+        prepareModelCommand(() -> {
             var player = arguments.getPlayerFromChar(map);
             var from = arguments.getPointByIndex(map);
             var to = arguments.getPointByIndex(map);
-            GamePlay.connectToPointByRoad(from, to, player, 0.5);
-        } catch (InvalidUserActionException e) {
-            throw e;
-        } catch (Throwable t) {
-            throw new SettlersModelDriverException();
-        }
+            return () -> GamePlay.connectToPointByRoad(from, to, player, 0.5);
+        }).execute();
     }
 
-    private static void placeFlagAndRoad(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException, InvalidUserActionException {
-        try {
+    private static void placeFlagAndRoad(GameMap map, ArgumentsHandler arguments) throws Exception {
+        prepareModelCommand(() -> {
             var player = arguments.getPlayerFromChar(map);
             var flagPoint = arguments.getPointByIndex(map);
             int numberOfPoints = arguments.getUnsignedIntFor1Chars();
@@ -953,804 +988,607 @@ public class SettlersModelDriver {
                 roadPoints.add(arguments.getPointByIndex(map));
             }
 
-            map.placeFlag(player, flagPoint);
-            map.placeRoad(player, roadPoints);
-        } catch (InvalidUserActionException e) {
-            throw e;
-        } catch (Throwable t) {
-            throw new SettlersModelDriverException();
-        }
+            return () -> {
+                map.placeFlag(player, flagPoint);
+                map.placeRoad(player, roadPoints);
+            };
+        }).execute();
     }
 
-    private static void getTransportPriority(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException {
+    private static void getTransportPriority(GameMap map, ArgumentsHandler arguments) throws Exception {
         var player = getPlayer(map, arguments);
-        player.getTransportPriorities();
+        prepareModelCommand(() -> player::getTransportPriorities).execute();
     }
 
-    private static void getStatistics(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException {
-        map.getStatisticsManager().getPlayerStatistics(getPlayer(map, arguments));
+    private static void getStatistics(GameMap map, ArgumentsHandler arguments) throws Exception {
+        prepareModelCommand(() -> {
+            var player = arguments.getPlayerFromChar(map);
+            var statisticsManager = map.getStatisticsManager();
+            return () -> statisticsManager.getPlayerStatistics(player);
+        }).execute();
     }
 
-    private static void getToolProductionPriorities(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException {
+    private static void getToolProductionPriorities(GameMap map, ArgumentsHandler arguments) throws Exception {
         var player = getPlayer(map, arguments);
-        Material.TOOLS.forEach(player::getProductionQuotaForTool);
+        prepareModelCommand(() -> () -> Material.TOOLS.forEach(player::getProductionQuotaForTool)).execute();
     }
 
-    private static void getMilitarySettings(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException {
+    private static void getMilitarySettings(GameMap map, ArgumentsHandler arguments) throws Exception {
         var player = getPlayer(map, arguments);
-        player.getAmountOfSoldiersAvailableForAttack();
-        player.getAmountOfSoldiersWhenPopulatingCloseToBorder();
-        player.getAmountOfSoldiersWhenPopulatingAwayFromBorder();
-        player.getAmountOfSoldiersWhenPopulatingFarFromBorder();
-        player.getDefenseFromSurroundingBuildings();
-        player.getDefenseStrength();
-        player.getStrengthOfSoldiersPopulatingBuildings();
+        prepareModelCommand(() -> () -> {
+            player.getAmountOfSoldiersAvailableForAttack();
+            player.getAmountOfSoldiersWhenPopulatingCloseToBorder();
+            player.getAmountOfSoldiersWhenPopulatingAwayFromBorder();
+            player.getAmountOfSoldiersWhenPopulatingFarFromBorder();
+            player.getDefenseFromSurroundingBuildings();
+            player.getDefenseStrength();
+            player.getStrengthOfSoldiersPopulatingBuildings();
+        }).execute();
     }
 
-    private static void getProductionQuotas(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException {
+    private static void getProductionQuotas(GameMap map, ArgumentsHandler arguments) throws Exception {
         var player = getPlayer(map, arguments);
-        player.getIronBarQuota(Armory.class);
-        player.getIronBarQuota(Metalworks.class);
-        player.getConstructionPlankQuota();
-        player.getShipyardPlankQuota();
-        player.getMetalworksPlankQuota();
-        player.getWaterQuota(DonkeyFarm.class);
-        player.getWaterQuota(PigFarm.class);
-        player.getWaterQuota(Bakery.class);
-        player.getWaterQuota(Brewery.class);
-        player.getWheatQuota(DonkeyFarm.class);
-        player.getWheatQuota(PigFarm.class);
-        player.getWheatQuota(Mill.class);
-        player.getWheatQuota(Brewery.class);
-        player.getFoodQuota(IronMine.class);
-        player.getFoodQuota(CoalMine.class);
-        player.getFoodQuota(GoldMine.class);
-        player.getFoodQuota(GraniteMine.class);
-        player.getCoalQuota(Mint.class);
-        player.getCoalQuota(Armory.class);
-        player.getCoalQuota(IronSmelter.class);
+        prepareModelCommand(() -> () -> {
+            player.getIronBarQuota(Armory.class);
+            player.getIronBarQuota(Metalworks.class);
+            player.getConstructionPlankQuota();
+            player.getShipyardPlankQuota();
+            player.getMetalworksPlankQuota();
+            player.getWaterQuota(DonkeyFarm.class);
+            player.getWaterQuota(PigFarm.class);
+            player.getWaterQuota(Bakery.class);
+            player.getWaterQuota(Brewery.class);
+            player.getWheatQuota(DonkeyFarm.class);
+            player.getWheatQuota(PigFarm.class);
+            player.getWheatQuota(Mill.class);
+            player.getWheatQuota(Brewery.class);
+            player.getFoodQuota(IronMine.class);
+            player.getFoodQuota(CoalMine.class);
+            player.getFoodQuota(GoldMine.class);
+            player.getFoodQuota(GraniteMine.class);
+            player.getCoalQuota(Mint.class);
+            player.getCoalQuota(Armory.class);
+            player.getCoalQuota(IronSmelter.class);
+        }).execute();
     }
 
-    private static void findNewRoad(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException {
-        try {
+    private static void findNewRoad(GameMap map, ArgumentsHandler arguments) throws Exception {
+        prepareModelCommand(() -> {
             var player = arguments.getPlayerFromChar(map);
             var from = arguments.getPointByIndex(map);
             var to = arguments.getPointByIndex(map);
-            map.findAutoSelectedRoad(player, from, to, null);
-        } catch (Throwable t) {
-            throw new SettlersModelDriverException();
-        }
+            return () -> map.findAutoSelectedRoad(player, from, to, null);
+        }).execute();
     }
 
-    private static void getPointInformation(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException {
-        try {
+    private static void getPointInformation(GameMap map, ArgumentsHandler arguments) throws Exception {
+        prepareModelCommand(() -> {
             arguments.getPlayerFromChar(map);
             int numberOfPoints = arguments.getUnsignedIntFor1Chars();
-
-            for (int i = 0; i < numberOfPoints; i++) {
-                map.getMapPoint(arguments.getPointByIndex(map));
-            }
-        } catch (Throwable t) {
-            throw new SettlersModelDriverException();
-        }
-    }
-
-    private static void getFlagDebugInformation(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException {
-        getPlayer(map, arguments);
-        var flag = chooseLiveCandidateUnchecked(map.getFlags(), arguments);
-        if (flag != null) {
-            flag.getPosition();
-        }
-    }
-
-    private static void buildAndConnectFlag(GameMap map, ArgumentsHandler arguments) throws Exception {
-        var player = arguments.getPlayerFromChar(map);
-        int selector = arguments.getUnsignedIntFor1Chars();
-        var availablePoints = new ArrayList<>(map.getAvailableFlagPoints(player));
-        var existingFlags = map.getFlags().stream().filter(flag -> flag.getPlayer().equals(player)).toList();
-
-        if (availablePoints.isEmpty()) {
-            return;
-        }
-
-        availablePoints.sort(Comparator.comparingInt((Point point) -> point.y).thenComparingInt(point -> point.x));
-        var point = availablePoints.get(selector % availablePoints.size());
-        var flag = map.placeFlag(player, point);
-
-        if (!existingFlags.isEmpty()) {
-            var nearest = existingFlags.stream()
-                    .min(Comparator.comparingInt(existing -> distanceToPlayerFlags(point, List.of(existing.getPosition()))))
-                    .orElseThrow();
-            GamePlay.connectToPointByRoad(nearest.getPosition(), flag.getPosition(), player, 0.5);
-        }
-    }
-
-    private static void constructAndOccupyBuilding(GameMap map, ArgumentsHandler arguments) throws Exception {
-        var player = arguments.getPlayerFromChar(map);
-        int buildingSelector = arguments.getUnsignedIntFor1Chars();
-        int pointSelector = arguments.getUnsignedIntFor1Chars();
-        var placements = getAvailableBuildingPlacements(map, player);
-
-        if (placements.isEmpty()) {
-            return;
-        }
-
-        var placement = chooseBuildingPlacement(player, placements, buildingSelector);
-        var building = placement.building();
-        var point = chooseBuildingPoint(map, player, placement.availablePoints(), pointSelector);
-        map.placeBuilding(building, point);
-
-        for (int tick = 0; tick < 2000 && !building.isOccupied(); tick++) {
-            map.stepTime();
-        }
-    }
-
-    private static void produceGoods(GameMap map, ArgumentsHandler arguments) throws Exception {
-        var player = arguments.getPlayerFromChar(map);
-        int selector = arguments.getUnsignedIntFor1Chars();
-        var producers = player.getBuildings().stream()
-                .filter(Building::isOccupied)
-                .filter(building -> building.getProducedMaterial().length > 0)
-                .toList();
-
-        if (producers.isEmpty()) {
-            return;
-        }
-
-        var producer = producers.get(selector % producers.size());
-        producer.resumeProduction();
-        var materials = List.of(producer.getProducedMaterial());
-
-        for (int tick = 0; tick < 2000; tick++) {
-            if (materials.stream().anyMatch(material -> producer.getInventory().getOrDefault(material, 0) > 0)) {
-                return;
-            }
-            map.stepTime();
-        }
-    }
-
-    private static void useStoredGoods(GameMap map, ArgumentsHandler arguments) throws Exception {
-        int selector = arguments.getUnsignedIntFor1Chars();
-        var stockedStorehouses = map.getBuildings().stream()
-                .filter(Storehouse.class::isInstance)
-                .map(Storehouse.class::cast)
-                .filter(storehouse -> storehouse.getInventory().values().stream().anyMatch(amount -> amount > 0))
-                .toList();
-
-        if (stockedStorehouses.isEmpty()) {
-            return;
-        }
-
-        var storehouse = stockedStorehouses.get(selector % stockedStorehouses.size());
-        var materials = storehouse.getInventory().entrySet().stream()
-                .filter(entry -> entry.getValue() > 0)
-                .map(Map.Entry::getKey)
-                .toList();
-
-        if (!materials.isEmpty()) {
-            storehouse.pushOutAll(materials.get(selector % materials.size()));
-        }
-    }
-
-    private static void stopStorageOfMaterialByIndex(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException {
-        Building building = chooseLiveCandidateUnchecked(map.getBuildings().stream()
-                .filter(Storehouse.class::isInstance).toList(), arguments);
-        Material material;
-
-        try {
-            material = arguments.getMaterialFromChar();
-        } catch (Throwable t) {
-            throw new SettlersModelDriverException();
-        }
-
-        if (building == null) {
-            return;
-        }
-
-        testCaseGenerator.recordStopStorageOfMaterial(building, material);
-
-        ((Storehouse) building).blockDeliveryOfMaterial(material);
-    }
-
-    private static void pushOutMaterial(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException {
-        Building building = chooseLiveCandidateUnchecked(map.getBuildings().stream()
-                .filter(Storehouse.class::isInstance).toList(), arguments);
-        Material material;
-
-        try {
-            material = arguments.getMaterialFromChar();
-        } catch (Throwable t) {
-            throw new SettlersModelDriverException();
-        }
-
-        if (building == null) {
-            return;
-        }
-
-        testCaseGenerator.recordPushOutMaterial(building, material);
-
-        ((Storehouse) building).pushOutAll(material);
-    }
-
-    private static void pushOutMaterialByIndex(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException {
-        Building building = chooseLiveCandidateUnchecked(map.getBuildings().stream()
-                .filter(Storehouse.class::isInstance).toList(), arguments);
-        Material material;
-
-        try {
-            material = arguments.getMaterialFromChar();
-        } catch (Throwable t) {
-            throw new SettlersModelDriverException();
-        }
-
-        if (building == null) {
-            return;
-        }
-
-        testCaseGenerator.recordPushOutMaterial(building, material);
-
-        ((Storehouse) building).pushOutAll(material);
-    }
-
-    private static void upgradeBuildingByIndex(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException, InvalidUserActionException {
-        Building building = chooseLiveCandidateUnchecked(map.getBuildings(), arguments);
-
-        if (building == null) {
-
-            return;
-
-        }
-
-        testCaseGenerator.recordUpgradeBuilding(building);
-
-        building.upgrade();
-    }
-
-    private static void startReceivingCoinsByIndex(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException {
-        Building building = chooseLiveCandidateUnchecked(map.getBuildings(), arguments);
-
-        if (building == null) {
-
-            return;
-
-        }
-
-        testCaseGenerator.recordEnablePromotions(building);
-
-        building.enablePromotions();
-    }
-
-    private static void stopReceivingCoinsByIndex(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException {
-        Building building = chooseLiveCandidateUnchecked(map.getBuildings(), arguments);
-
-        if (building == null) {
-
-            return;
-
-        }
-
-        testCaseGenerator.recordDisablePromotions(building);
-
-        building.disablePromotions();
-    }
-
-    private static void cancelEvacuationByIndex(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException {
-        Building building = chooseLiveCandidateUnchecked(map.getBuildings(), arguments);
-
-        if (building == null) {
-
-            return;
-
-        }
-
-        testCaseGenerator.recordCancelEvacuation(building);
-
-        building.cancelEvacuation();
-    }
-
-    private static void evacuateBuildingByIndex(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException {
-        Building building = chooseLiveCandidateUnchecked(map.getBuildings(), arguments);
-
-        if (building == null) {
-
-            return;
-
-        }
-
-        testCaseGenerator.recordEvacuate(building);
-
-        building.evacuate();
-    }
-
-    private static void attackByIndex(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException, InvalidUserActionException {
-        Building building = chooseLiveCandidateUnchecked(map.getBuildings(), arguments);
-
-        if (building == null) {
-
-            return;
-
-        }
-
-        Player player;
-        int attackers;
-
-        try {
-            player = arguments.getPlayerFromChar(map);
-            attackers = arguments.getUnsignedIntFor1Chars();
-        } catch (Throwable t) {
-            throw new SettlersModelDriverException();
-        }
-
-        testCaseGenerator.recordAttack(player, building, attackers);
-
-        player.attack(building, attackers, AttackStrength.STRONG);
-    }
-
-    private static void callGeologistAtFlagByIndex(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException {
-        Flag flag = chooseLiveCandidateUnchecked(map.getFlags(), arguments);
-
-        if (flag == null) {
-            return;
-        }
-
-        testCaseGenerator.recordCallGeologist(flag);
-
-        flag.callGeologist();
-    }
-
-    private static void callScoutAtFlagByIndex(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException {
-        Flag flag = chooseLiveCandidateUnchecked(map.getFlags(), arguments);
-
-        if (flag == null) {
-            return;
-        }
-
-        testCaseGenerator.recordCallScout(flag);
-
-        flag.callScout();
-    }
-
-    private static void tearDownBuildingByIndex(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException, InvalidUserActionException {
-        Building building = chooseLiveCandidateUnchecked(map.getBuildings(), arguments);
-
-        if (building == null) {
-
-            return;
-
-        }
-
-        testCaseGenerator.recordTearDownBuilding(building);
-
-        building.tearDown();
-    }
-
-    private static void deleteFlagByIndex(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException, InvalidUserActionException {
-        Flag flag = chooseLiveCandidateUnchecked(map.getFlags(), arguments);
-
-        if (flag == null) {
-            return;
-        }
-
-        testCaseGenerator.recordRemoveFlag(flag);
-
-        map.removeFlag(flag);
-    }
-
-    private static void deleteRoadByIndex(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException, InvalidUserActionException {
-        Road road = chooseLiveCandidateUnchecked(map.getRoads(), arguments);
-
-        if (road == null) {
-            return;
-        }
-
-        testCaseGenerator.recordRemoveRoad(road);
-
-        map.removeRoad(road);
-    }
-
-    private static void upgradeBuilding(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException, InvalidUserActionException {
-        Building building = chooseLiveCandidateUnchecked(map.getBuildings(), arguments);
-
-        if (building == null) {
-
-            return;
-
-        }
-
-        testCaseGenerator.recordUpgradeBuilding(building);
-
-        building.upgrade();
-    }
-
-    private static void startReceivingCoins(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException {
-        Building building = chooseLiveCandidateUnchecked(map.getBuildings(), arguments);
-
-        if (building == null) {
-
-            return;
-
-        }
-
-        testCaseGenerator.recordEnablePromotions(building);
-
-        building.enablePromotions();
-    }
-
-    private static void stopReceivingCoins(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException {
-        Building building = chooseLiveCandidateUnchecked(map.getBuildings(), arguments);
-
-        if (building == null) {
-
-            return;
-
-        }
-
-        testCaseGenerator.recordDisablePromotions(building);
-
-        building.disablePromotions();
-    }
-
-    private static void cancelEvacuation(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException {
-        Building building = chooseLiveCandidateUnchecked(map.getBuildings(), arguments);
-
-        if (building == null) {
-
-            return;
-
-        }
-
-        testCaseGenerator.recordCancelEvacuation(building);
-
-        building.cancelEvacuation();
-    }
-
-    private static void evacuateBuilding(GameMap map, ArgumentsHandler arguments) throws Exception {
-        Building building = chooseLiveCandidateUnchecked(map.getBuildings(), arguments);
-
-        if (building == null) {
-
-            return;
-
-        }
-
-        testCaseGenerator.recordEvacuate(building);
-
-        building.evacuate();
-    }
-
-    private static void getAvailableMines(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException {
-        Player player;
-
-        try {
-            player = arguments.getPlayerFromChar(map);
-        } catch (Throwable t) {
-            throw new SettlersModelDriverException();
-        }
-
-        testCaseGenerator.recordGetAvailableMines(player);
-
-        map.getAvailableMinePoints(player);
-    }
-
-    private static void getAvailableFlags(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException {
-        Player player;
-
-        try {
-            player = arguments.getPlayerFromChar(map);
-        } catch (Throwable t) {
-            throw new SettlersModelDriverException();
-        }
-
-        testCaseGenerator.recordGetAvailableFlags(player);
-
-        map.getAvailableFlagPoints(player);
-    }
-
-    private static void getPossibleAdjacentRoadPoints(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException, InvalidUserActionException {
-        Player player;
-        Point point;
-
-        try {
-            player = arguments.getPlayerFromChar(map);
-
-            point = arguments.getPointByIndex(map);
-        } catch (Throwable t) {
-            throw new SettlersModelDriverException();
-        }
-
-        testCaseGenerator.recordGetPossibleAdjacentRoadPoints(point, player);
-
-        map.getPossibleAdjacentRoadConnectionsIncludingEndpoints(player, point);
-    }
-
-    private static void placeManualRoad(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException, InvalidUserActionException {
-        Player player;
-        var points = new ArrayList<Point>();
-
-        try {
-            player = arguments.getPlayerFromChar(map);
-
-            int numberOfPoints = arguments.getUnsignedIntFor1Chars();
+            var points = new ArrayList<Point>();
 
             for (int i = 0; i < numberOfPoints; i++) {
                 points.add(arguments.getPointByIndex(map));
             }
-
-        } catch (Throwable t) {
-            throw new SettlersModelDriverException();
-        }
-
-        testCaseGenerator.recordPlaceRoad(player, points);
-
-        map.placeRoad(player, points);
+            return () -> points.forEach(map::getMapPoint);
+        }).execute();
     }
 
-    private static void getAvailableBuildings(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException {
-        Player player;
+    private static void getFlagDebugInformation(GameMap map, ArgumentsHandler arguments) throws Exception {
+        prepareModelCommand(() -> {
+            arguments.getPlayerFromChar(map);
+            var flag = chooseLiveCandidate(map.getFlags(), arguments);
+            return flag == null ? () -> { } : flag::getPosition;
+        }).execute();
+    }
 
-        try {
-            player = arguments.getPlayerFromChar(map);
+    private static void buildAndConnectFlag(GameMap map, ArgumentsHandler arguments) throws Exception {
+        prepareModelCommand(() -> {
+            var player = arguments.getPlayerFromChar(map);
+            int selector = arguments.getUnsignedIntFor1Chars();
+            var availablePoints = new ArrayList<>(map.getAvailableFlagPoints(player));
+            var existingFlags = map.getFlags().stream().filter(flag -> flag.getPlayer().equals(player)).toList();
 
+            if (availablePoints.isEmpty()) {
+                return () -> { };
+            }
+
+            availablePoints.sort(Comparator.comparingInt((Point point) -> point.y).thenComparingInt(point -> point.x));
+            var point = availablePoints.get(selector % availablePoints.size());
+            var nearestExistingFlag = existingFlags.stream()
+                    .min(Comparator.comparingInt(existing -> distanceToPlayerFlags(point, List.of(existing.getPosition()))))
+                    .orElse(null);
+
+            return () -> {
+                var flag = map.placeFlag(player, point);
+                if (nearestExistingFlag != null) {
+                    GamePlay.connectToPointByRoad(
+                            nearestExistingFlag.getPosition(), flag.getPosition(), player, 0.5
+                    );
+                }
+            };
+        }).execute();
+    }
+
+    private static void constructAndOccupyBuilding(GameMap map, ArgumentsHandler arguments) throws Exception {
+        prepareModelCommand(() -> {
+            var player = arguments.getPlayerFromChar(map);
+            int buildingSelector = arguments.getUnsignedIntFor1Chars();
+            int pointSelector = arguments.getUnsignedIntFor1Chars();
+            var placements = getAvailableBuildingPlacements(map, player);
+
+            if (placements.isEmpty()) {
+                return () -> { };
+            }
+
+            var placement = chooseBuildingPlacement(player, placements, buildingSelector);
+            var building = placement.building();
+            var point = chooseBuildingPoint(map, player, placement.availablePoints(), pointSelector);
+            return () -> {
+                map.placeBuilding(building, point);
+                for (int tick = 0; tick < 2000 && !building.isOccupied(); tick++) {
+                    map.stepTime();
+                }
+            };
+        }).execute();
+    }
+
+    private static void produceGoods(GameMap map, ArgumentsHandler arguments) throws Exception {
+        prepareModelCommand(() -> {
+            var player = arguments.getPlayerFromChar(map);
+            int selector = arguments.getUnsignedIntFor1Chars();
+            var producers = player.getBuildings().stream()
+                    .filter(Building::isOccupied)
+                    .filter(building -> building.getProducedMaterial().length > 0)
+                    .toList();
+
+            if (producers.isEmpty()) {
+                return () -> { };
+            }
+
+            var producer = producers.get(selector % producers.size());
+            var materials = List.of(producer.getProducedMaterial());
+            return () -> {
+                producer.resumeProduction();
+                for (int tick = 0; tick < 2000; tick++) {
+                    if (materials.stream().anyMatch(material -> producer.getInventory().getOrDefault(material, 0) > 0)) {
+                        return;
+                    }
+                    map.stepTime();
+                }
+            };
+        }).execute();
+    }
+
+    private static void setInitialResources(GameMap map, ArgumentsHandler arguments) throws Exception {
+        prepareModelCommand(() -> {
+            var houseIndex = arguments.getIntFor2Chars();
+            var headquartersList = map.getBuildings().stream()
+                    .filter(Building::isHeadquarter)
+                    .map(Headquarter.class::cast)
+                    .toList();
+
+            if (headquartersList.isEmpty()) {
+                return () -> { };
+            }
+
+            var resourceLevel = arguments.getResourceLevel();
+            var headquarters = headquartersList.get(houseIndex % headquartersList.size());
+            return () -> headquarters.setInitialResources(resourceLevel);
+        }).execute();
+    }
+
+    private static void useStoredGoods(GameMap map, ArgumentsHandler arguments) throws Exception {
+        prepareModelCommand(() -> {
+            int selector = arguments.getUnsignedIntFor1Chars();
+            var stockedStorehouses = map.getBuildings().stream()
+                    .filter(Storehouse.class::isInstance)
+                    .map(Storehouse.class::cast)
+                    .filter(storehouse -> storehouse.getInventory().values().stream().anyMatch(amount -> amount > 0))
+                    .toList();
+
+            if (stockedStorehouses.isEmpty()) {
+                return () -> { };
+            }
+
+            var storehouse = stockedStorehouses.get(selector % stockedStorehouses.size());
+            var materials = storehouse.getInventory().entrySet().stream()
+                    .filter(entry -> entry.getValue() > 0)
+                    .map(Map.Entry::getKey)
+                    .toList();
+
+            if (materials.isEmpty()) {
+                return () -> { };
+            }
+            var material = materials.get(selector % materials.size());
+            return () -> storehouse.pushOutAll(material);
+        }).execute();
+    }
+
+    private static void stopStorageOfMaterialByIndex(GameMap map, ArgumentsHandler arguments) throws Exception {
+        prepareModelCommand(() -> {
+            var storehouses = map.getBuildings().stream().filter(Storehouse.class::isInstance).toList();
+            var building = chooseLiveCandidate(storehouses, arguments);
+            var material = arguments.getMaterialFromChar();
+            if (building == null) {
+                return () -> { };
+            }
+
+            testCaseGenerator.recordStopStorageOfMaterial(building, material);
+            return () -> ((Storehouse) building).blockDeliveryOfMaterial(material);
+        }).execute();
+    }
+
+    private static void pushOutMaterial(GameMap map, ArgumentsHandler arguments) throws Exception {
+        prepareModelCommand(() -> {
+            var storehouses = map.getBuildings().stream().filter(Storehouse.class::isInstance).toList();
+            var building = chooseLiveCandidate(storehouses, arguments);
+            var material = arguments.getMaterialFromChar();
+            if (building == null) {
+                return () -> { };
+            }
+
+            testCaseGenerator.recordPushOutMaterial(building, material);
+            return () -> ((Storehouse) building).pushOutAll(material);
+        }).execute();
+    }
+
+    private static void pushOutMaterialByIndex(GameMap map, ArgumentsHandler arguments) throws Exception {
+        pushOutMaterial(map, arguments);
+    }
+
+    private static void upgradeBuildingByIndex(GameMap map, ArgumentsHandler arguments) throws Exception {
+        executeSelectedBuildingCommand(
+                map,
+                arguments,
+                testCaseGenerator::recordUpgradeBuilding,
+                Building::upgrade
+        );
+    }
+
+    private static void startReceivingCoinsByIndex(GameMap map, ArgumentsHandler arguments) throws Exception {
+        executeSelectedBuildingCommand(
+                map,
+                arguments,
+                testCaseGenerator::recordEnablePromotions,
+                Building::enablePromotions
+        );
+    }
+
+    private static void stopReceivingCoinsByIndex(GameMap map, ArgumentsHandler arguments) throws Exception {
+        executeSelectedBuildingCommand(
+                map,
+                arguments,
+                testCaseGenerator::recordDisablePromotions,
+                Building::disablePromotions
+        );
+    }
+
+    private static void cancelEvacuationByIndex(GameMap map, ArgumentsHandler arguments) throws Exception {
+        executeSelectedBuildingCommand(
+                map,
+                arguments,
+                testCaseGenerator::recordCancelEvacuation,
+                Building::cancelEvacuation
+        );
+    }
+
+    private static void evacuateBuildingByIndex(GameMap map, ArgumentsHandler arguments) throws Exception {
+        executeSelectedBuildingCommand(
+                map,
+                arguments,
+                testCaseGenerator::recordEvacuate,
+                Building::evacuate
+        );
+    }
+
+    private static void attackByIndex(GameMap map, ArgumentsHandler arguments) throws Exception {
+        prepareModelCommand(() -> {
+            var building = chooseLiveCandidate(map.getBuildings(), arguments);
+            if (building == null) {
+                return () -> { };
+            }
+
+            var player = arguments.getPlayerFromChar(map);
+            int attackers = arguments.getUnsignedIntFor1Chars();
+            testCaseGenerator.recordAttack(player, building, attackers);
+            return () -> player.attack(building, attackers, AttackStrength.STRONG);
+        }).execute();
+    }
+
+    private static void callGeologistAtFlagByIndex(GameMap map, ArgumentsHandler arguments) throws Exception {
+        prepareModelCommand(() -> {
+            var flag = chooseLiveCandidate(map.getFlags(), arguments);
+            if (flag == null) {
+                return () -> { };
+            }
+            testCaseGenerator.recordCallGeologist(flag);
+            return flag::callGeologist;
+        }).execute();
+    }
+
+    private static void callScoutAtFlagByIndex(GameMap map, ArgumentsHandler arguments) throws Exception {
+        prepareModelCommand(() -> {
+            var flag = chooseLiveCandidate(map.getFlags(), arguments);
+            if (flag == null) {
+                return () -> { };
+            }
+            testCaseGenerator.recordCallScout(flag);
+            return flag::callScout;
+        }).execute();
+    }
+
+    private static void tearDownBuildingByIndex(GameMap map, ArgumentsHandler arguments) throws Exception {
+        executeSelectedBuildingCommand(
+                map,
+                arguments,
+                testCaseGenerator::recordTearDownBuilding,
+                Building::tearDown
+        );
+    }
+
+    private static void deleteFlagByIndex(GameMap map, ArgumentsHandler arguments) throws Exception {
+        prepareModelCommand(() -> {
+            var flag = chooseLiveCandidate(map.getFlags(), arguments);
+            if (flag == null) {
+                return () -> { };
+            }
+            testCaseGenerator.recordRemoveFlag(flag);
+            return () -> map.removeFlag(flag);
+        }).execute();
+    }
+
+    private static void deleteRoadByIndex(GameMap map, ArgumentsHandler arguments) throws Exception {
+        prepareModelCommand(() -> {
+            var road = chooseLiveCandidate(map.getRoads(), arguments);
+            if (road == null) {
+                return () -> { };
+            }
+            testCaseGenerator.recordRemoveRoad(road);
+            return () -> map.removeRoad(road);
+        }).execute();
+    }
+
+    private static void upgradeBuilding(GameMap map, ArgumentsHandler arguments) throws Exception {
+        upgradeBuildingByIndex(map, arguments);
+    }
+
+    private static void startReceivingCoins(GameMap map, ArgumentsHandler arguments) throws Exception {
+        startReceivingCoinsByIndex(map, arguments);
+    }
+
+    private static void stopReceivingCoins(GameMap map, ArgumentsHandler arguments) throws Exception {
+        stopReceivingCoinsByIndex(map, arguments);
+    }
+
+    private static void cancelEvacuation(GameMap map, ArgumentsHandler arguments) throws Exception {
+        cancelEvacuationByIndex(map, arguments);
+    }
+
+    private static void evacuateBuilding(GameMap map, ArgumentsHandler arguments) throws Exception {
+        evacuateBuildingByIndex(map, arguments);
+    }
+
+    private static void getAvailableMines(GameMap map, ArgumentsHandler arguments) throws Exception {
+        prepareModelCommand(() -> {
+            var player = arguments.getPlayerFromChar(map);
+            testCaseGenerator.recordGetAvailableMines(player);
+            return () -> map.getAvailableMinePoints(player);
+        }).execute();
+    }
+
+    private static void getAvailableFlags(GameMap map, ArgumentsHandler arguments) throws Exception {
+        prepareModelCommand(() -> {
+            var player = arguments.getPlayerFromChar(map);
+            testCaseGenerator.recordGetAvailableFlags(player);
+            return () -> map.getAvailableFlagPoints(player);
+        }).execute();
+    }
+
+    private static void getPossibleAdjacentRoadPoints(GameMap map, ArgumentsHandler arguments) throws Exception {
+        prepareModelCommand(() -> {
+            var player = arguments.getPlayerFromChar(map);
+            var point = arguments.getPointByIndex(map);
+            testCaseGenerator.recordGetPossibleAdjacentRoadPoints(point, player);
+            return () -> map.getPossibleAdjacentRoadConnectionsIncludingEndpoints(player, point);
+        }).execute();
+    }
+
+    private static void placeManualRoad(GameMap map, ArgumentsHandler arguments) throws Exception {
+        prepareModelCommand(() -> {
+            var player = arguments.getPlayerFromChar(map);
+            int numberOfPoints = arguments.getUnsignedIntFor1Chars();
+            var points = new ArrayList<Point>();
+            for (int index = 0; index < numberOfPoints; index++) {
+                points.add(arguments.getPointByIndex(map));
+            }
+            testCaseGenerator.recordPlaceRoad(player, points);
+            return () -> map.placeRoad(player, points);
+        }).execute();
+    }
+
+    private static void getAvailableBuildings(GameMap map, ArgumentsHandler arguments) throws Exception {
+        prepareModelCommand(() -> {
+            var player = arguments.getPlayerFromChar(map);
             if (player == null) {
                 throw new SettlersModelDriverException();
             }
-        } catch (Throwable t) {
-            throw new SettlersModelDriverException();
-        }
-
-        testCaseGenerator.recordGetAvailableHousePoints(player);
-
-        map.getAvailableHousePoints(player);
+            testCaseGenerator.recordGetAvailableHousePoints(player);
+            return () -> map.getAvailableHousePoints(player);
+        }).execute();
     }
 
     private static void attack(GameMap map, ArgumentsHandler arguments) throws Exception {
-        Player attacker;
-
-        try {
-            attacker = arguments.getPlayerFromChar(map);
-        } catch (Throwable t) {
-            throw new SettlersModelDriverException();
-        }
-
-        Building building = chooseLiveCandidateUnchecked(map.getBuildings(), arguments);
-        if (building == null) {
-            return;
-        }
-        int attackers = arguments.getUnsignedIntFor1Chars();
-
-        testCaseGenerator.recordAttack(attacker, building, attackers);
-
-        attacker.attack(building, attackers, AttackStrength.STRONG);
-    }
-
-    private static void changeFoodAllocation(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException, InvalidUserActionException {
-        Player player;
-        Class<? extends Building> buildingClass;
-        int quota = 0;
-
-        try {
-            player = arguments.getPlayerFromChar(map);
-
-            int type = arguments.getUnsignedIntFor1Chars();
-
-            type = type % 4;
-
-            if (type == 0) {
-                buildingClass = CoalMine.class;
-            } else if (type == 1) {
-                buildingClass = GraniteMine.class;
-            } else if (type == 2) {
-                buildingClass = IronMine.class;
-            } else if (type == 3) {
-                buildingClass = GoldMine.class;
-            } else {
-                throw new SettlersModelDriverException();
+        prepareModelCommand(() -> {
+            var attacker = arguments.getPlayerFromChar(map);
+            var building = chooseLiveCandidate(map.getBuildings(), arguments);
+            if (building == null) {
+                return () -> { };
             }
-
-            quota = arguments.getUnsignedIntFor1Chars();
-        } catch (Throwable t) {
-            System.out.println("CHANGE FOOD ALLOCATION - FAILED");
-
-            throw new SettlersModelDriverException();
-        }
-
-        System.out.println("CHANGE FOOD ALLOCATION");
-        System.out.println(" - Building: " + buildingClass);
-        System.out.println(" - Quota: " + quota);
-
-        testCaseGenerator.recordSetFoodQuota(player, buildingClass, quota);
-
-        player.setFoodQuota(buildingClass, quota);
+            int attackers = arguments.getUnsignedIntFor1Chars();
+            testCaseGenerator.recordAttack(attacker, building, attackers);
+            return () -> attacker.attack(building, attackers, AttackStrength.STRONG);
+        }).execute();
     }
 
-    private static void changeCoalAllocation(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException, InvalidUserActionException {
-        Player player;
-        Class<? extends Building> buildingClass;
-        int quota = 0;
-
-        try {
-            player = arguments.getPlayerFromChar(map);
-            buildingClass = buildingClassMap.get(arguments.getUnsignedIntFor1Chars() % buildingClassMap.size());
-            quota = arguments.getUnsignedIntFor1Chars();
-
-            if (player == null || buildingClass == null) {
-                throw new SettlersModelDriverException();
+    private static void changeFoodAllocation(GameMap map, ArgumentsHandler arguments) throws Exception {
+        prepareModelCommand(() -> {
+            try {
+                var player = arguments.getPlayerFromChar(map);
+                var buildingTypes = List.<Class<? extends Building>>of(
+                        CoalMine.class, GraniteMine.class, IronMine.class, GoldMine.class
+                );
+                var buildingClass = buildingTypes.get(arguments.getUnsignedIntFor1Chars() % buildingTypes.size());
+                int quota = arguments.getUnsignedIntFor1Chars();
+                System.out.println("CHANGE FOOD ALLOCATION");
+                System.out.println(" - Building: " + buildingClass);
+                System.out.println(" - Quota: " + quota);
+                testCaseGenerator.recordSetFoodQuota(player, buildingClass, quota);
+                return () -> player.setFoodQuota(buildingClass, quota);
+            } catch (Exception exception) {
+                System.out.println("CHANGE FOOD ALLOCATION - FAILED");
+                throw exception;
             }
-        } catch (Throwable t) {
-            System.out.println("CHANGE COAL ALLOCATION - FAILED");
-
-            throw new SettlersModelDriverException();
-        }
-
-        System.out.println("CHANGE COAL ALLOCATION");
-        System.out.println(" - Building: " + buildingClass);
-        System.out.println(" - Quota: "  + quota);
-
-        testCaseGenerator.recordSetCoalQuota(player, buildingClass, quota);
-
-        player.setCoalQuota(buildingClass, quota);
+        }).execute();
     }
 
-    private static void changeTransportationPriority(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException, InvalidUserActionException {
-        Player player;
-        int priority = 0;
-        TransportCategory transportCategory;
-
-        try {
-            player = arguments.getPlayerFromChar(map);
-
-            transportCategory = TransportCategory.values()[arguments.getUnsignedIntFor1Chars() % TransportCategory.values().length];
-
-            priority = arguments.getUnsignedIntFor1Chars();
-
-            if (player == null) {
-                throw new SettlersModelDriverException();
+    private static void changeCoalAllocation(GameMap map, ArgumentsHandler arguments) throws Exception {
+        prepareModelCommand(() -> {
+            try {
+                var player = arguments.getPlayerFromChar(map);
+                var buildingClass = buildingClassMap.get(arguments.getUnsignedIntFor1Chars() % buildingClassMap.size());
+                int quota = arguments.getUnsignedIntFor1Chars();
+                if (player == null || buildingClass == null) {
+                    throw new SettlersModelDriverException();
+                }
+                System.out.println("CHANGE COAL ALLOCATION");
+                System.out.println(" - Building: " + buildingClass);
+                System.out.println(" - Quota: "  + quota);
+                testCaseGenerator.recordSetCoalQuota(player, buildingClass, quota);
+                return () -> player.setCoalQuota(buildingClass, quota);
+            } catch (Exception exception) {
+                System.out.println("CHANGE COAL ALLOCATION - FAILED");
+                throw exception;
             }
-        } catch (Throwable t) {
-            System.out.println("CHANGE TRANSPORTATION PRIORITY - FAILED");
-
-            throw new SettlersModelDriverException();
-        }
-
-        System.out.println("CHANGE TRANSPORTATION PRIORITY");
-        System.out.println(" - Priority: " + priority);
-        System.out.println(" - Material: " + transportCategory);
-
-        testCaseGenerator.recordSetTransportPriority(player, priority, transportCategory);
-
-        player.setTransportPriority(priority, transportCategory);
+        }).execute();
     }
 
-    private static void callScout(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException {
-        Flag flag = chooseLiveCandidateUnchecked(map.getFlags(), arguments);
-
-        if (flag == null) {
-            return;
-        }
-
-        System.out.println("CALL SCOUT");
-        System.out.println(" - Flag: " + flag);
-
-        testCaseGenerator.recordCallScout(flag);
-
-        flag.callScout();
+    private static void changeTransportationPriority(GameMap map, ArgumentsHandler arguments) throws Exception {
+        prepareModelCommand(() -> {
+            try {
+                var player = arguments.getPlayerFromChar(map);
+                var transportCategory = TransportCategory.values()[
+                        arguments.getUnsignedIntFor1Chars() % TransportCategory.values().length
+                ];
+                int priority = arguments.getUnsignedIntFor1Chars();
+                if (player == null) {
+                    throw new SettlersModelDriverException();
+                }
+                System.out.println("CHANGE TRANSPORTATION PRIORITY");
+                System.out.println(" - Priority: " + priority);
+                System.out.println(" - Material: " + transportCategory);
+                testCaseGenerator.recordSetTransportPriority(player, priority, transportCategory);
+                return () -> player.setTransportPriority(priority, transportCategory);
+            } catch (Exception exception) {
+                System.out.println("CHANGE TRANSPORTATION PRIORITY - FAILED");
+                throw exception;
+            }
+        }).execute();
     }
 
-    private static void callGeologist(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException {
-        Flag flag;
-
-        try {
-            var point = arguments.getPointByIndex(map);
-
-            flag = map.getFlagAtPoint(point);
-
+    private static void callScout(GameMap map, ArgumentsHandler arguments) throws Exception {
+        prepareModelCommand(() -> {
+            var flag = chooseLiveCandidate(map.getFlags(), arguments);
             if (flag == null) {
-                throw new Exception();
+                return () -> { };
             }
-        } catch (Throwable t) {
-            System.out.println("CALL GEOLOGIST - FAILED");
+            System.out.println("CALL SCOUT");
+            System.out.println(" - Flag: " + flag);
+            testCaseGenerator.recordCallScout(flag);
+            return flag::callScout;
+        }).execute();
+    }
 
-            throw new SettlersModelDriverException();
-        }
-
-        System.out.println("CALL GEOLOGIST");
-        System.out.println(" - Flag: " + flag);
-
-        testCaseGenerator.recordCallGeologist(flag);
-
-        flag.callGeologist();
+    private static void callGeologist(GameMap map, ArgumentsHandler arguments) throws Exception {
+        prepareModelCommand(() -> {
+            try {
+                var point = arguments.getPointByIndex(map);
+                var flag = map.getFlagAtPoint(point);
+                if (flag == null) {
+                    throw new Exception("No flag at selected point");
+                }
+                System.out.println("CALL GEOLOGIST");
+                System.out.println(" - Flag: " + flag);
+                testCaseGenerator.recordCallGeologist(flag);
+                return flag::callGeologist;
+            } catch (Exception exception) {
+                System.out.println("CALL GEOLOGIST - FAILED");
+                throw exception;
+            }
+        }).execute();
     }
 
     private static void stopProduction(GameMap map, ArgumentsHandler arguments) throws Exception {
-        Building building = chooseLiveCandidateUnchecked(map.getBuildings(), arguments);
-
-        if (building == null) {
-            return;
-        }
-
-        System.out.println("STOP PRODUCTION");
-        System.out.println(" - Building: " + building);
-
-        testCaseGenerator.recordStopProduction(building);
-
-        building.stopProduction();
+        prepareModelCommand(() -> {
+            var building = chooseLiveCandidate(map.getBuildings(), arguments);
+            if (building == null) {
+                return () -> { };
+            }
+            System.out.println("STOP PRODUCTION");
+            System.out.println(" - Building: " + building);
+            testCaseGenerator.recordStopProduction(building);
+            return building::stopProduction;
+        }).execute();
     }
 
     private static void startProductionInHouseByIndex(GameMap map, ArgumentsHandler arguments) throws Exception {
-        Building building = chooseLiveCandidateUnchecked(map.getBuildings(), arguments);
-
-        if (building == null) {
-            return;
-        }
-
-        System.out.println("START PRODUCTION");
-        System.out.println(" - Building: " + building);
-
-        testCaseGenerator.recordResumeProduction(building);
-
-        building.resumeProduction();
+        prepareModelCommand(() -> {
+            var building = chooseLiveCandidate(map.getBuildings(), arguments);
+            if (building == null) {
+                return () -> { };
+            }
+            System.out.println("START PRODUCTION");
+            System.out.println(" - Building: " + building);
+            testCaseGenerator.recordResumeProduction(building);
+            return building::resumeProduction;
+        }).execute();
     }
 
-    private static void setVegetationDownRight(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException {
-        Vegetation vegetation;
-        Point point;
-
-        try {
-
-            int vegetationInt = arguments.getUnsignedIntFor1Chars();
-
-            if (!vegetationMap.containsKey(vegetationInt)) {
+    private static void setVegetationDownRight(GameMap map, ArgumentsHandler arguments) throws Exception {
+        prepareModelCommand(() -> {
+            int vegetationIndex = arguments.getUnsignedIntFor1Chars();
+            var vegetation = vegetationMap.get(vegetationIndex);
+            if (vegetation == null) {
                 throw new SettlersModelDriverException();
             }
 
-            vegetation = vegetationMap.get(vegetationInt);
-
-            point = new Point(
+            var point = new Point(
                     arguments.getBoundedInt(map.getWidth()),
                     arguments.getBoundedInt(map.getHeight())
             );
-        } catch (Throwable t) {
-            System.out.println("SET VEGETATION DOWN RIGHT - FAILED");
-
-            throw new SettlersModelDriverException();
-        }
-
-        System.out.println("SET VEGETATION DOWN RIGHT");
-        System.out.println(" - Point: " + point);
-        System.out.println(" - Vegetation: " + vegetation);
-
-        testCaseGenerator.recordSetVegetationDownRight(point, vegetation);
-
-        map.setVegetationDownRight(point, vegetation);
+            System.out.println("SET VEGETATION DOWN RIGHT");
+            System.out.println(" - Point: " + point);
+            System.out.println(" - Vegetation: " + vegetation);
+            testCaseGenerator.recordSetVegetationDownRight(point, vegetation);
+            return () -> map.setVegetationDownRight(point, vegetation);
+        }).execute();
     }
 
-    private static void setVegetationBelow(GameMap map, ArgumentsHandler arguments) throws SettlersModelDriverException {
-        Vegetation vegetation;
-        Point point;
-
-        try {
-            int vegetationInt = arguments.getUnsignedIntFor1Chars();
-
-            if (!vegetationMap.containsKey(vegetationInt)) {
+    private static void setVegetationBelow(GameMap map, ArgumentsHandler arguments) throws Exception {
+        prepareModelCommand(() -> {
+            int vegetationIndex = arguments.getUnsignedIntFor1Chars();
+            var vegetation = vegetationMap.get(vegetationIndex);
+            if (vegetation == null) {
                 throw new SettlersModelDriverException();
             }
 
-            vegetation = Vegetation.values()[vegetationInt];
-
-            point = arguments.getPointByIndex(map);
-        } catch (Throwable t) {
-            System.out.println("SET VEGETATION BELOW - FAILED");
-
-            throw new SettlersModelDriverException();
-        }
-
-        System.out.println("SET VEGETATION BELOW");
-        System.out.println(" - Point: " + point);
-        System.out.println(" - Vegetation: " + vegetation);
-
-        testCaseGenerator.recordSetVegetationBelow(point, vegetation);
-
-        map.setVegetationBelow(point, vegetation);
+            var point = arguments.getPointByIndex(map);
+            System.out.println("SET VEGETATION BELOW");
+            System.out.println(" - Point: " + point);
+            System.out.println(" - Vegetation: " + vegetation);
+            testCaseGenerator.recordSetVegetationBelow(point, vegetation);
+            return () -> map.setVegetationBelow(point, vegetation);
+        }).execute();
     }
 
     /**
@@ -1759,20 +1597,16 @@ public class SettlersModelDriver {
      *
      */
     private static void deleteBuilding(GameMap map, ArgumentsHandler arguments) throws Exception {
-        Building building = chooseLiveCandidateUnchecked(map.getBuildings(), arguments);
-
-        if (building == null) {
-
-            return;
-
-        }
-
-        System.out.println("DELETE_BUILDING_AT_POINT");
-        System.out.println(" - Building: " + building);
-
-        testCaseGenerator.recordTearDownBuilding(building);
-
-        building.tearDown();
+        executeSelectedBuildingCommand(
+                map,
+                arguments,
+                building -> {
+                    System.out.println("DELETE_BUILDING_AT_POINT");
+                    System.out.println(" - Building: " + building);
+                    testCaseGenerator.recordTearDownBuilding(building);
+                },
+                Building::tearDown
+        );
     }
 
     /**
@@ -1781,37 +1615,25 @@ public class SettlersModelDriver {
      *                    1      2     3       3
      */
     private static void raiseBuilding(GameMap map, ArgumentsHandler arguments) throws Exception {
-        Player player;
-        int buildingSelector;
-        int pointSelector;
+        prepareModelCommand(() -> {
+            var player = arguments.getPlayerFromChar(map);
+            int buildingSelector = arguments.getUnsignedIntFor1Chars();
+            int pointSelector = arguments.getUnsignedIntFor1Chars();
+            var placements = getAvailableBuildingPlacements(map, player);
 
-        try {
-            player = arguments.getPlayerFromChar(map);
-            buildingSelector = arguments.getUnsignedIntFor1Chars();
-            pointSelector = arguments.getUnsignedIntFor1Chars();
-        } catch (Throwable t) {
-            System.out.println("RAISE BUILDING - FAILED");
+            if (placements.isEmpty()) {
+                return () -> { };
+            }
 
-            throw new SettlersModelDriverException();
-        }
-
-        var placements = getAvailableBuildingPlacements(map, player);
-
-        if (placements.isEmpty()) {
-            return;
-        }
-
-        var placement = chooseBuildingPlacement(player, placements, buildingSelector);
-        var building = placement.building();
-        var point = chooseBuildingPoint(map, player, placement.availablePoints(), pointSelector);
-
-        System.out.println("RAISE BUILDING");
-        System.out.println(" - Building: " + building);
-        System.out.println(" - Point: " + point);
-
-        testCaseGenerator.recordPlaceBuilding(building, point);
-
-        map.placeBuilding(building, point);
+            var placement = chooseBuildingPlacement(player, placements, buildingSelector);
+            var building = placement.building();
+            var point = chooseBuildingPoint(map, player, placement.availablePoints(), pointSelector);
+            System.out.println("RAISE BUILDING");
+            System.out.println(" - Building: " + building);
+            System.out.println(" - Point: " + point);
+            testCaseGenerator.recordPlaceBuilding(building, point);
+            return () -> map.placeBuilding(building, point);
+        }).execute();
     }
 
     private static BuildingPlacement chooseBuildingPlacement(
@@ -1908,27 +1730,35 @@ public class SettlersModelDriver {
     }
 
     private static void fastForward(GameMap map, ArgumentsHandler arguments) throws Exception {
-        int tickBudget = FAST_FORWARD_BUDGETS[
-                arguments.getUnsignedIntFor1Chars() % FAST_FORWARD_BUDGETS.length
-        ];
-        var progressBefore = getGameProgress(map);
-        int minimumTicksBeforeMilestone = Math.min(16, tickBudget);
-        int iterations = 0;
+        prepareModelCommand(() -> {
+            int tickBudget = FAST_FORWARD_BUDGETS[
+                    arguments.getUnsignedIntFor1Chars() % FAST_FORWARD_BUDGETS.length
+            ];
+            var progressBefore = getGameProgress(map);
+            return () -> {
+                int minimumTicksBeforeMilestone = Math.min(16, tickBudget);
+                int iterations = 0;
+                System.out.println("FAST FORWARD");
+                System.out.println(" - Tick budget: " + tickBudget);
 
-        System.out.println("FAST FORWARD");
-        System.out.println(" - Tick budget: " + tickBudget);
+                for (; iterations < tickBudget; iterations++) {
+                    map.stepTime();
 
-        for (; iterations < tickBudget; iterations++) {
-            map.stepTime();
+                    if (iterations + 1 >= minimumTicksBeforeMilestone
+                            && !progressBefore.equals(prepareCommandSetup(() -> getGameProgress(map)))) {
+                        iterations++;
+                        break;
+                    }
+                }
 
-            if (iterations + 1 >= minimumTicksBeforeMilestone && !progressBefore.equals(getGameProgress(map))) {
-                iterations++;
-                break;
-            }
-        }
-
-        testCaseGenerator.recordFastForward(iterations, map);
-        System.out.println(" - Iterations: " + iterations);
+                int completedIterations = iterations;
+                prepareCommandSetup(() -> {
+                    testCaseGenerator.recordFastForward(completedIterations, map);
+                    return null;
+                });
+                System.out.println(" - Iterations: " + iterations);
+            };
+        }).execute();
     }
 
     private static GameProgress getGameProgress(GameMap map) {
@@ -1945,18 +1775,17 @@ public class SettlersModelDriver {
     }
 
     private static void deleteFlagAtPoint(GameMap map, ArgumentsHandler arguments) throws Exception {
-        Flag flag = chooseLiveCandidateUnchecked(map.getFlags(), arguments);
+        prepareModelCommand(() -> {
+            var flag = chooseLiveCandidate(map.getFlags(), arguments);
+            if (flag == null) {
+                return () -> { };
+            }
 
-        if (flag == null) {
-            return;
-        }
-
-        System.out.println("DELETE FLAG AT POINT");
-        System.out.println(" - Flag: " + flag);
-
-        testCaseGenerator.recordRemoveFlag(flag);
-
-        map.removeFlag(flag);
+            System.out.println("DELETE FLAG AT POINT");
+            System.out.println(" - Flag: " + flag);
+            testCaseGenerator.recordRemoveFlag(flag);
+            return () -> map.removeFlag(flag);
+        }).execute();
     }
 
     /**
@@ -1965,33 +1794,22 @@ public class SettlersModelDriver {
      *
      */
     private static void raiseFlag(GameMap map, ArgumentsHandler arguments) throws Exception {
-        Player player;
-        int pointSelector;
+        prepareModelCommand(() -> {
+            var player = arguments.getPlayerFromChar(map);
+            int pointSelector = arguments.getUnsignedIntFor1Chars();
+            var availablePoints = new ArrayList<>(map.getAvailableFlagPoints(player));
+            availablePoints.sort(Comparator.comparingInt((Point point) -> point.y).thenComparingInt(point -> point.x));
 
-        try {
-            player = arguments.getPlayerFromChar(map);
-            pointSelector = arguments.getUnsignedIntFor1Chars();
-        } catch (Throwable t) {
-            System.out.println("RAISE FLAG - FAILED");
+            if (availablePoints.isEmpty()) {
+                return () -> { };
+            }
 
-            throw new SettlersModelDriverException();
-        }
-
-        var availablePoints = new ArrayList<>(map.getAvailableFlagPoints(player));
-        availablePoints.sort(Comparator.comparingInt((Point point) -> point.y).thenComparingInt(point -> point.x));
-
-        if (availablePoints.isEmpty()) {
-            return;
-        }
-
-        var point = availablePoints.get(pointSelector % availablePoints.size());
-
-        System.out.println("RAISE FLAG");
-        System.out.println(" - Point: " + point);
-
-        testCaseGenerator.recordPlaceFlag(player, point);
-
-        map.placeFlag(player, point);
+            var point = availablePoints.get(pointSelector % availablePoints.size());
+            System.out.println("RAISE FLAG");
+            System.out.println(" - Point: " + point);
+            testCaseGenerator.recordPlaceFlag(player, point);
+            return () -> map.placeFlag(player, point);
+        }).execute();
     }
 
     /**
@@ -1999,18 +1817,17 @@ public class SettlersModelDriver {
      * DELETE_ROAD ROAD_ID
      */
     private static void deleteRoadAtPoint(GameMap map, ArgumentsHandler arguments) throws Exception {
-        Road road = chooseLiveCandidateUnchecked(map.getRoads(), arguments);
+        prepareModelCommand(() -> {
+            var road = chooseLiveCandidate(map.getRoads(), arguments);
+            if (road == null) {
+                return () -> { };
+            }
 
-        if (road == null) {
-            return;
-        }
-
-        System.out.println("DELETE ROAD AT POINT");
-        System.out.println(" - Road: " + road);
-
-        testCaseGenerator.recordRemoveRoad(road);
-
-        map.removeRoad(road);
+            System.out.println("DELETE ROAD AT POINT");
+            System.out.println(" - Road: " + road);
+            testCaseGenerator.recordRemoveRoad(road);
+            return () -> map.removeRoad(road);
+        }).execute();
     }
 
     /**
@@ -2025,31 +1842,17 @@ public class SettlersModelDriver {
      *                       -- 1 char int
      *
      */
-    private static void buildRoadAutomatic(GameMap map, ArgumentsHandler arguments) throws InvalidUserActionException, SettlersModelDriverException {
-
-        Point start;
-        Point end;
-        Player player;
-
-        try {
-            player = arguments.getPlayerFromChar(map);
-
-            start = arguments.getPointByIndex(map);
-            end = arguments.getPointByIndex(map);
-
-        } catch (Throwable t) {
-            System.out.println("PLACE ROAD AUTOMATICALLY - FAILED");
-
-            throw new SettlersModelDriverException();
-        }
-
-        System.out.println("PLACE ROAD AUTOMATICALLY");
-        System.out.println(" - Start: " + start);
-        System.out.println(" - End: " + end);
-        System.out.println(" - Player: " + player);
-
-        testCaseGenerator.recordPlaceRoadAutomatically(player, start, end);
-
-        map.placeAutoSelectedRoad(player, start, end);
+    private static void buildRoadAutomatic(GameMap map, ArgumentsHandler arguments) throws Exception {
+        prepareModelCommand(() -> {
+            var player = arguments.getPlayerFromChar(map);
+            var start = arguments.getPointByIndex(map);
+            var end = arguments.getPointByIndex(map);
+            System.out.println("PLACE ROAD AUTOMATICALLY");
+            System.out.println(" - Start: " + start);
+            System.out.println(" - End: " + end);
+            System.out.println(" - Player: " + player);
+            testCaseGenerator.recordPlaceRoadAutomatically(player, start, end);
+            return () -> map.placeAutoSelectedRoad(player, start, end);
+        }).execute();
     }
 }

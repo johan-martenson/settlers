@@ -6,6 +6,7 @@ import org.appland.settlers.model.GameMap;
 import org.appland.settlers.model.Material;
 import org.appland.settlers.model.Player;
 import org.appland.settlers.model.Point;
+import org.appland.settlers.model.ResourceLevel;
 import org.appland.settlers.model.Road;
 import org.appland.settlers.model.buildings.Building;
 
@@ -28,6 +29,12 @@ public class ArgumentsHandler {
         }
 
         return getUnsignedIntFor1Chars() % upperBoundExclusive;
+    }
+
+    ResourceLevel getResourceLevel() throws SettlersModelDriverException, IOException {
+        var index = getIntFor2Chars();
+        var values = ResourceLevel.values();
+        return values[index % values.length];
     }
 
     int getIntFor2Chars() throws SettlersModelDriverException, IOException {
