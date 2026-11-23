@@ -516,8 +516,8 @@ public class Storehouse extends Building {
         return materialToPushOut.contains(material);
     }
 
-    public void blockDeliveryOfMaterial(Material water) {
-        materialBlockedForDelivery.add(water);
+    public void blockDeliveryOfMaterial(Material material) {
+        materialBlockedForDelivery.add(material);
     }
 
     public boolean isDeliveryBlocked(Material material) {

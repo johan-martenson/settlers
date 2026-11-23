@@ -64,6 +64,8 @@ public class Courier extends Worker {
         WAITING_FOR_FIGHTING_AT_FLAG,
         GOING_TO_DIE,
         DEAD,
+        GOING_OFFROAD_TO_FLAG_THEN_GOING_TO_OTHER_FLAG_TO_DELIVER_CARGO,
+        GOING_OFFROAD_TO_FLAG_TO_DELIVER_CARGO,
         RETURNING_TO_STORAGE
     }
 
@@ -263,6 +265,18 @@ public class Courier extends Worker {
     @Override
     protected void onArrival() {
         switch (state) {
+            case GOING_OFFROAD_TO_FLAG_THEN_GOING_TO_OTHER_FLAG_TO_DELIVER_CARGO -> {
+                var otherSide = assignedRoad.getOtherPoint(position);
+
+                if (Objects.equals(carriedCargo.getTarget().getPosition(), otherSide.upLeft())) {
+                    state = GOING_TO_BUILDING_TO_DELIVER_CARGO;
+                    setTarget(carriedCargo.getTarget().getPosition(), getTarget());
+                } else {
+                    state = GOING_TO_FLAG_TO_DELIVER_CARGO;
+                    setTarget(otherSide);
+                }
+            }
+
             case WALKING_TO_ROAD, RETURNING_TO_IDLE_SPOT -> state = IDLE_AT_ROAD;
 
             case GOING_TO_FLAG_TO_PICK_UP_CARGO -> {
@@ -288,14 +302,42 @@ public class Courier extends Worker {
                 // Cannot deliver if the building has just been torn down
                 if (building == null || building.isBurningDown() || building.isDestroyed()) {
 
-                    // FIXME: I think this is wrong. This would result in a road without a courier. Instead, the courier
-                    // should go back to its road and the cargo should be redirected to a headquarters.
+                    // The courier should go back to its road and the cargo should be redirected to a headquarters.
 
-                    // Return to the headquarters off-road because the driveway is gone
-                    state = GOING_OFFROAD_TO_FLAG_THEN_GOING_TO_BUILDING_TO_DELIVER_CARGO;
-                    setOffroadTarget(position.downRight());
+                    // Find the way for the cargo to the closest storehouse/headquarters
+                    var storehouse = GameUtils.findClosestBuildingViaRoads(
+                            position.downRight(),
+                            map,
+                            null,
+                            b -> b.isReady() &&
+                                    b instanceof Storehouse storehouse1 &&
+                                    !storehouse1.isDeliveryBlocked(carriedCargo.getMaterial())
+                            );
 
-                    // Deliver the cargo normally
+                    // If there is none, drop the cargo on the flag
+                    if (storehouse == null) {
+                        carriedCargo.setTarget(null);
+                        state = GOING_OFFROAD_TO_FLAG_TO_DELIVER_CARGO;
+                        setOffroadTarget(position.downRight());
+                    } else {
+                        carriedCargo.setTarget(storehouse);
+
+                        // Figure out if it includes the courier's road
+                        var path = map.findWayWithExistingRoads(position.downRight(), storehouse.getPosition());
+                        var otherEnd = assignedRoad.getOtherEndPoint(map.getFlagAtPoint(position.downRight()));
+
+                        // If yes, deliver to the other flag
+                        if (path.contains(otherEnd.getPosition())) {
+                            state = GOING_OFFROAD_TO_FLAG_THEN_GOING_TO_OTHER_FLAG_TO_DELIVER_CARGO;
+                            setOffroadTarget(position.downRight());
+                        } else {
+                            // If no, deliver to the flag of the building that just got torn down
+                            state = GOING_OFFROAD_TO_FLAG_TO_DELIVER_CARGO;
+                            setOffroadTarget(position.downRight());
+                        }
+                    }
+
+                // Deliver the cargo normally
                 } else {
                     deliverCargo();
 
@@ -304,7 +346,7 @@ public class Courier extends Worker {
                 }
             }
 
-            case GOING_TO_FLAG_TO_DELIVER_CARGO -> {
+            case GOING_TO_FLAG_TO_DELIVER_CARGO, GOING_OFFROAD_TO_FLAG_TO_DELIVER_CARGO -> {
                 deliverCargo();
 
                 var cargoToPickUp = findCargoToCarry(map.getFlagAtPoint(position));
