@@ -8,15 +8,15 @@ package org.appland.settlers.test;
 
 import org.appland.settlers.assets.Nation;
 import org.appland.settlers.model.DecorationType;
-import org.appland.settlers.model.PlayerType;
-import org.appland.settlers.model.Vegetation;
 import org.appland.settlers.model.GameMap;
 import org.appland.settlers.model.GameUtils;
 import org.appland.settlers.model.InvalidUserActionException;
 import org.appland.settlers.model.Material;
 import org.appland.settlers.model.Player;
 import org.appland.settlers.model.PlayerColor;
+import org.appland.settlers.model.PlayerType;
 import org.appland.settlers.model.Point;
+import org.appland.settlers.model.Vegetation;
 import org.appland.settlers.model.actors.Shipwright;
 import org.appland.settlers.model.buildings.Fortress;
 import org.appland.settlers.model.buildings.Headquarter;
@@ -26,7 +26,7 @@ import org.appland.settlers.model.buildings.Woodcutter;
 import org.junit.Test;
 
 import java.util.ArrayList;
-import java.util.LinkedList;
+import java.util.List;
 
 import static org.appland.settlers.model.Material.*;
 import static org.appland.settlers.model.actors.Rank.PRIVATE_RANK;
@@ -61,10 +61,9 @@ public class TestShipyard {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(5, 5);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -94,10 +93,9 @@ public class TestShipyard {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(5, 5);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -127,10 +125,9 @@ public class TestShipyard {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(5, 5);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -160,10 +157,9 @@ public class TestShipyard {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(15, 15);
         map.placeBuilding(new Headquarter(player0), point1);
 
@@ -180,10 +176,9 @@ public class TestShipyard {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(15, 15);
         map.placeBuilding(new Headquarter(player0), point1);
 
@@ -204,10 +199,9 @@ public class TestShipyard {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(5, 5);
         var headquarter = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -233,10 +227,9 @@ public class TestShipyard {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(5, 5);
         var headquarter = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -262,14 +255,13 @@ public class TestShipyard {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(5, 5);
         var headquarter = map.placeBuilding(new Headquarter(player0), point1);
 
-        // Remove all shipwrights from the headquarter and add one scythe
+        // Remove all shipwrights from the headquarters and add one scythe
         Utils.adjustInventoryTo(headquarter, Material.SHIPWRIGHT, 0);
         Utils.adjustInventoryTo(headquarter, Material.HAMMER, 1);
 
@@ -295,10 +287,9 @@ public class TestShipyard {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(15, 15);
         var headquarter = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -306,7 +297,7 @@ public class TestShipyard {
         var point0 = new Point(10, 10);
         var shipyard = map.placeBuilding(new Shipyard(player0), point0);
 
-        // Connect the shipyard with the headquarter
+        // Connect the shipyard with the headquarters
         var road0 = map.placeAutoSelectedRoad(player0, shipyard.getFlag(), headquarter.getFlag());
 
         // Wait for the shipyard to get constructed
@@ -325,7 +316,91 @@ public class TestShipyard {
         Utils.fastForwardUntilWorkerCarriesCargo(shipwright);
 
         assertNotNull(shipwright.getCargo());
-        assertEquals(shipwright.getCargo().getMaterial(), BOAT);
+        assertEquals(BOAT, shipwright.getCargo().getMaterial());
+    }
+
+    @Test
+    public void testTogglingBetweenShipAndBoatProduction() throws InvalidUserActionException {
+
+        // Create single player game
+        var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
+        var map = new GameMap(List.of(player0), 20, 21);
+
+        // Place headquarters
+        var point1 = new Point(15, 15);
+        var headquarter = map.placeBuilding(new Headquarter(player0), point1);
+
+        // Add a lot of planks to the headquarters
+        Utils.adjustInventoryTo(headquarter, PLANK, 200);
+
+        // Place a lake for the ship
+        var point4 = new Point(7, 15);
+        Utils.surroundPointWithWater(point4.left(), map);
+        Utils.surroundPointWithWater(point4, map);
+        Utils.surroundPointWithWater(point4.right(), map);
+
+        // Place shipyard
+        var point0 = new Point(10, 10);
+        var shipyard = map.placeBuilding(new Shipyard(player0), point0);
+
+        // Connect the shipyard with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, shipyard.getFlag(), headquarter.getFlag());
+
+        // Wait for the shipyard to get constructed and occupied
+        Utils.waitForBuildingToBeConstructed(shipyard);
+
+        var shipwright = Utils.waitForNonMilitaryBuildingToGetPopulated(shipyard);
+
+        // Verify that producing ships or boats can be toggled back and forth
+        shipyard.produceShips();
+
+        assertTrue(shipyard.isProducingShips());
+        assertFalse(shipyard.isProducingBoats());
+
+        // Verify that a ship is produced, and not a boat
+        Utils.fastForwardUntil(
+                map,
+                () -> map.getShips().size() == 1,
+                () -> assertFalse(shipwright.getCargo() != null && shipwright.getCargo().getMaterial() == BOAT)
+        );
+
+        shipyard.produceBoats();
+
+        assertFalse(shipyard.isProducingShips());
+        assertTrue(shipyard.isProducingBoats());
+
+        // Verify that a boat is produced, and not a ship
+        Utils.fastForwardUntil(
+                map,
+                () -> shipwright.getCargo() != null && shipwright.getCargo().getMaterial() == BOAT,
+                () -> assertEquals(1, map.getShips().size())
+        );
+
+        Utils.fastForwardUntilWorkerCarriesNoCargo(shipwright);
+
+        shipyard.produceShips();
+
+        assertTrue(shipyard.isProducingShips());
+        assertFalse(shipyard.isProducingBoats());
+
+        // Verify that a ship is produced, and not a boat
+        Utils.fastForwardUntil(
+                map,
+                () -> map.getShips().size() == 2,
+                () -> assertFalse(shipwright.getCargo() != null && shipwright.getCargo().getMaterial() == BOAT)
+        );
+
+        shipyard.produceBoats();
+
+        assertFalse(shipyard.isProducingShips());
+        assertTrue(shipyard.isProducingBoats());
+
+        // Verify that a boat is produced, and not a ship
+        Utils.fastForwardUntil(
+                map,
+                () -> shipwright.getCargo() != null && shipwright.getCargo().getMaterial() == BOAT,
+                () -> assertEquals(2, map.getShips().size())
+        );
     }
 
     @Test
@@ -333,14 +408,13 @@ public class TestShipyard {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
         // Place lake
         var point2 = new Point(15, 9);
         Utils.surroundPointWithVegetation(point2, Vegetation.WATER, map);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(5, 5);
         var headquarter = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -386,14 +460,13 @@ public class TestShipyard {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
         // Place lake
         var point2 = new Point(15, 9);
         Utils.surroundPointWithVegetation(point2, Vegetation.WATER, map);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(5, 5);
         var headquarter = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -425,6 +498,7 @@ public class TestShipyard {
         // Run the game logic 99 times and make sure the shipwright stays in the shipyard
         for (int i = 0; i < 99; i++) {
             assertTrue(shipwright.isInsideBuilding());
+
             map.stepTime();
         }
 
@@ -444,14 +518,13 @@ public class TestShipyard {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
         // Place lake
         var point2 = new Point(15, 9);
         Utils.surroundPointWithVegetation(point2, Vegetation.WATER, map);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(5, 5);
         var headquarter = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -459,7 +532,7 @@ public class TestShipyard {
         var point0 = new Point(10, 6);
         var shipyard = map.placeBuilding(new Shipyard(player0), point0);
 
-        // Connect the shipyard with the headquarter
+        // Connect the shipyard with the headquarters
         var road0 = map.placeAutoSelectedRoad(player0, shipyard.getFlag(), headquarter.getFlag());
 
         // Wait for the shipyard to get constructed and occupied
@@ -523,14 +596,13 @@ public class TestShipyard {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
         // Place lake
         var point2 = new Point(15, 9);
         Utils.surroundPointWithVegetation(point2, Vegetation.WATER, map);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(5, 5);
         var headquarter = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -538,7 +610,7 @@ public class TestShipyard {
         var point0 = new Point(10, 6);
         var shipyard = map.placeBuilding(new Shipyard(player0), point0);
 
-        // Connect the shipyard with the headquarter
+        // Connect the shipyard with the headquarters
         var road0 = map.placeAutoSelectedRoad(player0, shipyard.getFlag(), headquarter.getFlag());
 
         // Wait for the shipyard to get constructed and occupied
@@ -578,14 +650,13 @@ public class TestShipyard {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
         // Place lake
         var point2 = new Point(15, 9);
         Utils.surroundPointWithVegetation(point2, Vegetation.WATER, map);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(5, 5);
         var headquarter = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -637,7 +708,7 @@ public class TestShipyard {
         Utils.fastForward(19, map);
 
         assertTrue(shipwright.isHammering());
-        assertEquals(map.getShips().size(), 1);
+        assertEquals(1, map.getShips().size());
 
         var ship = map.getShips().getFirst();
 
@@ -662,10 +733,9 @@ public class TestShipyard {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(5, 5);
         var headquarter = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -711,7 +781,7 @@ public class TestShipyard {
 
         // Verify that the shipwright builds a ship given enough resources
         assertTrue(shipwright.isHammering());
-        assertEquals(map.getShips().size(), 1);
+        assertEquals(1, map.getShips().size());
 
         var ship = map.getShips().getFirst();
 
@@ -738,10 +808,9 @@ public class TestShipyard {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(5, 5);
         var headquarter = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -798,7 +867,7 @@ public class TestShipyard {
 
         // Wait for the shipwright to build a ship
         assertTrue(shipwright.isHammering());
-        assertEquals(map.getShips().size(), 1);
+        assertEquals(1, map.getShips().size());
 
         var ship = map.getShips().getFirst();
 
@@ -814,12 +883,12 @@ public class TestShipyard {
 
         assertTrue(ship.isReady());
         assertFalse(ship.isUnderConstruction());
-        assertEquals(shipyard.getAmount(PLANK), 0);
+        assertEquals(0, shipyard.getAmount(PLANK));
 
         // Verify that the shipyard doesn't build any more ships because it's out of resources
         for (int i = 0; i < 1000; i++) {
-            assertEquals(map.getShips().size(), 1);
-            assertEquals(shipyard.getAmount(PLANK), 0);
+            assertEquals(1, map.getShips().size());
+            assertEquals(0, shipyard.getAmount(PLANK));
 
             map.stepTime();
         }
@@ -830,10 +899,9 @@ public class TestShipyard {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(5, 5);
         var headquarter = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -879,7 +947,7 @@ public class TestShipyard {
 
         // Wait for the shipwright to build a ship
         assertTrue(shipwright.isHammering());
-        assertEquals(map.getShips().size(), 1);
+        assertEquals(1, map.getShips().size());
 
         var ship = map.getShips().getFirst();
 
@@ -922,10 +990,9 @@ public class TestShipyard {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(5, 5);
         var headquarter = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -971,7 +1038,7 @@ public class TestShipyard {
 
         // Wait for the shipwright to start building a ship
         assertTrue(shipwright.isHammering());
-        assertEquals(map.getShips().size(), 1);
+        assertEquals(1, map.getShips().size());
 
         var ship = map.getShips().getFirst();
 
@@ -985,10 +1052,9 @@ public class TestShipyard {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(5, 5);
         var headquarter = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -1018,9 +1084,8 @@ public class TestShipyard {
 
         // Verify that the shipwright stays in the building because there is no correct type of water close by
         for (int i = 0; i < 500; i++) {
-
             assertTrue(shipwright.isInsideBuilding());
-            assertEquals(map.getShips().size(), 0);
+            assertEquals(0, map.getShips().size());
 
             map.stepTime();
         }
@@ -1031,10 +1096,9 @@ public class TestShipyard {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(5, 5);
         var headquarter = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -1065,7 +1129,7 @@ public class TestShipyard {
         // Verify that the shipwright stays in the building because there is no correct type of water close by
         for (int i = 0; i < 500; i++) {
             assertTrue(shipwright.isInsideBuilding());
-            assertEquals(map.getShips().size(), 0);
+            assertEquals(0, map.getShips().size());
 
             map.stepTime();
         }
@@ -1076,10 +1140,9 @@ public class TestShipyard {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(5, 5);
         var headquarter = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -1125,7 +1188,7 @@ public class TestShipyard {
 
         // Wait for the shipwright to start building a ship
         assertTrue(shipwright.isHammering());
-        assertEquals(map.getShips().size(), 1);
+        assertEquals(1, map.getShips().size());
 
         var ship = map.getShips().getFirst();
 
@@ -1139,10 +1202,9 @@ public class TestShipyard {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(5, 5);
         var headquarter = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -1188,7 +1250,7 @@ public class TestShipyard {
 
         // Wait for the shipwright to start building a ship
         assertTrue(shipwright.isHammering());
-        assertEquals(map.getShips().size(), 1);
+        assertEquals(1, map.getShips().size());
 
         var ship = map.getShips().getFirst();
 
@@ -1202,10 +1264,9 @@ public class TestShipyard {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(5, 9);
         var headquarter = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -1251,7 +1312,7 @@ public class TestShipyard {
 
         // Wait for the shipwright to start building a ship
         assertTrue(shipwright.isHammering());
-        assertEquals(map.getShips().size(), 1);
+        assertEquals(1, map.getShips().size());
 
         var ship = map.getShips().getFirst();
 
@@ -1265,10 +1326,9 @@ public class TestShipyard {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(5, 5);
         var headquarter = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -1280,7 +1340,7 @@ public class TestShipyard {
         Utils.adjustInventoryTo(headquarter, PLANK, 30);
         Utils.adjustInventoryTo(headquarter, STONE, 30);
 
-        // Change so the headquarter can't provide a shipwright
+        // Change so the headquarters can't provide a shipwright
         Utils.adjustInventoryTo(headquarter, SHIPWRIGHT, 0);
         Utils.adjustInventoryTo(headquarter, HAMMER, 0);
 
@@ -1291,8 +1351,8 @@ public class TestShipyard {
 
         // Verify that the shipyard does not produce anything because it has no resources
         for (int i = 0; i < 200; i++) {
-            assertEquals(shipyard.getAmount(PLANK), 0);
-            assertEquals(map.getShips().size(), 0);
+            assertEquals(0, shipyard.getAmount(PLANK));
+            assertEquals(0, map.getShips().size());
 
             map.stepTime();
         }
@@ -1303,10 +1363,9 @@ public class TestShipyard {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(5, 5);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -1330,7 +1389,7 @@ public class TestShipyard {
 
         shipyard0.tearDown();
 
-        // Verify that the worker leaves the building and goes back to the headquarter
+        // Verify that the worker leaves the building and goes back to the headquarters
         assertFalse(shipwright.isInsideBuilding());
         assertEquals(shipwright.getTarget(), headquarter0.getPosition());
 
@@ -1338,7 +1397,7 @@ public class TestShipyard {
 
         Utils.fastForwardUntilWorkerReachesPoint(shipwright, headquarter0.getPosition());
 
-        // Verify that the shipwright is stored correctly in the headquarter
+        // Verify that the shipwright is stored correctly in the headquarters
         assertEquals(headquarter0.getAmount(SHIPWRIGHT), amount + 1);
     }
 
@@ -1347,10 +1406,9 @@ public class TestShipyard {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(5, 5);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -1358,7 +1416,7 @@ public class TestShipyard {
         var point0 = new Point(8, 8);
         var shipyard0 = map.placeBuilding(new Shipyard(player0), point0);
 
-        // Connect the shipyard with the headquarter
+        // Connect the shipyard with the headquarters
         map.placeAutoSelectedRoad(player0, shipyard0.getFlag(), headquarter0.getFlag());
 
         // Wait for the shipyard to get constructed and occupied
@@ -1374,7 +1432,7 @@ public class TestShipyard {
 
         shipyard0.tearDown();
 
-        // Verify that the worker leaves the building and goes back to the headquarter
+        // Verify that the worker leaves the building and goes back to the headquarters
         assertFalse(shipwright.isInsideBuilding());
         assertEquals(shipwright.getTarget(), headquarter0.getPosition());
 
@@ -1395,10 +1453,9 @@ public class TestShipyard {
 
         // Create game map
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(5, 5);
         var headquarter = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -1406,7 +1463,7 @@ public class TestShipyard {
         var point0 = new Point(12, 8);
         var shipyard0 = map.placeBuilding(new Shipyard(player0), point0);
 
-        // Connect the shipyard and the headquarter
+        // Connect the shipyard and the headquarters
         var road0 = map.placeAutoSelectedRoad(player0, shipyard0.getFlag(), headquarter.getFlag());
 
         // Wait for the shipyard to get constructed and occupied
@@ -1458,10 +1515,9 @@ public class TestShipyard {
 
         // Create game map
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(5, 5);
         var headquarter = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -1469,7 +1525,7 @@ public class TestShipyard {
         var point0 = new Point(12, 8);
         var shipyard0 = map.placeBuilding(new Shipyard(player0), point0);
 
-        // Connect the shipyard and the headquarter
+        // Connect the shipyard and the headquarters
         var road0 = map.placeAutoSelectedRoad(player0, shipyard0.getFlag(), headquarter.getFlag());
 
         // Wait for the shipyard to get constructed and occupied
@@ -1532,14 +1588,11 @@ public class TestShipyard {
     @Test
     public void testAssignedShipwrightHasCorrectlySetPlayer() throws Exception {
 
-        // Create players
+        // Create game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
+        var map = new GameMap(List.of(player0), 50, 51);
 
-        // Create game map
-        var map = new GameMap(players, 50, 51);
-
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(15, 15);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -1547,17 +1600,17 @@ public class TestShipyard {
         var point0 = new Point(20, 14);
         var shipyard0 = map.placeBuilding(new Shipyard(player0), point0);
 
-        // Connect the shipyard with the headquarter
+        // Connect the shipyard with the headquarters
         var road0 = map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), shipyard0.getFlag());
 
         // Wait for the shipyard to get constructed and occupied
         Utils.waitForBuildingToBeConstructed(shipyard0);
 
-        // Wait for shipwright to get assigned and leave the headquarter
+        // Wait for shipwright to get assigned and leave the headquarters
         var workers = Utils.waitForWorkersOutsideBuilding(Shipwright.class, 1, player0);
 
         assertNotNull(workers);
-        assertEquals(workers.size(), 1);
+        assertEquals(1, workers.size());
 
         // Verify that the player is set correctly in the worker
         var worker = workers.getFirst();
@@ -1568,28 +1621,21 @@ public class TestShipyard {
     @Test
     public void testWorkerGoesBackToOwnStorageEvenWithoutRoadsAndEnemiesStorageIsCloser() throws Exception {
 
-        // Create player list with two players
+        // Create game with several players
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
         var player1 = new Player("Player 1", PlayerColor.GREEN, Nation.ROMANS, PlayerType.HUMAN);
         var player2 = new Player("Player 2", PlayerColor.RED, Nation.ROMANS, PlayerType.HUMAN);
+        var map = new GameMap(List.of(player0, player1, player2), 100, 101);
 
-        var players = new LinkedList<Player>();
-        players.add(player0);
-        players.add(player1);
-        players.add(player2);
-
-        // Create game map choosing two players
-        var map = new GameMap(players, 100, 101);
-
-        // Place player 2's headquarter
+        // Place player 2's headquarters
         var point1 = new Point(70, 70);
         var headquarter2 = map.placeBuilding(new Headquarter(player2), point1);
 
-        // Place player 0's headquarter
+        // Place player 0's headquarters
         var point2 = new Point(9, 5);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point2);
 
-        // Place player 1's headquarter
+        // Place player 1's headquarters
         var point3 = new Point(45, 5);
         var headquarter1 = map.placeBuilding(new Headquarter(player1), point3);
 
@@ -1607,7 +1653,7 @@ public class TestShipyard {
         var point0 = new Point(28, 18);
         var shipyard0 = map.placeBuilding(new Shipyard(player0), point0);
 
-        // Connect the shipyard with the headquarter
+        // Connect the shipyard with the headquarters
         var road0 = map.placeAutoSelectedRoad(player0, shipyard0.getFlag(), headquarter0.getFlag());
 
         // Wait for the shipyard to get constructed and occupied
@@ -1628,14 +1674,13 @@ public class TestShipyard {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
         // Place lake
         var point2 = new Point(15, 9);
         Utils.surroundPointWithVegetation(point2, Vegetation.WATER, map);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(5, 5);
         var headquarter = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -1685,7 +1730,7 @@ public class TestShipyard {
         Utils.fastForward(19, map);
 
         assertTrue(shipwright.isHammering());
-        assertEquals(map.getShips().size(), 1);
+        assertEquals(1, map.getShips().size());
 
         var ship = map.getShips().getFirst();
 
@@ -1707,14 +1752,13 @@ public class TestShipyard {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
         // Place lake
         var point2 = new Point(15, 9);
         Utils.surroundPointWithVegetation(point2, Vegetation.WATER, map);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(5, 5);
         var headquarter = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -1764,7 +1808,7 @@ public class TestShipyard {
         Utils.fastForward(19, map);
 
         assertTrue(shipwright.isHammering());
-        assertEquals(map.getShips().size(), 1);
+        assertEquals(1, map.getShips().size());
 
         var ship = map.getShips().getFirst();
 
@@ -1779,14 +1823,13 @@ public class TestShipyard {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
         // Place lake
         var point0 = new Point(15, 9);
         Utils.surroundPointWithVegetation(point0, Vegetation.WATER, map);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(5, 5);
         var headquarter = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -1836,7 +1879,7 @@ public class TestShipyard {
         Utils.fastForward(19, map);
 
         assertTrue(shipwright.isHammering());
-        assertEquals(map.getShips().size(), 1);
+        assertEquals(1, map.getShips().size());
 
         var ship = map.getShips().getFirst();
 
@@ -1858,14 +1901,13 @@ public class TestShipyard {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
         // Place lake
         var point0 = new Point(15, 9);
         Utils.surroundPointWithVegetation(point0, Vegetation.WATER, map);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(5, 5);
         var headquarter = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -1915,7 +1957,7 @@ public class TestShipyard {
         Utils.fastForward(19, map);
 
         assertTrue(shipwright.isHammering());
-        assertEquals(map.getShips().size(), 1);
+        assertEquals(1, map.getShips().size());
 
         var ship = map.getShips().getFirst();
 
@@ -1931,10 +1973,9 @@ public class TestShipyard {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
         var headquarter = map.placeBuilding(new Headquarter(player0), point0);
 
@@ -1989,7 +2030,7 @@ public class TestShipyard {
         Utils.fastForward(19, map);
 
         assertTrue(shipwright.isHammering());
-        assertEquals(map.getShips().size(), 1);
+        assertEquals(1, map.getShips().size());
 
         var ship = map.getShips().getFirst();
 
@@ -2014,9 +2055,9 @@ public class TestShipyard {
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
         var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(5, 5);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -2028,7 +2069,7 @@ public class TestShipyard {
         var point0 = new Point(13, 5);
         var shipyard0 = map.placeBuilding(new Shipyard(player0), point0);
 
-        // Connect headquarter and first flag
+        // Connect headquarters and first flag
         var road0 = map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), flag0);
 
         // Connect the first flag with the second flag
@@ -2057,7 +2098,7 @@ public class TestShipyard {
 
         assertEquals(shipwright.getPosition(), flag0.getPosition());
 
-        // Verify that the shipwright returns to the headquarter when it reaches the flag
+        // Verify that the shipwright returns to the headquarters when it reaches the flag
         assertEquals(shipwright.getTarget(), headquarter0.getPosition());
 
         Utils.fastForwardUntilWorkerReachesPoint(shipwright, headquarter0.getPosition());
@@ -2068,10 +2109,9 @@ public class TestShipyard {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(5, 5);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -2083,7 +2123,7 @@ public class TestShipyard {
         var point0 = new Point(13, 5);
         var shipyard0 = map.placeBuilding(new Shipyard(player0), point0);
 
-        // Connect headquarter and first flag
+        // Connect headquarters and first flag
         var road0 = map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), flag0);
 
         // Connect the first flag with the second flag
@@ -2115,7 +2155,7 @@ public class TestShipyard {
 
         Utils.fastForwardUntilWorkerReachesPoint(shipwright, shipyard0.getFlag().getPosition());
 
-        // Verify that the shipwright goes back to the headquarter
+        // Verify that the shipwright goes back to the headquarters
         assertEquals(shipwright.getTarget(), shipyard0.getPosition());
     }
 
@@ -2124,10 +2164,9 @@ public class TestShipyard {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(5, 5);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -2139,7 +2178,7 @@ public class TestShipyard {
         var point0 = new Point(13, 5);
         var shipyard0 = map.placeBuilding(new Shipyard(player0), point0);
 
-        // Connect headquarter and first flag
+        // Connect headquarters and first flag
         var road0 = map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), flag0);
 
         // Connect the first flag with the second flag
@@ -2179,10 +2218,9 @@ public class TestShipyard {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(9, 9);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -2190,7 +2228,7 @@ public class TestShipyard {
         var point0 = new Point(17, 17);
         var shipyard0 = map.placeBuilding(new Shipyard(player0), point0);
 
-        // Connect the shipyard with the headquarter
+        // Connect the shipyard with the headquarters
         var road0 = map.placeAutoSelectedRoad(player0, shipyard0.getFlag(), headquarter0.getFlag());
 
         // Wait for the shipyard to get constructed and occupied
@@ -2220,7 +2258,7 @@ public class TestShipyard {
 
         shipyard0.tearDown();
 
-        // Verify that the worker leaves the building and goes back to the headquarter
+        // Verify that the worker leaves the building and goes back to the headquarters
         assertFalse(shipwright.isInsideBuilding());
         assertEquals(shipwright.getTarget(), storehouse0.getPosition());
 
@@ -2228,7 +2266,7 @@ public class TestShipyard {
 
         Utils.fastForwardUntilWorkerReachesPoint(shipwright, storehouse0.getPosition());
 
-        // Verify that the shipwright is stored correctly in the headquarter
+        // Verify that the shipwright is stored correctly in the headquarters
         assertEquals(storehouse0.getAmount(SHIPWRIGHT), amount + 1);
     }
 
@@ -2237,10 +2275,9 @@ public class TestShipyard {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(9, 9);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -2248,7 +2285,7 @@ public class TestShipyard {
         var point0 = new Point(17, 17);
         var shipyard0 = map.placeBuilding(new Shipyard(player0), point0);
 
-        // Connect the shipyard with the headquarter
+        // Connect the shipyard with the headquarters
         var road0 = map.placeAutoSelectedRoad(player0, shipyard0.getFlag(), headquarter0.getFlag());
 
         // Wait for the shipyard to get constructed and occupied
@@ -2281,7 +2318,7 @@ public class TestShipyard {
 
         shipyard0.tearDown();
 
-        // Verify that the worker leaves the building and goes back to the headquarter
+        // Verify that the worker leaves the building and goes back to the headquarters
         assertFalse(shipwright.isInsideBuilding());
         assertEquals(shipwright.getTarget(), headquarter0.getPosition());
 
@@ -2289,7 +2326,7 @@ public class TestShipyard {
 
         Utils.fastForwardUntilWorkerReachesPoint(shipwright, headquarter0.getPosition());
 
-        // Verify that the shipwright is stored correctly in the headquarter
+        // Verify that the shipwright is stored correctly in the headquarters
         assertEquals(headquarter0.getAmount(SHIPWRIGHT), amount + 1);
     }
 
@@ -2298,10 +2335,9 @@ public class TestShipyard {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(9, 9);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -2346,7 +2382,7 @@ public class TestShipyard {
 
         shipyard0.tearDown();
 
-        // Verify that the worker leaves the building and goes back to the headquarter
+        // Verify that the worker leaves the building and goes back to the headquarters
         assertFalse(shipwright.isInsideBuilding());
         assertEquals(shipwright.getTarget(), headquarter0.getPosition());
 
@@ -2354,7 +2390,7 @@ public class TestShipyard {
 
         Utils.fastForwardUntilWorkerReachesPoint(shipwright, headquarter0.getPosition());
 
-        // Verify that the shipwright is stored correctly in the headquarter
+        // Verify that the shipwright is stored correctly in the headquarters
         assertEquals(headquarter0.getAmount(SHIPWRIGHT), amount + 1);
     }
 
@@ -2363,10 +2399,9 @@ public class TestShipyard {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(9, 9);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -2399,7 +2434,7 @@ public class TestShipyard {
 
         shipyard0.tearDown();
 
-        // Verify that the worker leaves the building and goes back to the headquarter
+        // Verify that the worker leaves the building and goes back to the headquarters
         assertFalse(shipwright.isInsideBuilding());
         assertEquals(shipwright.getTarget(), headquarter0.getPosition());
 
@@ -2407,7 +2442,7 @@ public class TestShipyard {
 
         Utils.fastForwardUntilWorkerReachesPoint(shipwright, headquarter0.getPosition());
 
-        // Verify that the shipwright is stored correctly in the headquarter
+        // Verify that the shipwright is stored correctly in the headquarters
         assertEquals(headquarter0.getAmount(SHIPWRIGHT), amount + 1);
     }
 
@@ -2416,10 +2451,9 @@ public class TestShipyard {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(9, 9);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -2427,7 +2461,7 @@ public class TestShipyard {
         var point0 = new Point(17, 17);
         var shipyard0 = map.placeBuilding(new Shipyard(player0), point0);
 
-        // Place road to connect the headquarter and the shipyard
+        // Place road to connect the headquarters and the shipyard
         var road0 = map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), shipyard0.getFlag());
 
         // Wait for the shipyard to get constructed
@@ -2444,7 +2478,7 @@ public class TestShipyard {
         // Tear down the building
         shipyard0.tearDown();
 
-        // Verify that the worker goes to the building and then returns to the headquarter instead of entering
+        // Verify that the worker goes to the building and then returns to the headquarters instead of entering
         assertEquals(shipwright.getTarget(), shipyard0.getPosition());
 
         Utils.fastForwardUntilWorkerReachesPoint(shipwright, shipyard0.getPosition());
@@ -2459,10 +2493,9 @@ public class TestShipyard {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(5, 5);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -2481,7 +2514,8 @@ public class TestShipyard {
         for (int i = 0; i < 500; i++) {
             assertTrue(shipyard0.getFlag().getStackedCargo().isEmpty());
             assertNull(shipwright.getCargo());
-            assertEquals(shipyard0.getProductivity(), 0);
+            assertEquals(0, shipyard0.getProductivity());
+
             map.stepTime();
         }
     }
@@ -2491,10 +2525,9 @@ public class TestShipyard {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(5, 5);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -2502,7 +2535,7 @@ public class TestShipyard {
         var point0 = new Point(10, 10);
         var shipyard0 = map.placeBuilding(new Shipyard(player0), point0);
 
-        // Connect the shipyard with the headquarter
+        // Connect the shipyard with the headquarters
         map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), shipyard0.getFlag());
 
         // Wait for the shipyard to get constructed and occupied
@@ -2523,12 +2556,12 @@ public class TestShipyard {
         }
 
         // Verify that the productivity is 100% and stays there
-        assertEquals(shipyard0.getProductivity(), 100);
+        assertEquals(100, shipyard0.getProductivity());
 
         for (int i = 0; i < 1000; i++) {
             map.stepTime();
 
-            assertEquals(shipyard0.getProductivity(), 100);
+            assertEquals(100, shipyard0.getProductivity());
         }
     }
 
@@ -2537,10 +2570,9 @@ public class TestShipyard {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(5, 5);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -2548,7 +2580,7 @@ public class TestShipyard {
         var point0 = new Point(10, 10);
         var shipyard0 = map.placeBuilding(new Shipyard(player0), point0);
 
-        // Connect the shipyard with the headquarter
+        // Connect the shipyard with the headquarters
         map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), shipyard0.getFlag());
 
         // Wait for the shipyard to get constructed and occupied
@@ -2558,7 +2590,7 @@ public class TestShipyard {
 
         assertTrue(shipwright.isInsideBuilding());
 
-        // Remove all planks from the headquarter
+        // Remove all planks from the headquarters
         Utils.adjustInventoryTo(headquarter0, PLANK, 0);
 
         // Wait for the shipwright to reach the shipyard
@@ -2580,7 +2612,7 @@ public class TestShipyard {
         }
 
         // Verify that the productivity goes down when there are no resources
-        assertEquals(shipyard0.getProductivity(), 100);
+        assertEquals(100, shipyard0.getProductivity());
 
         for (int i = 0; i < 5000; i++) {
             map.stepTime();
@@ -2590,7 +2622,7 @@ public class TestShipyard {
             }
         }
 
-        assertEquals(shipyard0.getProductivity(), 0);
+        assertEquals(0, shipyard0.getProductivity());
     }
 
     @Test
@@ -2598,10 +2630,9 @@ public class TestShipyard {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(5, 5);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -2617,7 +2648,7 @@ public class TestShipyard {
 
         // Verify that the unoccupied shipyard is unproductive
         for (int i = 0; i < 1000; i++) {
-            assertEquals(shipyard.getProductivity(), 0);
+            assertEquals(0, shipyard.getProductivity());
 
             map.stepTime();
         }
@@ -2628,10 +2659,9 @@ public class TestShipyard {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(5, 5);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -2639,7 +2669,7 @@ public class TestShipyard {
         var point0 = new Point(7, 9);
         var shipyard0 = map.placeBuilding(new Shipyard(player0), point0);
 
-        // Connect the shipyard with the headquarter
+        // Connect the shipyard with the headquarters
         var road0 = map.placeAutoSelectedRoad(player0, shipyard0.getFlag(), headquarter0.getFlag());
 
         // Wait for the shipyard to get constructed and occupied
@@ -2663,10 +2693,9 @@ public class TestShipyard {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(5, 5);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -2678,8 +2707,8 @@ public class TestShipyard {
         Utils.constructHouse(shipyard0);
 
         // Verify that the reported output is correct
-        assertEquals(shipyard0.getProducedMaterial().length, 1);
-        assertEquals(shipyard0.getProducedMaterial()[0], BOAT);
+        assertEquals(1, shipyard0.getProducedMaterial().length);
+        assertEquals(BOAT, shipyard0.getProducedMaterial()[0]);
     }
 
     @Test
@@ -2687,10 +2716,9 @@ public class TestShipyard {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(5, 5);
         var headquarter = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -2698,7 +2726,7 @@ public class TestShipyard {
         var point0 = new Point(14, 6);
         var shipyard = map.placeBuilding(new Shipyard(player0), point0);
 
-        // Connect the shipyard with the headquarter
+        // Connect the shipyard with the headquarters
         var road0 = map.placeAutoSelectedRoad(player0, shipyard.getFlag(), headquarter.getFlag());
 
         // Wait for the shipyard to get constructed and assigned a worker
@@ -2716,13 +2744,13 @@ public class TestShipyard {
 
         // Verify that the shipyard waits for the flag to get empty and produces nothing
         for (int i = 0; i < 800; i++) {
-            assertEquals(shipyard.getFlag().getStackedCargo().size(), 8);
+            assertEquals(8, shipyard.getFlag().getStackedCargo().size());
             assertNotEquals(shipyard.getWorker().getTarget(), shipyard.getFlag().getPosition());
 
             map.stepTime();
         }
 
-        // Reconnect the shipyard with the headquarter
+        // Reconnect the shipyard with the headquarters
         assertTrue(map.isFlagAtPoint(shipyard.getFlag().getPosition()));
         assertTrue(map.isFlagAtPoint(headquarter.getFlag().getPosition()));
 
@@ -2737,12 +2765,12 @@ public class TestShipyard {
             }
 
             assertNull(courier.getCargo());
-            assertEquals(shipyard.getFlag().getStackedCargo().size(), 8);
+            assertEquals(8, shipyard.getFlag().getStackedCargo().size());
 
             map.stepTime();
         }
 
-        assertEquals(shipyard.getFlag().getStackedCargo().size(), 7);
+        assertEquals(7, shipyard.getFlag().getStackedCargo().size());
 
         // Verify that the worker produces a boat cargo and puts it on the flag
         Utils.fastForwardUntilWorkerCarriesCargo(shipyard.getWorker(), BOAT);
@@ -2757,10 +2785,9 @@ public class TestShipyard {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point3 = new Point(6, 4);
         var headquarter = map.placeBuilding(new Headquarter(player0), point3);
 
@@ -2796,21 +2823,21 @@ public class TestShipyard {
 
         Utils.waitForFlagToGetStackedCargo(shipyard.getFlag(), 1);
 
-        assertEquals(shipyard.getFlag().getStackedCargo().getFirst().getMaterial(), BOAT);
+        assertEquals(BOAT, shipyard.getFlag().getStackedCargo().getFirst().getMaterial());
         assertEquals(shipyard.getFlag().getStackedCargo().getFirst().getTarget(), headquarter);
 
         // Wait for the courier to pick up the cargo
         Utils.fastForwardUntilWorkerCarriesCargo(road0.getCourier());
 
         // Verify that the courier delivers the cargo to the store house's flag so that it can continue to the headquarters
-        assertEquals(headquarter.getAmount(BOAT), 0);
-        assertEquals(shipyard.getAmount(BOAT), 0);
+        assertEquals(0, headquarter.getAmount(BOAT));
+        assertEquals(0, shipyard.getAmount(BOAT));
         assertFalse(storehouse.needsMaterial(BOAT));
         assertTrue(storehouse.isUnderConstruction());
 
         Utils.fastForwardUntilWorkerReachesPoint(road0.getCourier(), storehouse.getFlag().getPosition());
 
-        assertEquals(storehouse.getFlag().getStackedCargo().size(), 1);
+        assertEquals(1, storehouse.getFlag().getStackedCargo().size());
         assertTrue(storehouse.getFlag().getStackedCargo().getFirst().getMaterial().equals(BOAT));
         assertNull(road0.getCourier().getCargo());
     }
@@ -2820,10 +2847,9 @@ public class TestShipyard {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(5, 5);
         var headquarter = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -2831,7 +2857,7 @@ public class TestShipyard {
         var point0 = new Point(14, 6);
         var shipyard = map.placeBuilding(new Shipyard(player0), point0);
 
-        // Connect the shipyard with the headquarter
+        // Connect the shipyard with the headquarters
         var road0 = map.placeAutoSelectedRoad(player0, shipyard.getFlag(), headquarter.getFlag());
 
         // Wait for the shipyard to get constructed and assigned a worker
@@ -2852,13 +2878,13 @@ public class TestShipyard {
 
         // The shipyard waits for the flag to get empty and produces nothing
         for (int i = 0; i < 300; i++) {
-            assertEquals(shipyard.getFlag().getStackedCargo().size(), 8);
+            assertEquals(8, shipyard.getFlag().getStackedCargo().size());
             assertNull(shipyard.getWorker().getCargo());
 
             map.stepTime();
         }
 
-        // Reconnect the shipyard with the headquarter
+        // Reconnect the shipyard with the headquarters
         var road1 = map.placeAutoSelectedRoad(player0, shipyard.getFlag(), headquarter.getFlag());
 
         // Wait for the courier to pick up one of the cargos
@@ -2871,12 +2897,12 @@ public class TestShipyard {
 
             assertNull(shipyard.getWorker().getCargo());
             assertNull(courier.getCargo());
-            assertEquals(shipyard.getFlag().getStackedCargo().size(), 8);
+            assertEquals(8, shipyard.getFlag().getStackedCargo().size());
 
             map.stepTime();
         }
 
-        assertEquals(shipyard.getFlag().getStackedCargo().size(), 7);
+        assertEquals(7, shipyard.getFlag().getStackedCargo().size());
         assertTrue(shipyard.getFlag().hasPlaceForMoreCargo());
 
         // Remove the road
@@ -2886,18 +2912,18 @@ public class TestShipyard {
         Utils.waitForWorkerToSetTarget(shipyard.getWorker(), shipyard.getFlag().getPosition());
 
         assertNotNull(shipyard.getWorker().getCargo());
-        assertEquals(shipyard.getWorker().getCargo().getMaterial(), BOAT);
+        assertEquals(BOAT, shipyard.getWorker().getCargo().getMaterial());
 
         // Wait for the worker to put the cargo on the flag
         assertEquals(shipyard.getWorker().getTarget(), shipyard.getFlag().getPosition());
 
         Utils.fastForwardUntilWorkerReachesPoint(shipyard.getWorker(), shipyard.getFlag().getPosition());
 
-        assertEquals(shipyard.getFlag().getStackedCargo().size(), 8);
+        assertEquals(8, shipyard.getFlag().getStackedCargo().size());
 
         // Verify that the shipyard doesn't produce anything because the flag is full
         for (int i = 0; i < 800; i++) {
-            assertEquals(shipyard.getFlag().getStackedCargo().size(), 8);
+            assertEquals(8, shipyard.getFlag().getStackedCargo().size());
 
             map.stepTime();
         }
@@ -2908,10 +2934,9 @@ public class TestShipyard {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(5, 5);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -2919,7 +2944,7 @@ public class TestShipyard {
         var point0 = new Point(7, 9);
         var shipyard0 = map.placeBuilding(new Shipyard(player0), point0);
 
-        // Place road to connect the shipyard with the headquarter
+        // Place road to connect the shipyard with the headquarters
         var road0 = map.placeAutoSelectedRoad(player0, shipyard0.getFlag(), headquarter0.getFlag());
 
         // Wait for the shipyard to get constructed and occupied
@@ -2945,10 +2970,10 @@ public class TestShipyard {
         for (int i = 0; i < 300; i++) {
             map.stepTime();
 
-            assertEquals(shipyard0.getFlag().getStackedCargo().size(), 8);
+            assertEquals(8, shipyard0.getFlag().getStackedCargo().size());
 
             if (road0.getCourier().getCargo() != null) {
-                assertNotEquals(road0.getCourier().getCargo().getMaterial(), BOAT);
+                assertNotEquals(BOAT, road0.getCourier().getCargo().getMaterial());
             }
         }
     }
@@ -2958,10 +2983,9 @@ public class TestShipyard {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(12, 6);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -2973,13 +2997,13 @@ public class TestShipyard {
         var point0 = new Point(18, 4);
         var shipyard0 = map.placeBuilding(new Shipyard(player0), point0);
 
-        // Place road to connect the storehouse with the headquarter
+        // Place road to connect the storehouse with the headquarters
         var road0 = map.placeAutoSelectedRoad(player0, storehouse.getFlag(), headquarter0.getFlag());
 
-        // Place road to connect the headquarter with the shipyard
+        // Place road to connect the headquarters with the shipyard
         var road1 = map.placeAutoSelectedRoad(player0, shipyard0.getFlag(), headquarter0.getFlag());
 
-        // Add a lot of planks and stones to the headquarter
+        // Add a lot of planks and stones to the headquarters
         Utils.adjustInventoryTo(headquarter0, PLANK, 30);
         Utils.adjustInventoryTo(headquarter0, STONE, 30);
 
@@ -3018,10 +3042,9 @@ public class TestShipyard {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(12, 6);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -3033,13 +3056,13 @@ public class TestShipyard {
         var point0 = new Point(18, 6);
         var shipyard0 = map.placeBuilding(new Shipyard(player0), point0);
 
-        // Place road to connect the storehouse with the headquarter
+        // Place road to connect the storehouse with the headquarters
         var road0 = map.placeAutoSelectedRoad(player0, storehouse.getFlag(), headquarter0.getFlag());
 
-        // Place road to connect the headquarter with the shipyard
+        // Place road to connect the headquarters with the shipyard
         var road1 = map.placeAutoSelectedRoad(player0, shipyard0.getFlag(), headquarter0.getFlag());
 
-        // Add a lot of planks and stones to the headquarter
+        // Add a lot of planks and stones to the headquarters
         Utils.adjustInventoryTo(headquarter0, PLANK, 30);
         Utils.adjustInventoryTo(headquarter0, STONE, 30);
 
@@ -3085,24 +3108,23 @@ public class TestShipyard {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(12, 6);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Verify that worker goes out and in continuously when sent out without being blocked
         Utils.adjustInventoryTo(headquarter0, SHIPWRIGHT, 1);
 
-        assertEquals(headquarter0.getAmount(SHIPWRIGHT), 1);
+        assertEquals(1, headquarter0.getAmount(SHIPWRIGHT));
 
         headquarter0.pushOutAll(SHIPWRIGHT);
 
         for (int i = 0; i < 10; i++) {
             var worker = Utils.waitForWorkerOutsideBuilding(Shipwright.class, player0);
 
-            assertEquals(headquarter0.getAmount(SHIPWRIGHT), 0);
+            assertEquals(0, headquarter0.getAmount(SHIPWRIGHT));
             assertEquals(worker.getPosition(), headquarter0.getPosition());
             assertEquals(worker.getTarget(), headquarter0.getFlag().getPosition());
 
@@ -3122,10 +3144,9 @@ public class TestShipyard {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(12, 6);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
 
@@ -3157,10 +3178,9 @@ public class TestShipyard {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(12, 6);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -3168,7 +3188,7 @@ public class TestShipyard {
         var point0 = new Point(7, 9);
         var shipyard0 = map.placeBuilding(new Shipyard(player0), point0);
 
-        // Place road to connect the shipyard with the headquarter
+        // Place road to connect the shipyard with the headquarters
         var road0 = map.placeAutoSelectedRoad(player0, shipyard0.getFlag(), headquarter0.getFlag());
 
         Utils.adjustInventoryTo(headquarter0, PLANK, 30);
@@ -3179,7 +3199,7 @@ public class TestShipyard {
         Utils.waitForNonMilitaryBuildingToGetPopulated(shipyard0);
 
         /* Verify that worker goes out and then walks away and dies when the building is torn down because delivery is
-           blocked in the headquarter
+           blocked in the headquarters
         */
         headquarter0.blockDeliveryOfMaterial(SHIPWRIGHT);
 
@@ -3201,14 +3221,14 @@ public class TestShipyard {
 
         assertTrue(worker.isDead());
         assertTrue(map.isDecoratedAtPoint(worker.getPosition()));
-        assertEquals(map.getDecorationAtPoint(worker.getPosition()), DecorationType.HUMAN_SKELETON_FRESH);
+        assertEquals(DecorationType.HUMAN_SKELETON_FRESH, map.getDecorationAtPoint(worker.getPosition()));
 
         // Verify that the skeleton decays
         for (int i = 0; i < 6000; i++) {
             assertTrue(worker.isDead());
             assertTrue(map.getWorkers().contains(worker));
             assertTrue(map.isDecoratedAtPoint(worker.getPosition()));
-            assertEquals(map.getDecorationAtPoint(worker.getPosition()), DecorationType.HUMAN_SKELETON_FRESH);
+            assertEquals(DecorationType.HUMAN_SKELETON_FRESH, map.getDecorationAtPoint(worker.getPosition()));
 
             map.stepTime();
         }
@@ -3219,14 +3239,14 @@ public class TestShipyard {
         // Verify that the skeleton disappears
         for (int i = 0; i < 4000; i++) {
             assertTrue(map.isDecoratedAtPoint(worker.getPosition()));
-            assertEquals(map.getDecorationAtPoint(worker.getPosition()), DecorationType.HUMAN_SKELETON_DECAYED);
+            assertEquals(DecorationType.HUMAN_SKELETON_DECAYED, map.getDecorationAtPoint(worker.getPosition()));
 
             map.stepTime();
         }
 
         assertFalse(map.getWorkers().contains(worker));
         assertFalse(map.isDecoratedAtPoint(worker.getPosition()));
-        assertNotEquals(map.getDecorationAtPoint(worker.getPosition()), DecorationType.HUMAN_SKELETON_DECAYED);
+        assertNotEquals(DecorationType.HUMAN_SKELETON_DECAYED, map.getDecorationAtPoint(worker.getPosition()));
     }
 
     @Test
@@ -3234,10 +3254,9 @@ public class TestShipyard {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point1 = new Point(12, 6);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point1);
 
@@ -3245,7 +3264,7 @@ public class TestShipyard {
         var point0 = new Point(7, 9);
         var shipyard0 = map.placeBuilding(new Shipyard(player0), point0);
 
-        // Place road to connect the shipyard with the headquarter
+        // Place road to connect the shipyard with the headquarters
         var road0 = map.placeAutoSelectedRoad(player0, shipyard0.getFlag(), headquarter0.getFlag());
 
         Utils.adjustInventoryTo(headquarter0, PLANK, 30);
@@ -3257,7 +3276,7 @@ public class TestShipyard {
         // Wait for a shipwright to start walking to the shipyard
         var shipwright = Utils.waitForWorkerOutsideBuilding(Shipwright.class, player0);
 
-        // Wait for the shipwright to go past the headquarter's flag
+        // Wait for the shipwright to go past the headquarters's flag
         Utils.fastForwardUntilWorkerReachesPoint(shipwright, headquarter0.getFlag().getPosition());
 
         map.stepTime();

@@ -7,6 +7,7 @@ import jakarta.websocket.OnMessage;
 import jakarta.websocket.OnOpen;
 import jakarta.websocket.Session;
 import jakarta.websocket.server.ServerEndpoint;
+import org.appland.settlers.assets.CompassDirection;
 import org.appland.settlers.assets.Nation;
 import org.appland.settlers.chat.ChatManager;
 import org.appland.settlers.computer.util.GamePlay;
@@ -18,15 +19,16 @@ import org.appland.settlers.model.GameMap;
 import org.appland.settlers.model.InvalidUserActionException;
 import org.appland.settlers.model.Material;
 import org.appland.settlers.model.Player;
-import org.appland.settlers.model.Point;
 import org.appland.settlers.model.PlayerChangeListener;
 import org.appland.settlers.model.PlayerColor;
 import org.appland.settlers.model.PlayerGameViewMonitor;
 import org.appland.settlers.model.PlayerType;
+import org.appland.settlers.model.Point;
 import org.appland.settlers.model.ResourceLevel;
 import org.appland.settlers.model.Road;
 import org.appland.settlers.model.TransportCategory;
 import org.appland.settlers.model.actors.Rank;
+import org.appland.settlers.model.actors.Ship;
 import org.appland.settlers.model.buildings.Armory;
 import org.appland.settlers.model.buildings.Bakery;
 import org.appland.settlers.model.buildings.Brewery;
@@ -35,6 +37,7 @@ import org.appland.settlers.model.buildings.CoalMine;
 import org.appland.settlers.model.buildings.DonkeyFarm;
 import org.appland.settlers.model.buildings.GoldMine;
 import org.appland.settlers.model.buildings.GraniteMine;
+import org.appland.settlers.model.buildings.Harbor;
 import org.appland.settlers.model.buildings.Headquarter;
 import org.appland.settlers.model.buildings.IronMine;
 import org.appland.settlers.model.buildings.IronSmelter;
@@ -42,6 +45,7 @@ import org.appland.settlers.model.buildings.Metalworks;
 import org.appland.settlers.model.buildings.Mill;
 import org.appland.settlers.model.buildings.Mint;
 import org.appland.settlers.model.buildings.PigFarm;
+import org.appland.settlers.model.buildings.Shipyard;
 import org.appland.settlers.model.buildings.Storehouse;
 import org.appland.settlers.model.messages.Message;
 import org.appland.settlers.model.statistics.StatisticsListener;
@@ -297,7 +301,10 @@ public class WebsocketApi implements PlayerGameViewMonitor,
             Map.entry(REMOVE_FLAG, this::handleRemoveFlag),
             Map.entry(REMOVE_BUILDING, this::handleRemoveBuilding),
             Map.entry(MARK_GAME_MESSAGES_READ, this::handleMarkGameMessagesRead),
-            Map.entry(CHEAT, this::handleCheat)
+            Map.entry(CHEAT, this::handleCheat),
+            Map.entry(PREPARE_FOR_EXPEDITION, this::handlePrepareForExpedition),
+            Map.entry(START_EXPEDITION, this::handleStartExpedition),
+            Map.entry(PRODUCE_SHIPS, this::handleProduceShips)
     );
 
     @FunctionalInterface
@@ -306,7 +313,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
     }
 
     // Command handlers
-    void handleSendOutMaterial(Session session, JSONObject jsonBody) throws Exception {
+    void handleSendOutMaterial(Session session, JSONObject jsonBody) {
         var house = (Storehouse) idManager.getObject((String) jsonBody.get("houseId"));
         var material = jsonUtils.jsonToMaterial((String) jsonBody.get("material"));
 
@@ -315,7 +322,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleStopSendingOutMaterial(Session session, JSONObject jsonBody) throws Exception {
+    void handleStopSendingOutMaterial(Session session, JSONObject jsonBody) {
         var house = (Storehouse) idManager.getObject((String) jsonBody.get("houseId"));
         var material = jsonUtils.jsonToMaterial((String) jsonBody.get("material"));
 
@@ -324,7 +331,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleListenToPlayer(Session session, JSONObject jsonBody) throws Exception {
+    void handleListenToPlayer(Session session, JSONObject jsonBody) {
         var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
 
         synchronized (playerListeners) {
@@ -340,7 +347,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleStopListeningToPlayer(Session session, JSONObject jsonBody) throws Exception {
+    void handleStopListeningToPlayer(Session session, JSONObject jsonBody) {
         var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
 
         synchronized (playerListeners) {
@@ -357,7 +364,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleGetTransportPriority(Session session, JSONObject jsonBody) throws Exception {
+    void handleGetTransportPriority(Session session, JSONObject jsonBody) {
         var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
 
         synchronized (player.getMap()) {
@@ -369,7 +376,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleListenToStatistics(Session session, JSONObject jsonBody) throws Exception {
+    void handleListenToStatistics(Session session, JSONObject jsonBody) {
         var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
         var map = player.getMap();
 
@@ -384,7 +391,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleStopListeningToStatistics(Session session, JSONObject jsonBody) throws Exception {
+    void handleStopListeningToStatistics(Session session, JSONObject jsonBody) {
         var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
         var map = player.getMap();
 
@@ -402,7 +409,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleGetStatistics(Session session, JSONObject jsonBody) throws Exception {
+    void handleGetStatistics(Session session, JSONObject jsonBody) {
         var gameResource = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
         var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
         var map = gameResource.getGameMap();
@@ -421,7 +428,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleGetTerrain(Session session, JSONObject jsonBody) throws Exception {
+    void handleGetTerrain(Session session, JSONObject jsonBody) {
         sendToSession(session,
                 new JSONObject(Map.of(
                         "requestId", jsonBody.get("requestId"),
@@ -440,7 +447,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleCancelEvacuation(Session session, JSONObject jsonBody) throws Exception {
+    void handleCancelEvacuation(Session session, JSONObject jsonBody) {
         var house = (Building) idManager.getObject((String) jsonBody.get("houseId"));
 
         synchronized (house.getMap()) {
@@ -448,7 +455,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleDisablePromotions(Session session, JSONObject jsonBody) throws Exception {
+    void handleDisablePromotions(Session session, JSONObject jsonBody) {
         var house = (Building) idManager.getObject((String) jsonBody.get("houseId"));
 
         synchronized (house.getMap()) {
@@ -456,7 +463,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleEnablePromotions(Session session, JSONObject jsonBody) throws Exception {
+    void handleEnablePromotions(Session session, JSONObject jsonBody) {
         var house = (Building) idManager.getObject((String) jsonBody.get("houseId"));
 
         synchronized (house.getMap()) {
@@ -480,12 +487,12 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleDeleteGame(Session session, JSONObject jsonBody) throws Exception {
+    void handleDeleteGame(Session session, JSONObject jsonBody) {
         var gameResource = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
         GAME_RESOURCES.removeGame(gameResource);
     }
 
-    void handleFindNewRoad(Session session, JSONObject jsonBody) throws Exception {
+    void handleFindNewRoad(Session session, JSONObject jsonBody) {
         var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
         var start = jsonUtils.jsonToPoint((JSONObject) jsonBody.get("from"));
         var goal = jsonUtils.jsonToPoint((JSONObject) jsonBody.get("to"));
@@ -509,7 +516,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleEvacuateHouse(Session session, JSONObject jsonBody) throws Exception {
+    void handleEvacuateHouse(Session session, JSONObject jsonBody) {
         var house = (Building) idManager.getObject((String) jsonBody.get("houseId"));
 
         synchronized (house.getMap()) {
@@ -538,7 +545,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleGetToolProductionPriorities(Session session, JSONObject jsonBody) throws Exception {
+    void handleGetToolProductionPriorities(Session session, JSONObject jsonBody) {
         var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
 
         synchronized (player.getMap()) {
@@ -549,7 +556,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleGetChatHistoryForRooms(Session session, JSONObject jsonBody) throws Exception {
+    void handleGetChatHistoryForRooms(Session session, JSONObject jsonBody) {
         var roomIds = (JSONArray) jsonBody.get("roomIds");
 
         for (var roomIdObj : roomIds) {
@@ -589,7 +596,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleGetChatHistoryForRoom(Session session, JSONObject jsonBody) throws Exception {
+    void handleGetChatHistoryForRoom(Session session, JSONObject jsonBody) {
         var roomId = (String) jsonBody.get("roomId");
 
         if (roomId.startsWith("game-")) {
@@ -677,7 +684,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleListenToChatMessages(Session session, JSONObject jsonBody) throws Exception {
+    void handleListenToChatMessages(Session session, JSONObject jsonBody) {
         if (jsonBody.containsKey("playerId")) {
             var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
 
@@ -732,7 +739,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleSendChatMessageToRoom(Session session, JSONObject jsonBody) throws Exception {
+    void handleSendChatMessageToRoom(Session session, JSONObject jsonBody) {
         var roomId = (String) jsonBody.get("roomId");
         var chatMessage = (String) jsonBody.get("text");
         var player = (Player) idManager.getObject((String) jsonBody.get("from"));
@@ -764,7 +771,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleSetCheatingOnOff(Session session, JSONObject jsonBody) throws Exception {
+    void handleSetCheatingOnOff(Session session, JSONObject jsonBody) {
         var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
 
         synchronized (game) {
@@ -772,7 +779,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleListenToGameList(Session session, JSONObject jsonBody) throws Exception {
+    void handleListenToGameList(Session session, JSONObject jsonBody) {
         synchronized (gameListListeners) {
             gameListListeners.add(session);
 
@@ -790,7 +797,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleStopListeningToGameList(Session session, JSONObject jsonBody) throws Exception {
+    void handleStopListeningToGameList(Session session, JSONObject jsonBody) {
         synchronized (gameListListeners) {
             gameListListeners.remove(session);
 
@@ -806,7 +813,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleListenToGameInfo(Session session, JSONObject jsonBody) throws Exception {
+    void handleListenToGameInfo(Session session, JSONObject jsonBody) {
         var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
 
         synchronized (gameInfoListeners) {
@@ -885,7 +892,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleStopListeningToGameInfo(Session session, JSONObject jsonBody) throws Exception {
+    void handleStopListeningToGameInfo(Session session, JSONObject jsonBody) {
         var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
 
         synchronized (gameInfoListeners) {
@@ -905,7 +912,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleCreateGame(Session session, JSONObject jsonBody) throws Exception {
+    void handleCreateGame(Session session, JSONObject jsonBody) {
         var gameResource = new GameResource(jsonUtils);
 
         if (jsonBody.containsKey("players")) {
@@ -924,7 +931,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         )));
     }
 
-    void handleGetMap(Session session, JSONObject jsonBody) throws Exception {
+    void handleGetMap(Session session, JSONObject jsonBody) {
         sendToSession(session,
                 new JSONObject(Map.of(
                         "requestId", jsonBody.get("requestId"),
@@ -932,7 +939,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
                 )));
     }
 
-    void handleGetMaps(Session session, JSONObject jsonBody) throws Exception {
+    void handleGetMaps(Session session, JSONObject jsonBody) {
         sendToSession(session,
                 new JSONObject(Map.of(
                         "requestId", jsonBody.get("requestId"),
@@ -940,7 +947,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
                 )));
     }
 
-    void handleGetMapWithTerrain(Session session, JSONObject jsonBody) throws Exception {
+    void handleGetMapWithTerrain(Session session, JSONObject jsonBody) {
         var mapFile = (MapFile) idManager.getObject((String) jsonBody.get("mapId"));
         var jsonMapFile = jsonUtils.mapFileToJson(mapFile);
 
@@ -953,7 +960,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
                 )));
     }
 
-    void handleGetMapsWithTerrain(Session session, JSONObject jsonBody) throws Exception {
+    void handleGetMapsWithTerrain(Session session, JSONObject jsonBody) {
         sendToSession(session,
                 new JSONObject(Map.of(
                         "requestId", jsonBody.get("requestId"),
@@ -969,7 +976,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
                         ))));
     }
 
-    void handleGetGames(Session session, JSONObject jsonBody) throws Exception {
+    void handleGetGames(Session session, JSONObject jsonBody) {
         synchronized (GAME_RESOURCES) {
             sendToSession(session,
                     new JSONObject(Map.of(
@@ -979,7 +986,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleUpdatePlayer(Session session, JSONObject jsonBody) throws Exception {
+    void handleUpdatePlayer(Session session, JSONObject jsonBody) {
         var playerId = (String) jsonBody.get("playerId");
         var player = (Player) idManager.getObject(playerId);
         var name = (String) jsonBody.get("name");
@@ -997,7 +1004,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleRemovePlayer(Session session, JSONObject jsonBody) throws Exception {
+    void handleRemovePlayer(Session session, JSONObject jsonBody) {
         var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
         var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
 
@@ -1006,7 +1013,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleCreatePlayer(Session session, JSONObject jsonBody) throws Exception {
+    void handleCreatePlayer(Session session, JSONObject jsonBody) {
         var name = (String) jsonBody.get("name");
         var playerColor = (PlayerColor) jsonUtils.jsonToEnum((String) jsonBody.get("color"), PlayerColor.class);
         var nation = (Nation) jsonUtils.jsonToEnum((String) jsonBody.get("nation"), Nation.class);
@@ -1020,7 +1027,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
                 ));
     }
 
-    void handleAddPlayerToGame(Session session, JSONObject jsonBody) throws Exception {
+    void handleAddPlayerToGame(Session session, JSONObject jsonBody) {
         var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
         var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
 
@@ -1039,7 +1046,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleSetOthersCanJoin(Session session, JSONObject jsonBody) throws Exception {
+    void handleSetOthersCanJoin(Session session, JSONObject jsonBody) {
         var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
         var othersCanJoin = (Boolean) jsonBody.get("othersCanJoin");
 
@@ -1063,7 +1070,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleSetMap(Session session, JSONObject jsonBody) throws Exception {
+    void handleSetMap(Session session, JSONObject jsonBody) {
         var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
 
         synchronized (game) {
@@ -1071,7 +1078,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleSetInitialResources(Session session, JSONObject jsonBody) throws Exception {
+    void handleSetInitialResources(Session session, JSONObject jsonBody) {
         var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
         var resources = (ResourceLevel) jsonUtils.jsonToEnum((String) jsonBody.get("resources"), ResourceLevel.class);
 
@@ -1080,7 +1087,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleSetGameName(Session session, JSONObject jsonBody) throws Exception {
+    void handleSetGameName(Session session, JSONObject jsonBody) {
         var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
 
         synchronized (game) {
@@ -1088,7 +1095,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleGetGameInformation(Session session, JSONObject jsonBody) throws Exception {
+    void handleGetGameInformation(Session session, JSONObject jsonBody) {
         var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
 
         synchronized (game) {
@@ -1109,7 +1116,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleFlagDebugInformation(Session session, JSONObject jsonBody) throws Exception {
+    void handleFlagDebugInformation(Session session, JSONObject jsonBody) {
         var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
         var map = game.getGameMap();
         var flag = (Flag) idManager.getObject((String) jsonBody.get("flagId"));
@@ -1122,7 +1129,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleGetSoldiersAvailableForAttack(Session session, JSONObject jsonBody) throws Exception {
+    void handleGetSoldiersAvailableForAttack(Session session, JSONObject jsonBody) {
         var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
         var map = player.getMap();
 
@@ -1132,7 +1139,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleGetPopulateMilitaryFarFromBorder(Session session, JSONObject jsonBody) throws Exception {
+    void handleGetPopulateMilitaryFarFromBorder(Session session, JSONObject jsonBody) {
         var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
         var map = player.getMap();
 
@@ -1142,7 +1149,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleGetPopulateMilitaryCloserToBorder(Session session, JSONObject jsonBody) throws Exception {
+    void handleGetPopulateMilitaryCloserToBorder(Session session, JSONObject jsonBody) {
         var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
         var map = player.getMap();
 
@@ -1152,7 +1159,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleGetPopulateMilitaryCloseToBorder(Session session, JSONObject jsonBody) throws Exception {
+    void handleGetPopulateMilitaryCloseToBorder(Session session, JSONObject jsonBody) {
         var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
         var map = player.getMap();
 
@@ -1202,7 +1209,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleSetGameSpeed(Session session, JSONObject jsonBody) throws Exception {
+    void handleSetGameSpeed(Session session, JSONObject jsonBody) {
         var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
         var speed = (GameSpeed) jsonUtils.jsonToEnum((String) jsonBody.get("speed"), GameSpeed.class);
 
@@ -1211,7 +1218,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleGetMilitarySettings(Session session, JSONObject jsonBody) throws Exception {
+    void handleGetMilitarySettings(Session session, JSONObject jsonBody) {
         var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
         var map = player.getMap();
 
@@ -1229,7 +1236,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleGetDefenseFromSurroundingBuildings(Session session, JSONObject jsonBody) throws Exception {
+    void handleGetDefenseFromSurroundingBuildings(Session session, JSONObject jsonBody) {
         var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
         var map = player.getMap();
 
@@ -1249,7 +1256,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleGetDefenseStrength(Session session, JSONObject jsonBody) throws Exception {
+    void handleGetDefenseStrength(Session session, JSONObject jsonBody) {
         var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
         var map = player.getMap();
 
@@ -1269,7 +1276,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleGetStrengthWhenPopulatingMilitaryBuilding(Session session, JSONObject jsonBody) throws Exception {
+    void handleGetStrengthWhenPopulatingMilitaryBuilding(Session session, JSONObject jsonBody) {
         var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
         var map = player.getMap();
 
@@ -1289,7 +1296,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handlePauseGame(Session session, JSONObject jsonBody) throws Exception {
+    void handlePauseGame(Session session, JSONObject jsonBody) {
         var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
 
         synchronized (game) {
@@ -1297,7 +1304,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleResumeGame(Session session, JSONObject jsonBody) throws Exception {
+    void handleResumeGame(Session session, JSONObject jsonBody) {
         var game = (GameResource) idManager.getObject((String) jsonBody.get("gameId"));
 
         synchronized (game) {
@@ -1331,7 +1338,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleGetIronBarQuotas(Session session, JSONObject jsonBody) throws Exception {
+    void handleGetIronBarQuotas(Session session, JSONObject jsonBody) {
         var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
         var map = player.getMap();
 
@@ -1344,7 +1351,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleGetWaterQuotas(Session session, JSONObject jsonBody) throws Exception {
+    void handleGetWaterQuotas(Session session, JSONObject jsonBody) {
         var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
         var map = player.getMap();
 
@@ -1359,7 +1366,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleGetWheatQuotas(Session session, JSONObject jsonBody) throws Exception {
+    void handleGetWheatQuotas(Session session, JSONObject jsonBody) {
         var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
         var map = player.getMap();
 
@@ -1406,7 +1413,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleGetFoodQuotas(Session session, JSONObject jsonBody) throws Exception {
+    void handleGetFoodQuotas(Session session, JSONObject jsonBody) {
         var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
         var map = player.getMap();
 
@@ -1421,7 +1428,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleGetCoalQuotas(Session session, JSONObject jsonBody) throws Exception {
+    void handleGetCoalQuotas(Session session, JSONObject jsonBody) {
         var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
         var map = player.getMap();
 
@@ -1465,7 +1472,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleRemoveMessages(Session session, JSONObject jsonBody) throws Exception {
+    void handleRemoveMessages(Session session, JSONObject jsonBody) {
         var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
         var map = player.getMap();
 
@@ -1477,7 +1484,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleRemoveMessage(Session session, JSONObject jsonBody) throws Exception {
+    void handleRemoveMessage(Session session, JSONObject jsonBody) {
         var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
         var map = player.getMap();
         var gameMessage = (Message) idManager.getObject((String) jsonBody.get("messageId"));
@@ -1537,7 +1544,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         session.getAsyncRemote().sendText(jsonUpdate.toJSONString());
     }
 
-    void handleStopDetailedMonitoring(Session session, JSONObject jsonBody) throws Exception {
+    void handleStopDetailedMonitoring(Session session, JSONObject jsonBody) {
         var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
         var map = player.getMap();
         var id = (String) jsonBody.get("id");
@@ -1566,7 +1573,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleSetReservedInHeadquarters(Session session, JSONObject jsonBody) throws Exception {
+    void handleSetReservedInHeadquarters(Session session, JSONObject jsonBody) {
         var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
         var map = player.getMap();
 
@@ -1638,7 +1645,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleCallScout(Session session, JSONObject jsonBody) throws Exception {
+    void handleCallScout(Session session, JSONObject jsonBody) {
         var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
         var map = player.getMap();
         var point = jsonUtils.jsonToPoint((JSONObject) jsonBody.get("point"));
@@ -1649,7 +1656,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleCallGeologist(Session session, JSONObject jsonBody) throws Exception {
+    void handleCallGeologist(Session session, JSONObject jsonBody) {
         var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
         var map = player.getMap();
         var point = jsonUtils.jsonToPoint((JSONObject) jsonBody.get("point"));
@@ -1660,7 +1667,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handlePlaceRoad(Session session, JSONObject jsonBody) throws Exception {
+    void handlePlaceRoad(Session session, JSONObject jsonBody) {
         var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
         var map = player.getMap();
         var roadPoints = jsonUtils.jsonToPoints((JSONArray) jsonBody.get("road"));
@@ -1682,7 +1689,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handlePlaceConnection(Session session, JSONObject jsonBody) throws Exception {
+    void handlePlaceConnection(Session session, JSONObject jsonBody) {
         var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
         var map = player.getMap();
         var roadPoints = jsonUtils.jsonToPoints((JSONArray) jsonBody.get("points"));
@@ -1722,7 +1729,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handlePlaceFlag(Session session, JSONObject jsonBody) throws Exception {
+    void handlePlaceFlag(Session session, JSONObject jsonBody) {
         var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
         var map = player.getMap();
         var jsonFlag = (JSONObject) jsonBody.get("flag");
@@ -1737,7 +1744,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handlePlaceFlagAndRoad(Session session, JSONObject jsonBody) throws Exception {
+    void handlePlaceFlagAndRoad(Session session, JSONObject jsonBody) {
         // TODO: handle case where the flag already exists
 
         var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
@@ -1792,7 +1799,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleRemoveRoad(Session session, JSONObject jsonBody) throws Exception {
+    void handleRemoveRoad(Session session, JSONObject jsonBody) {
         var road = (Road) idManager.getObject((String) jsonBody.get("id"));
         var map = road.getPlayer().getMap();
 
@@ -1805,7 +1812,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleRemoveFlag(Session session, JSONObject jsonBody) throws Exception {
+    void handleRemoveFlag(Session session, JSONObject jsonBody) {
         var flag = (Flag) idManager.getObject((String) jsonBody.get("id"));
         var player = flag.getPlayer();
         var map = player.getMap();
@@ -1819,7 +1826,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleRemoveBuilding(Session session, JSONObject jsonBody) throws Exception {
+    void handleRemoveBuilding(Session session, JSONObject jsonBody) {
         var building = (Building) idManager.getObject((String) jsonBody.get("id"));
         var player = building.getPlayer();
         var map = player.getMap();
@@ -1833,7 +1840,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleMarkGameMessagesRead(Session session, JSONObject jsonBody) throws Exception {
+    void handleMarkGameMessagesRead(Session session, JSONObject jsonBody) {
         var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
         var map = player.getMap();
 
@@ -1844,7 +1851,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleCheat(Session session, JSONObject jsonBody) throws Exception {
+    void handleCheat(Session session, JSONObject jsonBody) {
         var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
         var map = player.getMap();
         var cheatCode = (String) jsonBody.get("cheatCode");
@@ -1869,7 +1876,35 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleBlockMaterial(Session session, JSONObject jsonBody) throws Exception {
+    void handleProduceShips(Session session, JSONObject jsonBody) {
+        var shipyard = (Shipyard) idManager.getObject((String) jsonBody.get("shipyardId"));
+        var shouldProduceShips = (boolean) jsonBody.get("shouldProduceShips");
+
+        synchronized (shipyard.getMap()) {
+            if (shouldProduceShips) {
+                shipyard.produceShips();
+            } else {
+                shipyard.produceBoats();
+            }
+        }
+    }
+
+    void handleStartExpedition(Session session, JSONObject jsonBody) throws InvalidUserActionException {
+        var ship = (Ship) idManager.getObject((String) jsonBody.get("shipId"));
+        var direction = (CompassDirection) jsonBody.get("direction");
+
+        ship.startExpedition(direction.toSimpleDirection());
+    }
+
+    void handlePrepareForExpedition(Session session, JSONObject jsonBody) {
+        var harbor = (Harbor) idManager.getObject((String) jsonBody.get("houseId"));
+
+        synchronized (harbor.getMap()) {
+            harbor.prepareForExpedition();
+        }
+    }
+
+    void handleBlockMaterial(Session session, JSONObject jsonBody) {
         var house = (Storehouse) idManager.getObject((String) jsonBody.get("houseId"));
         var material = jsonUtils.jsonToMaterial((String) jsonBody.get("material"));
 
@@ -1878,7 +1913,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleAllowMaterial(Session session, JSONObject jsonBody) throws Exception {
+    void handleAllowMaterial(Session session, JSONObject jsonBody) {
         var house = (Storehouse) idManager.getObject((String) jsonBody.get("houseId"));
         var material = jsonUtils.jsonToMaterial((String) jsonBody.get("material"));
 
@@ -1887,7 +1922,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handlePlaceBuilding(Session session, JSONObject jsonBody) throws Exception {
+    void handlePlaceBuilding(Session session, JSONObject jsonBody) {
         var player = (Player) idManager.getObject((String) jsonBody.get("playerId"));
         var map = player.getMap();
         var point = jsonUtils.jsonToPoint(jsonBody);
@@ -2107,7 +2142,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
     }
 
     @OnMessage
-    public void onMessage(Session session, String message) throws Exception {
+    public void onMessage(Session session, String message) {
         System.out.println("\nON MESSAGE: " + message);
 
         JSONObject jsonBody;

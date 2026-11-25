@@ -31,6 +31,11 @@ public class ChatManager {
         return roomChatHistory.getOrDefault(room, List.of());
     }
 
+    /** Clears retained chat history for a room when its fuzzed lifetime ends. */
+    public static void clearChatHistoryForRoom(String room) {
+        roomChatHistory.remove(room);
+    }
+
     public static void removeMessageListenerForRoom(String roomId, ChatListener chatListener) {
         var listeners = roomChatListeners.get(roomId);
 
@@ -79,6 +84,11 @@ public class ChatManager {
 
     public static Collection<ChatMessage> getChatHistoryForGame(GameMap game) {
         return gameChatHistory.getOrDefault(game, List.of());
+    }
+
+    /** Clears retained chat history for a game when its fuzzed lifetime ends. */
+    public static void clearChatHistoryForGame(GameMap game) {
+        gameChatHistory.remove(game);
     }
 
     public record ChatMessage(Player from, String text, SimpleTime time) {}

@@ -1,0 +1,150 @@
+Core
+
+| Mechanic                              |       Normal-speed timing |
+| ------------------------------------- | ------------------------: |
+| **1 GF**                              |               **0.040 s** |
+| **1 road node**                       |               **0.800 s** |
+| **1 construction step**               |               **1.600 s** |
+| **1 material = 8 construction steps** |  **12.800 s hammer time** |
+| **Builder onsite overhead**           | **0.96 + 2.28 × steps s** |
+| **Building ashes**                    |       **49.33 s default** |
+| **Fresh skeleton**                    |           **10:00–16:40** |
+| **Decayed skeleton**                  |            **6:40–13:20** |
+| **Total skeleton**                    |           **16:40–30:00** |
+| **Geologist dig**                     |                **4.00 s** |
+| **Geologist find celebration**        |                **0.60 s** |
+| **Hunter shot**                       |                **0.64 s** |
+| **Hunter evisceration**               |                **3.20 s** |
+| **Skinner carcass skinning**          |                **3.20 s** |
+
+Walking
+
+| Road distance | Walking time |
+| ------------: | -----------: |
+|        1 node |        0.8 s |
+|             2 |        1.6 s |
+|             5 |        4.0 s |
+|            10 |        8.0 s |
+|            20 |       16.0 s |
+|            50 |       40.0 s |
+
+Buildings
+
+| Building        | Boards | Stones | Build steps | Hammer time | **Builder onsite time*** |
+| --------------- | -----: | -----: | ----------: | ----------: | -----------------------: |
+| Barracks        |      2 |      0 |          16 |      25.6 s |              **37.44 s** |
+| Guardhouse      |      2 |      3 |          40 |      64.0 s |              **92.16 s** |
+| Skinner         |      2 |      0 |          16 |      25.6 s |              **37.44 s** |
+| Watchtower      |      3 |      5 |          64 |     102.4 s |             **146.88 s** |
+| Vineyard        |      4 |      4 |          64 |     102.4 s |             **146.88 s** |
+| Winery          |      2 |      3 |          40 |      64.0 s |              **92.16 s** |
+| Temple          |      4 |      7 |          88 |     140.8 s |             **201.60 s** |
+| Tannery         |      2 |      2 |          32 |      51.2 s |              **73.92 s** |
+| Fortress        |      4 |      7 |          88 |     140.8 s |             **201.60 s** |
+| Granite mine    |      4 |      0 |          32 |      51.2 s |              **73.92 s** |
+| Coal mine       |      4 |      0 |          32 |      51.2 s |              **73.92 s** |
+| Iron mine       |      4 |      0 |          32 |      51.2 s |              **73.92 s** |
+| Gold mine       |      4 |      0 |          32 |      51.2 s |              **73.92 s** |
+| Lookout tower   |      4 |      0 |          32 |      51.2 s |              **73.92 s** |
+| Leatherworks    |      2 |      2 |          32 |      51.2 s |              **73.92 s** |
+| Catapult        |      4 |      2 |          48 |      76.8 s |             **110.40 s** |
+| Woodcutter      |      2 |      0 |          16 |      25.6 s |              **37.44 s** |
+| Fishery         |      2 |      0 |          16 |      25.6 s |              **37.44 s** |
+| Quarry          |      2 |      0 |          16 |      25.6 s |              **37.44 s** |
+| Forester        |      2 |      0 |          16 |      25.6 s |              **37.44 s** |
+| Slaughterhouse  |      2 |      2 |          32 |      51.2 s |              **73.92 s** |
+| Hunter          |      2 |      0 |          16 |      25.6 s |              **37.44 s** |
+| Brewery         |      2 |      2 |          32 |      51.2 s |              **73.92 s** |
+| Armory          |      2 |      2 |          32 |      51.2 s |              **73.92 s** |
+| Metalworks      |      2 |      2 |          32 |      51.2 s |              **73.92 s** |
+| Iron smelter    |      2 |      2 |          32 |      51.2 s |              **73.92 s** |
+| Charburner      |      4 |      3 |          56 |      89.6 s |             **128.64 s** |
+| Pig farm        |      3 |      3 |          48 |      76.8 s |             **110.40 s** |
+| Storehouse      |      4 |      3 |          56 |      89.6 s |             **128.64 s** |
+| Mill            |      2 |      2 |          32 |      51.2 s |              **73.92 s** |
+| Bakery          |      2 |      2 |          32 |      51.2 s |              **73.92 s** |
+| Sawmill         |      2 |      2 |          32 |      51.2 s |              **73.92 s** |
+| Mint            |      2 |      2 |          32 |      51.2 s |              **73.92 s** |
+| Well            |      2 |      0 |          16 |      25.6 s |              **37.44 s** |
+| Shipyard        |      2 |      3 |          40 |      64.0 s |              **92.16 s** |
+| Farm            |      3 |      3 |          48 |      76.8 s |             **110.40 s** |
+| Donkey breeding |      3 |      3 |          48 |      76.8 s |             **110.40 s** |
+| Harbor building |      4 |      6 |          80 |     128.0 s |             **183.36 s** |
+
+
+Fire and ashes
+
+| Phase        |      GF |        Time |
+| ------------ | ------: | ----------: |
+| Burning      | 2,466.7 | **98.67 s** |
+| Ashes/rubble | 1,233.3 | **49.33 s** |
+| **Total**    |   3,700 | **148.0 s** |
+
+
+
+Skeletons
+
+| State            |                              Timer |
+| ---------------- | ---------------------------------: |
+| Fresh skeleton   | **15,000–24,999 GF = 10:00–16:40** |
+| Decayed skeleton |  **10,000–19,999 GF = 6:40–13:20** |
+| **Total**        |                    **16:40–30:00** |
+
+Workers
+
+| Worker         | Product             | Rest before work | Actual work | Post-work wait | Stationary cycle |
+| -------------- | ------------------- | ---------------: | ----------: | -------------: | ---------------: |
+| Helper         | —                   |       **7.60 s** |     15.40 s |         0.20 s |          23.20 s |
+| Woodcutter     | Wood                |      **31.56 s** |      5.92 s |         0.20 s |      **37.68 s** |
+| Fisher         | Fish                |      **33.00 s** |      5.16 s |         0.20 s |      **38.36 s** |
+| Forester       | —                   |      **12.16 s** |      2.64 s |         0.20 s |      **15.00 s** |
+| Carpenter      | Boards              |       **3.84 s** |     19.16 s |         0.20 s |      **23.20 s** |
+| Stonemason     | Stones              |      **33.00 s** |      5.16 s |         0.20 s |      **38.36 s** |
+| Hunter         | Meat                |      **12.00 s** |     special |        special |          special |
+| Farmer         | Grain               |       **4.24 s** |      4.68 s |              — |       **8.92 s** |
+| Miller         | Flour               |       **3.80 s** |     18.80 s |         0.20 s |      **22.80 s** |
+| Baker          | Bread               |       **3.76 s** |     18.80 s |         0.20 s |      **22.76 s** |
+| Butcher        | Meat                |       **3.20 s** |     19.12 s |         0.20 s |      **22.52 s** |
+| Miner          | Ore/stone           |      **22.32 s** |     23.32 s |         0.20 s |      **45.84 s** |
+| Brewer         | Beer                |       **3.72 s** |     21.20 s |         0.20 s |      **25.12 s** |
+| Pig breeder    | Ham                 |       **6.40 s** |     15.60 s |         0.20 s |      **22.20 s** |
+| Donkey breeder | Donkey              |      **11.12 s** |     14.80 s |         8.20 s |      **34.12 s** |
+| Iron founder   | Iron                |       **6.40 s** |     38.00 s |         0.20 s |      **44.60 s** |
+| Minter         | Coins               |       **6.80 s** |     42.00 s |         0.20 s |      **49.00 s** |
+| Metalworker    | Tools               |      **16.00 s** |     34.00 s |         0.20 s |      **50.20 s** |
+| Armorer        | Weapons/shields     |       **6.80 s** |     37.60 s |         0.20 s |      **44.60 s** |
+| Shipwright     | Ship                |       **4.00 s** |     50.00 s |         0.20 s |      **54.20 s** |
+| Vintner        | Wine                |       **3.80 s** |     18.80 s |         0.20 s |      **22.80 s** |
+| Temple servant | Ore/coal/stone/gold |       **3.80 s** |     18.80 s |         0.20 s |      **22.80 s** |
+| Tanner         | Leather             |       **3.80 s** |     18.80 s |         0.20 s |      **22.80 s** |
+| Leatherworker  | Armor               |       **3.80 s** |     18.80 s |         0.20 s |      **22.80 s** |
+
+Additional
+
+| Mechanic                                    |     RttR GF |           Normal time |
+| ------------------------------------------- | ----------: | --------------------: |
+| **Farmer sowing**                           |         117 |            **4.68 s** |
+| Grain growth wait                           |       1,100 |           **44.00 s** |
+| Grain growth transition                     |          16 |            **0.64 s** |
+| Grain field: seed → mature                  |       3,348 |          **133.92 s** |
+| Mature grain-field lifetime                 | 3,000–3,999 |      **120–159.96 s** |
+| Mature field fade                           |          20 |            **0.80 s** |
+| Farmer harvesting                           |         117 |            **4.68 s** |
+| Animal pause                                |       50–99 |       **2.00–3.96 s** |
+| Animal movement between pauses              |  5–19 nodes |     species-dependent |
+| Hunter shooting                             |          16 |            **0.64 s** |
+| Hunter evisceration                         |          80 |            **3.20 s** |
+| Dead animal lifetime                        |         300 |           **12.00 s** |
+| Dead animal lifetime, leather addon         |         600 |           **24.00 s** |
+| Dead animal fade                            |          30 |            **1.20 s** |
+| Pig breeder complete stationary cycle       |         555 |           **22.20 s** |
+| Mine resource consumed per mining operation |           1 |                     — |
+| Typical mine deposit capacity               |   1–7 units |                     — |
+| Large ship build step                       |          70 |            **2.80 s** |
+| Large ship build steps                      |          10 | **28.00 s pure work** |
+| Soldier combat round                        |          15 |            **0.60 s** |
+| Visual hit, ranks 0–3                       |     ~6–8 GF |           **~0.30 s** |
+| Visual hit, General                         |      ~11 GF |           **~0.45 s** |
+| Soldier death sequence                      |          30 |            **1.20 s** |
+| Soldier HP                                  |         3–7 |                     — |
+| Armor                                       |       1 hit |                     — |

@@ -8,6 +8,7 @@ import org.appland.settlers.model.BorderChange;
 import org.appland.settlers.model.Cargo;
 import org.appland.settlers.model.Crop;
 import org.appland.settlers.model.DecorationType;
+import org.appland.settlers.model.Direction;
 import org.appland.settlers.model.Flag;
 import org.appland.settlers.model.GameChangesList;
 import org.appland.settlers.model.GameMap;
@@ -1128,7 +1129,19 @@ public class JsonUtils {
             jsonShip.put("plannedPath", pointsToJson(ship.getPlannedPath()));
         }
 
+        if (ship.isReadyToStartExpedition()) {
+            jsonShip.put(
+                    "possibleExpeditionDirections",
+                    toJsonArray(
+                            ship.getPossibleDirectionsForExpedition(),
+                            direction -> direction.toCompassDirection().name().toUpperCase()));
+        }
+
         return jsonShip;
+    }
+
+    private String directionToJson(Direction direction) {
+        return direction.name().toUpperCase();
     }
 
     private JSONArray shipsToJson(List<Ship> ships) {

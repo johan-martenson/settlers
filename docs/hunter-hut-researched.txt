@@ -1,0 +1,87 @@
+Animals: movement and hunting
+
+The current noAnimal code is particularly interesting.
+
+Animal movement
+
+Each animal moves from node to node using its species-specific movement speed:
+
+StartMoving(dir, ANIMALCONSTS[species].speed)
+
+So animal walking speed is not necessarily the same as settlers' 20-GF road-node speed.
+
+Animals also periodically stop.
+
+After every:
+
+5 + random(0…14) movement steps
+
+an animal pauses for:
+
+50 + random(0…49) GF
+
+= 2.00–3.96 seconds.
+
+The number of movement steps between pauses is therefore 5–19 nodes, and the pause is 2.0–3.96 s.
+
+That is an important part of hunting: the hunter isn't chasing a target that moves continuously.
+
+Hunting range
+
+The hunter searches a 19×19 square around the hunting hut, but will only accept an animal if it can find a human path to it of at most:
+
+50 map nodes.
+
+Once the hunter is near the animal, the animal can be told to stop.
+
+If it is currently paused, it stops immediately. Otherwise it finishes its current movement and then waits.
+
+Animal "ready to be shot"
+
+Once the hunter reaches a valid shooting position, the hunter checks whether the animal is ready.
+
+If the animal is currently preparing itself, the hunter checks again after:
+
+15 GF = 0.60 s.
+
+Once ready, shooting takes:
+
+16 GF = 0.64 s.
+
+At the end of those 16 GF, the animal is killed.
+
+Dead animal remains
+
+This is another useful timing:
+
+If the animal has a death graphic, it remains as a carcass for:
+
+300 GF = 12.0 s normally
+600 GF = 24.0 s with the leather addon enabled.
+
+Then there is a 30-GF = 1.2-s disappearance animation.
+
+So:
+
+Animal carcass	Normal	Leather addon
+Dead/carcass state	12 s	24 s
+Fade/disappear	1.2 s	1.2 s
+Eviscerating
+
+After shooting, the hunter walks to the carcass and performs:
+
+80 GF = 3.20 s
+
+of evisceration. Then he takes one meat and walks home.
+
+So the hunter's fixed hunting-work components are:
+
+Action	Time
+Waiting for next hunt	12.00 s
+Animal-ready check	0.60 s if needed
+Shooting	0.64 s
+Eviscerating	3.20 s
+Fixed active components	3.84 s, plus any 0.6-s readiness checks
+Travel	0.8 s per road/map-node step
+
+The major variable is therefore animal location + animal movement, not the actual shooting/evisceration.

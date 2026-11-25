@@ -1,0 +1,76 @@
+Farmer: field creation, growth, harvest
+
+There are two separate timers here: the farmer's own work timer and the field's growth timer.
+
+Creating/sowing a field
+
+A farmer's job constants are:
+
+waiting before looking for work: 106 GF = 4.24 s
+actual field operation: 117 GF = 4.68 s
+
+The farmer walks to the selected field point, then the 117-GF work event begins. If the point is empty, WorkFinished() creates a new noGrainfield.
+
+So the actual sowing operation is:
+
+4.68 seconds of field work, plus walking to and from the field.
+
+Grain-field growth
+
+A newly created grain field starts at size = 0 and immediately schedules:
+
+1,100 GF = 44.0 s
+
+Then:
+
+16 GF = 0.64 s
+
+is spent transitioning/growing to the next graphic.
+
+This repeats three times:
+
+Growth phase	Waiting	Growth transition	Elapsed
+0 → 1	1,100 GF	16 GF	44.64 s
+1 → 2	1,100 GF	16 GF	44.64 s
+2 → 3 (mature)	1,100 GF	16 GF	44.64 s
+Seed → mature	3,300 GF	48 GF	133.92 s
+
+So:
+
+🌾 A newly sown grain field takes 133.92 seconds (2:13.92) to become fully mature.
+
+The source explicitly uses GROWING_WAITING_LENGTH = 1100 and GROWING_LENGTH = 16.
+
+Harvesting
+
+When the farmer reaches a mature field, the same 117-GF / 4.68-s work event is used. At its completion:
+
+the grain field is destroyed;
+the harvested-field decoration replaces it;
+one grain is put into the farmer's hand.
+
+The field's growth/decay event is cancelled when harvesting begins.
+
+Therefore:
+
+🌾 Harvest operation = 4.68 s + travel.
+
+How long does a mature field remain if nobody harvests it?
+
+After reaching maturity, noGrainfield schedules:
+
+3,000 + random(0…999) GF
+
+before withering.
+
+Therefore:
+
+minimum: 120.00 s = 2:00
+maximum: 159.96 s ≈ 2:40
+average: 139.98 s ≈ 2:20
+
+After that there is a 20-GF = 0.8-s fade before removal.
+
+So the full field lifecycle is:
+
+2:13.92 to maturity → approximately 2:00–2:40 mature lifetime → 0.8 s disappearance animation.

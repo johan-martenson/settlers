@@ -1,13 +1,16 @@
 package org.appland.settlers.fuzzing;
 
+import org.appland.settlers.assets.CompassDirection;
 import org.appland.settlers.assets.Nation;
 import org.appland.settlers.chat.ChatManager;
 import org.appland.settlers.computer.util.GamePlay;
 import org.appland.settlers.maps.MapFile;
 import org.appland.settlers.maps.MapLoader;
 import org.appland.settlers.model.AttackStrength;
+import org.appland.settlers.model.Cargo;
 import org.appland.settlers.model.Flag;
 import org.appland.settlers.model.GameMap;
+import org.appland.settlers.model.GameUtils;
 import org.appland.settlers.model.InvalidUserActionException;
 import org.appland.settlers.model.Material;
 import org.appland.settlers.model.Player;
@@ -34,6 +37,7 @@ import org.appland.settlers.model.buildings.Fortress;
 import org.appland.settlers.model.buildings.GoldMine;
 import org.appland.settlers.model.buildings.GraniteMine;
 import org.appland.settlers.model.buildings.GuardHouse;
+import org.appland.settlers.model.buildings.Harbor;
 import org.appland.settlers.model.buildings.Headquarter;
 import org.appland.settlers.model.buildings.HunterHut;
 import org.appland.settlers.model.buildings.IronMine;
@@ -44,6 +48,7 @@ import org.appland.settlers.model.buildings.Mint;
 import org.appland.settlers.model.buildings.PigFarm;
 import org.appland.settlers.model.buildings.Quarry;
 import org.appland.settlers.model.buildings.Sawmill;
+import org.appland.settlers.model.buildings.Shipyard;
 import org.appland.settlers.model.buildings.SlaughterHouse;
 import org.appland.settlers.model.buildings.Storehouse;
 import org.appland.settlers.model.buildings.WatchTower;
@@ -54,11 +59,13 @@ import org.appland.settlers.model.messages.Message;
 import org.appland.settlers.model.statistics.StatisticsListener;
 import org.appland.settlers.utils.TestCaseGenerator;
 
+import java.io.ByteArrayInputStream;
 import java.io.EOFException;
 import java.io.FileInputStream;
 import java.io.InputStream;
 import java.io.PushbackInputStream;
 import java.lang.reflect.InvocationTargetException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -94,8 +101,9 @@ public class SettlersModelDriver {
 
     private static final Map<Integer, Class<? extends Building>> buildingClassMap = new HashMap<>();
     private static final Map<Integer, Vegetation> vegetationMap = new HashMap<>();
+    private static final boolean USE_TEST_CASE_GENERATOR = false;
     private static final TestCaseGenerator testCaseGenerator = new TestCaseGenerator();
-    private static final int NUMBER_COMMANDS = 85;
+    private static final int NUMBER_COMMANDS = 93;
     private record BuildingPlacement(Building building, List<Point> availablePoints) { }
     private static final PlayerChangeListener playerChangeListener = player -> {};
     private static final PlayerGameViewMonitor playerGameViewMonitor = (player, changes) -> {};
@@ -108,7 +116,9 @@ public class SettlersModelDriver {
     };
     private static final Set<Player> playersWithChatListener = new HashSet<>();
     private static final Set<String> roomsWithChatListener = new HashSet<>();
+    private static final Set<String> roomsWithChatHistory = new HashSet<>();
     private static boolean listeningToGameChat;
+    private static GameMap chatStateMap;
     private static final ChatManager.ChatListener chatListener = new ChatManager.ChatListener() {
         @Override
         public void newMessageForPlayer(ChatManager.ChatMessage message, Player player) { }
@@ -234,6 +244,10 @@ public class SettlersModelDriver {
         }
     }
 
+    static void run(byte[] input) throws Exception {
+        run(new ByteArrayInputStream(input));
+    }
+
     private static void run(InputStream inputStream) throws Exception {
         SettlersModelFuzzMetrics.inputStarted();
         var input = new PushbackInputStream(inputStream, 1);
@@ -243,9 +257,7 @@ public class SettlersModelDriver {
         }
 
         var mapFile = MAP_FILES.get(setup.mapSelector() % MAP_FILES.size());
-        playersWithChatListener.clear();
-        roomsWithChatListener.clear();
-        listeningToGameChat = false;
+        clearPreviousChatState();
 
         // Set up the building class map
         buildingClassMap.put(0, Armory.class);
@@ -299,6 +311,7 @@ public class SettlersModelDriver {
         }
 
         var map = mapLoader.convertMapFileToGameMap(mapFile);
+        chatStateMap = map;
 
         map.setPlayers(players);
 
@@ -604,6 +617,27 @@ public class SettlersModelDriver {
                     case 85: // SET INITIAL RESOURCES FOR A HEADQUARTERS
                         setInitialResources(map, arguments);
                         break;
+                    case 86: // CHEAT
+                        cheat(map, arguments);
+                        break;
+                    case 87: // PREPARE FOR EXPEDITION
+                        prepareForExpedition(map, arguments);
+                        break;
+                    case 88: // START EXPEDITION
+                        startExpedition(map, arguments);
+                        break;
+                    case 89: // SEND CHAT MESSAGE TO ROOM OR GAME
+                        sendChatMessage(map, arguments);
+                        break;
+                    case 90: // GET CHAT HISTORY FOR ROOM OR GAME
+                        getChatHistory(map, arguments);
+                        break;
+                    case 91: // GET CHAT HISTORY FOR ROOMS
+                        getChatHistories(map, arguments);
+                        break;
+                    case 92: // PRODUCE SHIPS
+                        produceShips(map, arguments);
+                        break;
                     default:
                         System.out.println("CAN'T HANDLE: '" + commandIndex + "'");
                         SettlersModelFuzzMetrics.observeSituation(map);
@@ -679,6 +713,12 @@ public class SettlersModelDriver {
         return prepareCommandSetup(setup);
     }
 
+    private static void recordTestCase(java.util.function.Consumer<TestCaseGenerator> recording) {
+        if (USE_TEST_CASE_GENERATOR) {
+            recording.accept(testCaseGenerator);
+        }
+    }
+
     private static void executeSelectedBuildingCommand(
             GameMap map,
             ArgumentsHandler arguments,
@@ -691,7 +731,9 @@ public class SettlersModelDriver {
                 return () -> { };
             }
 
-            recordCommand.accept(building);
+            if (USE_TEST_CASE_GENERATOR) {
+                recordCommand.accept(building);
+            }
             return () -> command.execute(building);
         }).execute();
     }
@@ -714,7 +756,7 @@ public class SettlersModelDriver {
                 return () -> { };
             }
 
-            testCaseGenerator.recordStopStorageOfMaterial(building, material);
+            recordTestCase(generator -> generator.recordStopStorageOfMaterial(building, material));
             return () -> ((Storehouse) building).blockDeliveryOfMaterial(material);
         }).execute();
     }
@@ -812,6 +854,104 @@ public class SettlersModelDriver {
                 }
             };
         }).execute();
+    }
+
+    private static void clearPreviousChatState() {
+        synchronized (ChatManager.class) {
+            playersWithChatListener.forEach(player -> ChatManager.removeMessageListenerForPlayer(player, chatListener));
+            roomsWithChatListener.forEach(room -> ChatManager.removeMessageListenerForRoom(room, chatListener));
+
+            if (listeningToGameChat && chatStateMap != null) {
+                ChatManager.removeMessageListenerForGame(chatStateMap, chatListener);
+            }
+
+            roomsWithChatHistory.forEach(ChatManager::clearChatHistoryForRoom);
+            if (chatStateMap != null) {
+                ChatManager.clearChatHistoryForGame(chatStateMap);
+            }
+        }
+
+        playersWithChatListener.clear();
+        roomsWithChatListener.clear();
+        roomsWithChatHistory.clear();
+        listeningToGameChat = false;
+        chatStateMap = null;
+    }
+
+    private static void sendChatMessage(GameMap map, ArgumentsHandler arguments) throws Exception {
+        prepareModelCommand(() -> {
+            var player = arguments.getPlayerFromChar(map);
+            boolean sendToGame = arguments.getUnsignedIntFor1Chars() % 2 == 0;
+            var roomId = sendToGame ? null : getFuzzRoomId(arguments);
+            var message = readChatMessage(arguments);
+
+            return () -> {
+                synchronized (ChatManager.class) {
+                    if (sendToGame) {
+                        ChatManager.sendChatToGame(message, player, map);
+                    } else {
+                        ChatManager.sendChatToRoom(roomId, message, player);
+                        roomsWithChatHistory.add(roomId);
+                    }
+                }
+            };
+        }).execute();
+    }
+
+    private static void getChatHistory(GameMap map, ArgumentsHandler arguments) throws Exception {
+        prepareModelCommand(() -> {
+            boolean gameHistory = arguments.getUnsignedIntFor1Chars() % 2 == 0;
+            var roomId = gameHistory ? null : getFuzzRoomId(arguments);
+
+            return () -> {
+                synchronized (ChatManager.class) {
+                    if (gameHistory) {
+                        ChatManager.getChatHistoryForGame(map);
+                    } else {
+                        ChatManager.getChatHistoryForRoom(roomId);
+                    }
+                }
+            };
+        }).execute();
+    }
+
+    private static void getChatHistories(GameMap map, ArgumentsHandler arguments) throws Exception {
+        prepareModelCommand(() -> {
+            int roomCount = arguments.getUnsignedIntFor1Chars() % 5;
+            var roomIds = new ArrayList<String>();
+
+            for (int index = 0; index < roomCount; index++) {
+                boolean gameHistory = arguments.getUnsignedIntFor1Chars() % 2 == 0;
+                roomIds.add(gameHistory ? "game-fuzz" : getFuzzRoomId(arguments));
+            }
+
+            return () -> {
+                synchronized (ChatManager.class) {
+                    for (var roomId : roomIds) {
+                        if (roomId.startsWith("game-")) {
+                            ChatManager.getChatHistoryForGame(map);
+                        } else {
+                            ChatManager.getChatHistoryForRoom(roomId);
+                        }
+                    }
+                }
+            };
+        }).execute();
+    }
+
+    private static String getFuzzRoomId(ArgumentsHandler arguments) throws java.io.IOException {
+        return "fuzz-room-" + arguments.getUnsignedIntFor1Chars() % 16;
+    }
+
+    private static String readChatMessage(ArgumentsHandler arguments) throws java.io.IOException {
+        int length = arguments.getUnsignedIntFor1Chars() % 64;
+        var message = new byte[length];
+
+        for (int index = 0; index < length; index++) {
+            message[index] = (byte) arguments.getUnsignedIntFor1Chars();
+        }
+
+        return new String(message, StandardCharsets.ISO_8859_1);
     }
 
     private static void monitorGameView(GameMap map, ArgumentsHandler arguments, boolean listen) throws Exception {
@@ -1214,7 +1354,7 @@ public class SettlersModelDriver {
                 return () -> { };
             }
 
-            testCaseGenerator.recordStopStorageOfMaterial(building, material);
+            recordTestCase(generator -> generator.recordStopStorageOfMaterial(building, material));
             return () -> ((Storehouse) building).blockDeliveryOfMaterial(material);
         }).execute();
     }
@@ -1228,7 +1368,7 @@ public class SettlersModelDriver {
                 return () -> { };
             }
 
-            testCaseGenerator.recordPushOutMaterial(building, material);
+            recordTestCase(generator -> generator.recordPushOutMaterial(building, material));
             return () -> ((Storehouse) building).pushOutAll(material);
         }).execute();
     }
@@ -1291,7 +1431,7 @@ public class SettlersModelDriver {
 
             var player = arguments.getPlayerFromChar(map);
             int attackers = arguments.getUnsignedIntFor1Chars();
-            testCaseGenerator.recordAttack(player, building, attackers);
+            recordTestCase(generator -> generator.recordAttack(player, building, attackers));
             return () -> player.attack(building, attackers, AttackStrength.STRONG);
         }).execute();
     }
@@ -1302,7 +1442,7 @@ public class SettlersModelDriver {
             if (flag == null) {
                 return () -> { };
             }
-            testCaseGenerator.recordCallGeologist(flag);
+            recordTestCase(generator -> generator.recordCallGeologist(flag));
             return flag::callGeologist;
         }).execute();
     }
@@ -1313,7 +1453,7 @@ public class SettlersModelDriver {
             if (flag == null) {
                 return () -> { };
             }
-            testCaseGenerator.recordCallScout(flag);
+            recordTestCase(generator -> generator.recordCallScout(flag));
             return flag::callScout;
         }).execute();
     }
@@ -1333,7 +1473,7 @@ public class SettlersModelDriver {
             if (flag == null) {
                 return () -> { };
             }
-            testCaseGenerator.recordRemoveFlag(flag);
+            recordTestCase(generator -> generator.recordRemoveFlag(flag));
             return () -> map.removeFlag(flag);
         }).execute();
     }
@@ -1344,7 +1484,7 @@ public class SettlersModelDriver {
             if (road == null) {
                 return () -> { };
             }
-            testCaseGenerator.recordRemoveRoad(road);
+            recordTestCase(generator -> generator.recordRemoveRoad(road));
             return () -> map.removeRoad(road);
         }).execute();
     }
@@ -1372,7 +1512,7 @@ public class SettlersModelDriver {
     private static void getAvailableMines(GameMap map, ArgumentsHandler arguments) throws Exception {
         prepareModelCommand(() -> {
             var player = arguments.getPlayerFromChar(map);
-            testCaseGenerator.recordGetAvailableMines(player);
+            recordTestCase(generator -> generator.recordGetAvailableMines(player));
             return () -> map.getAvailableMinePoints(player);
         }).execute();
     }
@@ -1380,7 +1520,7 @@ public class SettlersModelDriver {
     private static void getAvailableFlags(GameMap map, ArgumentsHandler arguments) throws Exception {
         prepareModelCommand(() -> {
             var player = arguments.getPlayerFromChar(map);
-            testCaseGenerator.recordGetAvailableFlags(player);
+            recordTestCase(generator -> generator.recordGetAvailableFlags(player));
             return () -> map.getAvailableFlagPoints(player);
         }).execute();
     }
@@ -1389,7 +1529,7 @@ public class SettlersModelDriver {
         prepareModelCommand(() -> {
             var player = arguments.getPlayerFromChar(map);
             var point = arguments.getPointByIndex(map);
-            testCaseGenerator.recordGetPossibleAdjacentRoadPoints(point, player);
+            recordTestCase(generator -> generator.recordGetPossibleAdjacentRoadPoints(point, player));
             return () -> map.getPossibleAdjacentRoadConnectionsIncludingEndpoints(player, point);
         }).execute();
     }
@@ -1402,7 +1542,7 @@ public class SettlersModelDriver {
             for (int index = 0; index < numberOfPoints; index++) {
                 points.add(arguments.getPointByIndex(map));
             }
-            testCaseGenerator.recordPlaceRoad(player, points);
+            recordTestCase(generator -> generator.recordPlaceRoad(player, points));
             return () -> map.placeRoad(player, points);
         }).execute();
     }
@@ -1413,7 +1553,7 @@ public class SettlersModelDriver {
             if (player == null) {
                 throw new SettlersModelDriverException();
             }
-            testCaseGenerator.recordGetAvailableHousePoints(player);
+            recordTestCase(generator -> generator.recordGetAvailableHousePoints(player));
             return () -> map.getAvailableHousePoints(player);
         }).execute();
     }
@@ -1426,7 +1566,7 @@ public class SettlersModelDriver {
                 return () -> { };
             }
             int attackers = arguments.getUnsignedIntFor1Chars();
-            testCaseGenerator.recordAttack(attacker, building, attackers);
+            recordTestCase(generator -> generator.recordAttack(attacker, building, attackers));
             return () -> attacker.attack(building, attackers, AttackStrength.STRONG);
         }).execute();
     }
@@ -1443,7 +1583,7 @@ public class SettlersModelDriver {
                 System.out.println("CHANGE FOOD ALLOCATION");
                 System.out.println(" - Building: " + buildingClass);
                 System.out.println(" - Quota: " + quota);
-                testCaseGenerator.recordSetFoodQuota(player, buildingClass, quota);
+                recordTestCase(generator -> generator.recordSetFoodQuota(player, buildingClass, quota));
                 return () -> player.setFoodQuota(buildingClass, quota);
             } catch (Exception exception) {
                 System.out.println("CHANGE FOOD ALLOCATION - FAILED");
@@ -1464,7 +1604,7 @@ public class SettlersModelDriver {
                 System.out.println("CHANGE COAL ALLOCATION");
                 System.out.println(" - Building: " + buildingClass);
                 System.out.println(" - Quota: "  + quota);
-                testCaseGenerator.recordSetCoalQuota(player, buildingClass, quota);
+                recordTestCase(generator -> generator.recordSetCoalQuota(player, buildingClass, quota));
                 return () -> player.setCoalQuota(buildingClass, quota);
             } catch (Exception exception) {
                 System.out.println("CHANGE COAL ALLOCATION - FAILED");
@@ -1487,7 +1627,7 @@ public class SettlersModelDriver {
                 System.out.println("CHANGE TRANSPORTATION PRIORITY");
                 System.out.println(" - Priority: " + priority);
                 System.out.println(" - Material: " + transportCategory);
-                testCaseGenerator.recordSetTransportPriority(player, priority, transportCategory);
+                recordTestCase(generator -> generator.recordSetTransportPriority(player, priority, transportCategory));
                 return () -> player.setTransportPriority(priority, transportCategory);
             } catch (Exception exception) {
                 System.out.println("CHANGE TRANSPORTATION PRIORITY - FAILED");
@@ -1504,7 +1644,7 @@ public class SettlersModelDriver {
             }
             System.out.println("CALL SCOUT");
             System.out.println(" - Flag: " + flag);
-            testCaseGenerator.recordCallScout(flag);
+            recordTestCase(generator -> generator.recordCallScout(flag));
             return flag::callScout;
         }).execute();
     }
@@ -1519,7 +1659,7 @@ public class SettlersModelDriver {
                 }
                 System.out.println("CALL GEOLOGIST");
                 System.out.println(" - Flag: " + flag);
-                testCaseGenerator.recordCallGeologist(flag);
+                recordTestCase(generator -> generator.recordCallGeologist(flag));
                 return flag::callGeologist;
             } catch (Exception exception) {
                 System.out.println("CALL GEOLOGIST - FAILED");
@@ -1536,7 +1676,7 @@ public class SettlersModelDriver {
             }
             System.out.println("STOP PRODUCTION");
             System.out.println(" - Building: " + building);
-            testCaseGenerator.recordStopProduction(building);
+            recordTestCase(generator -> generator.recordStopProduction(building));
             return building::stopProduction;
         }).execute();
     }
@@ -1549,7 +1689,7 @@ public class SettlersModelDriver {
             }
             System.out.println("START PRODUCTION");
             System.out.println(" - Building: " + building);
-            testCaseGenerator.recordResumeProduction(building);
+            recordTestCase(generator -> generator.recordResumeProduction(building));
             return building::resumeProduction;
         }).execute();
     }
@@ -1569,7 +1709,7 @@ public class SettlersModelDriver {
             System.out.println("SET VEGETATION DOWN RIGHT");
             System.out.println(" - Point: " + point);
             System.out.println(" - Vegetation: " + vegetation);
-            testCaseGenerator.recordSetVegetationDownRight(point, vegetation);
+            recordTestCase(generator -> generator.recordSetVegetationDownRight(point, vegetation));
             return () -> map.setVegetationDownRight(point, vegetation);
         }).execute();
     }
@@ -1586,7 +1726,7 @@ public class SettlersModelDriver {
             System.out.println("SET VEGETATION BELOW");
             System.out.println(" - Point: " + point);
             System.out.println(" - Vegetation: " + vegetation);
-            testCaseGenerator.recordSetVegetationBelow(point, vegetation);
+            recordTestCase(generator -> generator.recordSetVegetationBelow(point, vegetation));
             return () -> map.setVegetationBelow(point, vegetation);
         }).execute();
     }
@@ -1603,7 +1743,7 @@ public class SettlersModelDriver {
                 building -> {
                     System.out.println("DELETE_BUILDING_AT_POINT");
                     System.out.println(" - Building: " + building);
-                    testCaseGenerator.recordTearDownBuilding(building);
+                    recordTestCase(generator -> generator.recordTearDownBuilding(building));
                 },
                 Building::tearDown
         );
@@ -1631,7 +1771,7 @@ public class SettlersModelDriver {
             System.out.println("RAISE BUILDING");
             System.out.println(" - Building: " + building);
             System.out.println(" - Point: " + point);
-            testCaseGenerator.recordPlaceBuilding(building, point);
+            recordTestCase(generator -> generator.recordPlaceBuilding(building, point));
             return () -> map.placeBuilding(building, point);
         }).execute();
     }
@@ -1753,7 +1893,7 @@ public class SettlersModelDriver {
 
                 int completedIterations = iterations;
                 prepareCommandSetup(() -> {
-                    testCaseGenerator.recordFastForward(completedIterations, map);
+                    recordTestCase(generator -> generator.recordFastForward(completedIterations, map));
                     return null;
                 });
                 System.out.println(" - Iterations: " + iterations);
@@ -1783,7 +1923,7 @@ public class SettlersModelDriver {
 
             System.out.println("DELETE FLAG AT POINT");
             System.out.println(" - Flag: " + flag);
-            testCaseGenerator.recordRemoveFlag(flag);
+            recordTestCase(generator -> generator.recordRemoveFlag(flag));
             return () -> map.removeFlag(flag);
         }).execute();
     }
@@ -1807,7 +1947,7 @@ public class SettlersModelDriver {
             var point = availablePoints.get(pointSelector % availablePoints.size());
             System.out.println("RAISE FLAG");
             System.out.println(" - Point: " + point);
-            testCaseGenerator.recordPlaceFlag(player, point);
+            recordTestCase(generator -> generator.recordPlaceFlag(player, point));
             return () -> map.placeFlag(player, point);
         }).execute();
     }
@@ -1825,7 +1965,7 @@ public class SettlersModelDriver {
 
             System.out.println("DELETE ROAD AT POINT");
             System.out.println(" - Road: " + road);
-            testCaseGenerator.recordRemoveRoad(road);
+            recordTestCase(generator -> generator.recordRemoveRoad(road));
             return () -> map.removeRoad(road);
         }).execute();
     }
@@ -1851,8 +1991,85 @@ public class SettlersModelDriver {
             System.out.println(" - Start: " + start);
             System.out.println(" - End: " + end);
             System.out.println(" - Player: " + player);
-            testCaseGenerator.recordPlaceRoadAutomatically(player, start, end);
+            recordTestCase(generator -> generator.recordPlaceRoadAutomatically(player, start, end));
             return () -> map.placeAutoSelectedRoad(player, start, end);
+        }).execute();
+    }
+
+    private static void cheat(GameMap map, ArgumentsHandler arguments) throws Exception {
+        prepareModelCommand(() -> {
+            var player = arguments.getPlayerFromChar(map);
+            int cheatSelector = arguments.getUnsignedIntFor1Chars() % 3;
+            var headquarters = map.getBuildings().stream()
+                    .filter(Headquarter.class::isInstance)
+                    .map(Headquarter.class::cast)
+                    .filter(building -> building.getPlayer() == player)
+                    .findFirst()
+                    .orElse(null);
+
+            return () -> {
+                if (cheatSelector == 0 && headquarters != null) {
+                    for (var material : Material.values()) {
+                        for (int amount = 0; amount < 10; amount++) {
+                            headquarters.promiseDelivery(material);
+                            headquarters.putCargo(new Cargo(material, map));
+                        }
+                    }
+                } else if (cheatSelector == 1) {
+                    GameUtils.discoverFullMap(player);
+                }
+            };
+        }).execute();
+    }
+
+    private static void prepareForExpedition(GameMap map, ArgumentsHandler arguments) throws Exception {
+        prepareModelCommand(() -> {
+            var harbors = map.getBuildings().stream()
+                    .filter(Harbor.class::isInstance)
+                    .map(Harbor.class::cast)
+                    .toList();
+            var harbor = chooseLiveCandidate(harbors, arguments);
+            if (harbor == null) {
+                return () -> { };
+            }
+
+            return harbor::prepareForExpedition;
+        }).execute();
+    }
+
+    private static void startExpedition(GameMap map, ArgumentsHandler arguments) throws Exception {
+        prepareModelCommand(() -> {
+            var ship = chooseLiveCandidate(map.getShips(), arguments);
+            int directionIndex = arguments.getUnsignedIntFor1Chars() % CompassDirection.values().length;
+            var direction = CompassDirection.values()[directionIndex].toSimpleDirection();
+            if (ship == null) {
+                return () -> { };
+            }
+
+            return () -> ship.startExpedition(direction);
+        }).execute();
+    }
+
+    private static void produceShips(GameMap map, ArgumentsHandler arguments) throws Exception {
+        prepareModelCommand(() -> {
+            var shipyards = map.getBuildings().stream()
+                    .filter(Shipyard.class::isInstance)
+                    .map(Shipyard.class::cast)
+                    .toList();
+            var shipyard = chooseLiveCandidate(shipyards, arguments);
+            boolean shouldProduceShips = arguments.getUnsignedIntFor1Chars() % 2 == 0;
+
+            if (shipyard == null) {
+                return () -> { };
+            }
+
+            return () -> {
+                if (shouldProduceShips) {
+                    shipyard.produceShips();
+                } else {
+                    shipyard.produceBoats();
+                }
+            };
         }).execute();
     }
 }

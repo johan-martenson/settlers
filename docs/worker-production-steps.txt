@@ -1,0 +1,27 @@
+production-rate formula
+
+For ordinary production workers:
+
+Workman
+
+Cycle = wait1 + work + wait2 + walking
+
+For example, carpenter:
+
+3.84 + 19.16 + 0.20 = 23.20 s
+
+Then add the road travel:
+
+23.20 + 0.8 × road_nodes_per_round_trip
+
+Farmhand
+
+Farmhands don't use wait2:
+
+Cycle = wait1 + work + walking
+
+For example, farmer:
+
+4.24 + 4.68 = 8.92 s + travel
+
+This is a significant difference.

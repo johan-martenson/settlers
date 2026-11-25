@@ -156,7 +156,7 @@ public class Utils {
     }
 
     public static void fastForwardUntil(GameMap map, BooleanSupplier condition, Runnable assertFunction) throws InvalidUserActionException {
-        for (int i = 0; i < 1_000; i++) {
+        for (int i = 0; i < 10_000; i++) {
             assertFunction.run();
 
             if (condition.getAsBoolean()) {

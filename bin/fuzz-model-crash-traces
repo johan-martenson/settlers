@@ -45,7 +45,7 @@ def parse_args():
 def crash_inputs(findings_dir):
     return sorted(
         crash_file
-        for crash_file in findings_dir.glob("worker-*/crashes/id:*")
+        for crash_file in findings_dir.glob("worker-*/crashes*/id:*")
         if crash_file.is_file()
     )
 

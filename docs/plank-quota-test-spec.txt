@@ -1,0 +1,374 @@
+Plank quota test specification
+==============================
+
+Each test case below should become one separate black-box unit test. Tests
+should drive the game through public game APIs and observable game outcomes.
+They should not inspect storehouse worker allocation counters or other internal
+implementation details.
+
+API and defaults
+----------------
+
+testDefaultPlankQuotasAreEqualDistribution
+
+* Create a new player.
+* Verify the default plank quota for construction is 1.
+* Verify the default plank quota for shipyard production is 1.
+
+testCanSetConstructionPlankQuotaToMinimum
+
+* Set the construction plank quota to 0.
+* Verify the public getter returns 0.
+
+testCanSetConstructionPlankQuotaToMaximum
+
+* Set the construction plank quota to 10.
+* Verify the public getter returns 10.
+
+testCanSetShipyardPlankQuotaToMinimum
+
+* Set the shipyard plank quota to 0.
+* Verify the public getter returns 0.
+
+testCanSetShipyardPlankQuotaToMaximum
+
+* Set the shipyard plank quota to 10.
+* Verify the public getter returns 10.
+
+testCannotSetConstructionPlankQuotaBelowMinimum
+
+* Attempt to set the construction plank quota to -1.
+* Verify the call fails with InvalidUserActionException.
+* Verify the previous construction plank quota remains unchanged.
+
+testCannotSetConstructionPlankQuotaAboveMaximum
+
+* Attempt to set the construction plank quota to 11.
+* Verify the call fails with InvalidUserActionException.
+* Verify the previous construction plank quota remains unchanged.
+
+testCannotSetShipyardPlankQuotaBelowMinimum
+
+* Attempt to set the shipyard plank quota to -1.
+* Verify the call fails with InvalidUserActionException.
+* Verify the previous shipyard plank quota remains unchanged.
+
+testCannotSetShipyardPlankQuotaAboveMaximum
+
+* Attempt to set the shipyard plank quota to 11.
+* Verify the call fails with InvalidUserActionException.
+* Verify the previous shipyard plank quota remains unchanged.
+
+Basic allocation
+----------------
+
+testEqualQuotaDeliversPlanksToConstructionAndShipyard
+
+* Build and occupy a shipyard connected to the headquarters.
+* Configure the shipyard to produce boats.
+* Start construction of another building connected to the headquarters.
+* Set construction and shipyard plank quotas to 1 and 1.
+* Stock the headquarters with enough planks.
+* Wait until both targets have received at least one plank.
+* Verify planks were delivered to both the construction site and the shipyard.
+
+testConstructionReceivesDoubleShipyardWithTwoToOneQuota
+
+* Build and occupy a ready shipyard connected to the headquarters.
+* Configure the shipyard to produce boats.
+* Start construction of one or more connected buildings that together need
+  several planks.
+* Set construction and shipyard plank quotas to 2 and 1.
+* Stock the headquarters with enough planks.
+* Observe the first full allocation cycle.
+* Verify two planks are delivered to construction and one plank is delivered to
+  the shipyard before the next cycle starts.
+
+testShipyardReceivesDoubleConstructionWithOneToTwoQuota
+
+* Build and occupy a ready shipyard connected to the headquarters.
+* Configure the shipyard to produce ships so it can accept several planks.
+* Start construction of a connected building needing planks.
+* Set construction and shipyard plank quotas to 1 and 2.
+* Stock the headquarters with enough planks.
+* Observe the first full allocation cycle.
+* Verify one plank is delivered to construction and two planks are delivered to
+  the shipyard before the next cycle starts.
+
+testShipyardProducingBoatsUsesShipyardQuota
+
+* Build and occupy a ready shipyard connected to the headquarters.
+* Leave the shipyard configured to produce boats.
+* Start construction of a connected building needing planks.
+* Set construction and shipyard plank quotas to 0 and 10.
+* Stock the headquarters with planks.
+* Wait for plank delivery.
+* Verify the shipyard receives planks and the construction site does not.
+
+testShipyardProducingShipsUsesShipyardQuota
+
+* Build and occupy a ready shipyard connected to the headquarters.
+* Configure the shipyard to produce ships.
+* Start construction of a connected building needing planks.
+* Set construction and shipyard plank quotas to 0 and 10.
+* Stock the headquarters with planks.
+* Wait for plank delivery.
+* Verify the shipyard receives planks and the construction site does not.
+
+testShipyardUnderConstructionUsesConstructionQuota
+
+* Start construction of a shipyard connected to the headquarters.
+* Build and occupy another ready shipyard connected to the headquarters.
+* Set construction and shipyard plank quotas to 10 and 0.
+* Stock the headquarters with planks.
+* Wait for plank delivery.
+* Verify the shipyard under construction receives planks.
+* Verify the ready shipyard does not receive production planks.
+
+Zero quotas
+-----------
+
+testConstructionQuotaZeroBlocksConstructionWhenShipyardNeedsPlanks
+
+* Build and occupy a ready shipyard connected to the headquarters.
+* Configure the shipyard to produce boats.
+* Start construction of a connected building needing planks.
+* Set construction and shipyard plank quotas to 0 and 10.
+* Stock the headquarters with planks.
+* Wait for plank delivery.
+* Verify the shipyard receives planks.
+* Verify the construction site receives no planks.
+
+testShipyardQuotaZeroBlocksShipyardWhenConstructionNeedsPlanks
+
+* Build and occupy a ready shipyard connected to the headquarters.
+* Configure the shipyard to produce boats.
+* Start construction of a connected building needing planks.
+* Set construction and shipyard plank quotas to 10 and 0.
+* Stock the headquarters with planks.
+* Wait for plank delivery.
+* Verify the construction site receives planks.
+* Verify the shipyard receives no production planks.
+
+testBothPlankQuotasZeroKeepPlanksInStorage
+
+* Build and occupy a ready shipyard connected to the headquarters.
+* Configure the shipyard to produce boats.
+* Start construction of a connected building needing planks.
+* Set construction and shipyard plank quotas to 0 and 0.
+* Stock the headquarters with planks.
+* Let the game run long enough that a storage worker would normally dispatch
+  several planks.
+* Verify the headquarters still has the planks.
+* Verify neither the construction site nor the shipyard received planks.
+* Verify the game continues ticking normally.
+
+Missing demand
+--------------
+
+testConstructionReceivesPlanksWhenNoShipyardExists
+
+* Start construction of a connected building needing planks.
+* Do not create any shipyard.
+* Set construction and shipyard plank quotas to 1 and 10.
+* Stock the headquarters with planks.
+* Wait for plank delivery.
+* Verify the construction site receives planks.
+
+testConstructionReceivesPlanksWhenShipyardIsFullyStocked
+
+* Build and occupy a ready shipyard connected to the headquarters.
+* Fill or promise enough planks so the shipyard no longer needs planks.
+* Start construction of a connected building needing planks.
+* Set construction and shipyard plank quotas to 1 and 10.
+* Stock the headquarters with additional planks.
+* Wait for plank delivery.
+* Verify construction receives planks despite the high shipyard quota.
+
+testShipyardReceivesPlanksWhenNoConstructionNeedsPlanks
+
+* Build and occupy a ready shipyard connected to the headquarters.
+* Configure the shipyard to produce boats.
+* Do not leave any connected construction site needing planks.
+* Set construction and shipyard plank quotas to 10 and 1.
+* Stock the headquarters with planks.
+* Wait for plank delivery.
+* Verify the shipyard receives planks.
+
+testNoPlankDeliveryWhenNoTargetNeedsPlanks
+
+* Ensure there is no connected construction site needing planks.
+* Ensure there is no ready connected shipyard needing planks.
+* Set construction and shipyard plank quotas to 10 and 10.
+* Stock the headquarters with planks.
+* Let the game run long enough that a storage worker would normally dispatch a
+  plank.
+* Verify the planks remain in the headquarters.
+
+Projected demand
+----------------
+
+testDoesNotOverdeliverPlanksToConstructionWithPromisedDelivery
+
+* Start construction of a connected building that needs one plank.
+* Set construction and shipyard plank quotas to 10 and 0.
+* Stock the headquarters with multiple planks.
+* Wait until one plank is promised or dispatched to the construction site.
+* Let the game run while the first plank is still in transit.
+* Verify no second plank is dispatched to that construction site.
+
+testDoesNotOverdeliverPlanksToShipyardWithPromisedDelivery
+
+* Build and occupy a ready shipyard connected to the headquarters.
+* Configure it so it needs one more plank for current production capacity.
+* Set construction and shipyard plank quotas to 0 and 10.
+* Stock the headquarters with multiple planks.
+* Wait until one plank is promised or dispatched to the shipyard.
+* Let the game run while the first plank is still in transit.
+* Verify no second plank is dispatched to that shipyard for the same need.
+
+Reachability and storage locality
+---------------------------------
+
+testUnreachableConstructionDoesNotParticipateInPlankQuota
+
+* Create a construction site that needs planks but is not road-connected to the
+  headquarters.
+* Build and occupy a ready shipyard that is road-connected to the headquarters.
+* Set construction and shipyard plank quotas to 10 and 1.
+* Stock the headquarters with planks.
+* Wait for plank delivery.
+* Verify the reachable shipyard receives planks.
+* Verify the unreachable construction site receives no planks.
+
+testUnreachableShipyardDoesNotParticipateInPlankQuota
+
+* Build and occupy a ready shipyard that is not road-connected to the
+  headquarters.
+* Start construction of a building that is road-connected to the headquarters.
+* Set construction and shipyard plank quotas to 1 and 10.
+* Stock the headquarters with planks.
+* Wait for plank delivery.
+* Verify the reachable construction site receives planks.
+* Verify the unreachable shipyard receives no planks.
+
+testStorehousesUseLocalReachableDemandForPlankQuota
+
+* Create two separate road networks, each with one storehouse containing planks.
+* In the first network, provide only construction demand.
+* In the second network, provide only ready shipyard demand.
+* Set construction and shipyard plank quotas to 1 and 1.
+* Let both storehouse workers dispatch planks.
+* Verify the first storehouse sends planks to construction.
+* Verify the second storehouse sends planks to the shipyard.
+
+testQuotaCountersAreLocalToEachStorehouse
+
+* Create two storehouses with planks in separate reachable areas or with clearly
+  distinguishable targets.
+* Give each storehouse both construction and shipyard demand.
+* Set construction and shipyard plank quotas to 1 and 1.
+* Let each storehouse dispatch its first plank.
+* Verify both storehouses can independently start their own allocation cycle
+  rather than sharing a single global plank counter.
+
+Tree conservation
+-----------------
+
+testTreeConservationAllowsPlanksToWoodcutterConstruction
+
+* Activate the tree conservation program by reducing plank availability through
+  normal game state.
+* Start construction of a connected Woodcutter.
+* Also provide ready shipyard demand.
+* Set construction and shipyard plank quotas to 0 and 10.
+* Stock the headquarters with the limited planks that trigger tree conservation.
+* Wait for plank delivery.
+* Verify the Woodcutter receives planks.
+* Verify the shipyard receives no planks.
+
+testTreeConservationAllowsPlanksToForesterHutConstruction
+
+* Activate the tree conservation program.
+* Start construction of a connected ForesterHut.
+* Also provide ready shipyard demand.
+* Set construction and shipyard plank quotas to 0 and 10.
+* Stock the headquarters with limited planks.
+* Wait for plank delivery.
+* Verify the ForesterHut receives planks.
+* Verify the shipyard receives no planks.
+
+testTreeConservationAllowsPlanksToSawmillConstruction
+
+* Activate the tree conservation program.
+* Start construction of a connected Sawmill.
+* Also provide ready shipyard demand.
+* Set construction and shipyard plank quotas to 0 and 10.
+* Stock the headquarters with limited planks.
+* Wait for plank delivery.
+* Verify the Sawmill receives planks.
+* Verify the shipyard receives no planks.
+
+testTreeConservationBlocksNonForestryConstruction
+
+* Activate the tree conservation program.
+* Start construction of a connected non-forestry building needing planks.
+* Do not provide any forestry recovery construction.
+* Set construction and shipyard plank quotas to 10 and 0.
+* Stock the headquarters with limited planks.
+* Let the game run long enough that a storage worker would normally dispatch a
+  plank.
+* Verify the non-forestry building receives no planks.
+* Verify the planks remain in storage.
+
+testTreeConservationBlocksReadyShipyardProduction
+
+* Activate the tree conservation program.
+* Build and occupy a ready shipyard connected to the headquarters.
+* Configure the shipyard to produce boats.
+* Do not provide any forestry recovery construction.
+* Set construction and shipyard plank quotas to 0 and 10.
+* Stock the headquarters with limited planks.
+* Let the game run long enough that a storage worker would normally dispatch a
+  plank.
+* Verify the shipyard receives no planks.
+* Verify the planks remain in storage.
+
+Changing quotas
+---------------
+
+testChangingPlankQuotaResetsAllocationCycle
+
+* Build and occupy a ready shipyard connected to the headquarters.
+* Start construction of connected buildings needing planks.
+* Set construction and shipyard plank quotas to 10 and 1.
+* Stock the headquarters with enough planks.
+* Wait until construction has received several planks in the current cycle.
+* Change the quotas to construction = 1 and shipyard = 10.
+* Continue the game.
+* Verify the next observable deliveries follow the new ratio without waiting for
+  the old construction-heavy cycle to finish.
+
+testChangingConstructionPlankQuotaNotifiesPlayerChangeListeners
+
+* Register a player change listener through the public API.
+* Change the construction plank quota.
+* Verify the listener is notified.
+
+testChangingShipyardPlankQuotaNotifiesPlayerChangeListeners
+
+* Register a player change listener through the public API.
+* Change the shipyard plank quota.
+* Verify the listener is notified.
+
+testSettingConstructionPlankQuotaToExistingValueDoesNotNotifyListeners
+
+* Register a player change listener through the public API.
+* Set the construction plank quota to its current value.
+* Verify the listener is not notified.
+
+testSettingShipyardPlankQuotaToExistingValueDoesNotNotifyListeners
+
+* Register a player change listener through the public API.
+* Set the shipyard plank quota to its current value.
+* Verify the listener is not notified.

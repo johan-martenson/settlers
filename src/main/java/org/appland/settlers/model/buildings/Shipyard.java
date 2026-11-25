@@ -1,8 +1,3 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package org.appland.settlers.model.buildings;
 
 import org.appland.settlers.model.Player;
@@ -21,7 +16,6 @@ import static org.appland.settlers.model.Size.LARGE;
 @Production(output = BOAT, requiredGoods = {PLANK, PLANK, PLANK, PLANK})
 @RequiresWorker(workerType = SHIPWRIGHT)
 public class Shipyard extends Building {
-
     private boolean produceShips;
 
     public Shipyard(Player player0) {
@@ -30,6 +24,10 @@ public class Shipyard extends Building {
 
     public void produceShips() {
         produceShips = true;
+    }
+
+    public void produceBoats() {
+        produceShips = false;
     }
 
     public boolean isProducingShips() {

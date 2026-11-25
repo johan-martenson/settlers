@@ -1,0 +1,122 @@
+Plank quotas
+=============
+
+Plank allocation controls how planks from headquarters, harbors, and other
+storehouses are split between construction and shipyard production.
+
+Quota buckets
+-------------
+
+There are two plank quota buckets:
+
+* Construction: planks delivered to buildings that need planks for construction.
+* Shipyard: planks delivered to ready shipyards for boat or ship production.
+
+Both quota values are integers from 0 to 10, inclusive. Values outside that
+range are invalid and must be rejected.
+
+All construction targets share the same construction bucket. The target building
+type does not matter. A woodcutter, well, harbor, mine, shipyard under
+construction, military building, or any other building under construction all
+consume from the construction bucket.
+
+The shipyard bucket applies only to ready Shipyard buildings that need planks
+for production. A shipyard configured to produce boats and a shipyard configured
+to produce ships both consume from the same shipyard bucket. A shipyard under
+construction consumes from the construction bucket instead.
+
+Quota cycles
+------------
+
+Each headquarters or storehouse applies plank quotas only to the plank
+deliveries it starts. The allocation state is local to that storage worker or
+storage location, matching the existing quota behavior for coal, wheat, water,
+food, and iron bars.
+
+For each allocation cycle, the storage tracks how many planks have been assigned
+to each bucket:
+
+* constructionCounter
+* shipyardCounter
+
+A bucket may receive planks while its counter is lower than its quota. When both
+active buckets are either at quota or have no reachable unallocated demand, the
+counters reset to zero and a new cycle begins.
+
+The reset condition is:
+
+    (constructionCounter >= constructionQuota || !hasConstructionDemand)
+    &&
+    (shipyardCounter >= shipyardQuota || !hasShipyardDemand)
+
+This approximates the configured ratio over repeated deliveries. For example,
+construction = 7 and shipyard = 3 should tend toward seven construction planks
+and three shipyard planks per cycle, subject to reachable demand.
+
+Reachable demand
+----------------
+
+Only road-connected consumers reachable from the current headquarters or
+storehouse participate in that storage's quota decision.
+
+Quota handling must use unallocated demand, not raw inventory alone. A building
+that already has enough promised or in-flight planks must not receive another
+plank. In current model terms, this means the quota logic should rely on the
+building's projected need, such as needsMaterial(PLANK), after promised
+deliveries are included.
+
+If there is no reachable construction target with unallocated plank demand, the
+construction bucket is ignored for the current reset decision. Shipyards may
+receive planks according to the shipyard quota.
+
+If there is no reachable ready shipyard with unallocated plank demand, the
+shipyard bucket is ignored for the current reset decision. Construction may
+receive planks according to the construction quota.
+
+If neither bucket has reachable unallocated demand, no plank delivery is started.
+
+Boundary conditions
+-------------------
+
+If construction = 0 and shipyard > 0, storage-origin plank deliveries must not go
+to construction while reachable shipyard production demand is eligible. If there
+is no eligible shipyard demand, construction may still be ignored because its
+quota is zero.
+
+If shipyard = 0 and construction > 0, storage-origin plank deliveries must not go
+to ready shipyards while reachable construction demand is eligible. If there is
+no eligible construction demand, shipyard production may still be ignored because
+its quota is zero.
+
+If one quota is 10 and the other is 0, all eligible plank deliveries go to the
+quota-10 bucket whenever that bucket has reachable unallocated demand.
+
+If construction = 0 and shipyard = 0, plank quota evaluation is disabled for that
+storage. The implementation must short-circuit this case to avoid reset/retry
+loops. Planks remain in storage and are not dispatched to construction or
+shipyard production by quota handling.
+
+Tree conservation
+-----------------
+
+The tree conservation program has precedence over plank quota handling. When it
+is active, it acts as a hard target filter before quota logic is evaluated.
+
+While tree conservation is active, valid plank targets are limited to
+under-construction forestry recovery buildings:
+
+* Woodcutter
+* ForesterHut
+* Sawmill
+
+Ready shipyards and all other under-construction buildings are blocked from
+receiving planks while tree conservation is active. If no reachable forestry
+recovery building has unallocated plank demand, planks remain in storage and
+must not bleed over to shipyards or other construction targets.
+
+Changing quotas
+---------------
+
+When the player changes either plank quota, active plank allocation counters
+should reset across headquarters and storehouses. This makes the new ratio take
+effect cleanly instead of carrying over counters from the previous quota.
