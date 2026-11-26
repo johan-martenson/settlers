@@ -62,7 +62,7 @@ public class TestAttackLocations {
         var attackers = Utils.waitForAliveSoldiersOutsideBuilding(player0, 20);
 
         // Verify that they all reach their attacking positions and stay within the map
-        Utils.waitForWorkersToStopWalking(attackers, map);
+        Utils.waitForWorkersToStopWalking(attackers);
 
         Utils.printWorkers(attackers);
 
@@ -116,7 +116,7 @@ public class TestAttackLocations {
         var attackers = Utils.waitForAliveSoldiersOutsideBuilding(player0, 20);
 
         // Verify that they all reach their attacking positions and stay within the map
-        Utils.waitForWorkersToStopWalking(attackers, map);
+        Utils.waitForWorkersToStopWalking(attackers);
 
         Utils.printWorkers(attackers);
 
@@ -170,7 +170,7 @@ public class TestAttackLocations {
         var attackers = Utils.waitForAliveSoldiersOutsideBuilding(player0, 20);
 
         // Verify that they all reach their attacking positions and stay within the map
-        Utils.waitForWorkersToStopWalking(attackers, map);
+        Utils.waitForWorkersToStopWalking(attackers);
 
         // TODO: check that the soldiers are close to the building they are attacking...
         Utils.printWorkers(attackers);
@@ -226,7 +226,7 @@ public class TestAttackLocations {
         var attackers = Utils.waitForAliveSoldiersOutsideBuilding(player0, 20);
 
         // Verify that they all reach their attacking positions and stay within the map
-        Utils.waitForWorkersToStopWalking(attackers, map);
+        Utils.waitForWorkersToStopWalking(attackers);
 
         Utils.printWorkers(attackers);
 

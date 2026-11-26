@@ -445,7 +445,7 @@ public class ExpandLandPlayer extends BasePlayer implements ComputerPlayer {
         return bestPoint;
     }
 
-    private void evacuateWherePossible(Player player) {
+    private void evacuateWherePossible(Player player) throws InvalidUserActionException {
 
         // Go through the buildings and evacuate where possible
         for (var storedBuilding : placedBarracks) {

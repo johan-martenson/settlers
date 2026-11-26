@@ -62,7 +62,7 @@ public class TestGameMonitoringOfBuilding {
         player0.monitorGameView(monitor);
 
         // No house updated event is sent when the headquarters receives cargo
-        var beerCargo0 = Utils.placeCargo(map, BEER, flag0, headquarter0);
+        var beerCargo0 = Utils.placeCargo(BEER, flag0, headquarter0);
 
         Utils.fastForwardUntilWorkerCarriesCargo(courier, beerCargo0);
 
@@ -83,7 +83,7 @@ public class TestGameMonitoringOfBuilding {
         player0.addDetailedMonitoring(headquarter0);
 
         // Verify that a house updated event is sent when the headquarters receives cargo
-        var beerCargo1 = Utils.placeCargo(map, BEER, flag0, headquarter0);
+        var beerCargo1 = Utils.placeCargo(BEER, flag0, headquarter0);
 
         Utils.fastForwardUntilWorkerCarriesCargo(courier, beerCargo1);
 
@@ -103,7 +103,7 @@ public class TestGameMonitoringOfBuilding {
         player0.removeDetailedMonitoring(headquarter0);
 
         // Verify that no house updated event is sent when the headquarters receives cargo
-        var beerCargo2 = Utils.placeCargo(map, BEER, flag0, headquarter0);
+        var beerCargo2 = Utils.placeCargo(BEER, flag0, headquarter0);
 
         Utils.fastForwardUntilWorkerCarriesCargo(courier, beerCargo2);
 
@@ -1659,7 +1659,7 @@ public class TestGameMonitoringOfBuilding {
         var courier = Utils.waitForRoadToGetAssignedCourier(road0);
 
         // Place a cargo on the flag intended for the headquarters
-        var cargo = Utils.placeCargo(map, PLANK, flag0, headquarter0);
+        var cargo = Utils.placeCargo(PLANK, flag0, headquarter0);
 
         // Wait for the courier to carry the cargo
         Utils.fastForwardUntilWorkerCarriesCargo(courier, cargo);

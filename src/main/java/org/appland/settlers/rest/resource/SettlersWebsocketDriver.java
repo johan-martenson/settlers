@@ -3,6 +3,7 @@ package org.appland.settlers.rest.resource;
 import jakarta.websocket.EndpointConfig;
 import jakarta.websocket.RemoteEndpoint;
 import jakarta.websocket.Session;
+import org.appland.settlers.assets.CompassDirection;
 import org.appland.settlers.assets.Nation;
 import org.appland.settlers.maps.MapFile;
 import org.appland.settlers.maps.MapLoader;
@@ -19,8 +20,11 @@ import org.appland.settlers.model.ResourceLevel;
 import org.appland.settlers.model.Road;
 import org.appland.settlers.model.TransportCategory;
 import org.appland.settlers.model.actors.Rank;
+import org.appland.settlers.model.actors.Ship;
 import org.appland.settlers.model.buildings.Building;
+import org.appland.settlers.model.buildings.Harbor;
 import org.appland.settlers.model.buildings.Headquarter;
+import org.appland.settlers.model.buildings.Shipyard;
 import org.appland.settlers.model.buildings.Storehouse;
 import org.appland.settlers.rest.GameTicker;
 import org.appland.settlers.utils.JsonUtils;
@@ -536,6 +540,15 @@ public final class SettlersWebsocketDriver {
                 requestMessage.put("playerId", playerId);
                 requestMessage.put("cheatCode", input.readOrZero() % 2 == 0 ? "GIVE_ME_SOME_MORE" : "SHOW_ME_THE_WORLD");
             }
+            case PREPARE_FOR_EXPEDITION -> requestMessage.put("houseId", houseId);
+            case START_EXPEDITION -> {
+                requestMessage.put("shipId", objectId);
+                requestMessage.put("direction", CompassDirection.values()[input.choose(CompassDirection.values().length)].name());
+            }
+            case PRODUCE_SHIPS -> {
+                requestMessage.put("shipyardId", houseId);
+                requestMessage.put("shouldProduceShips", input.readOrZero() % 2 == 0);
+            }
             case CLEAR_GAME, SET_GAME, SET_SELF_PLAYER ->
                     throw new IllegalArgumentException("Unsupported fuzz command: " + command);
         }
@@ -577,26 +590,27 @@ public final class SettlersWebsocketDriver {
                 IdManager.idManager.getId(gameResource));
         var playerId = chooseRegisteredId(websocketApi, Player.class, input, IdManager.idManager.getId(player));
 
-        if ((requiresBuilding(command) && buildings.isEmpty())
+        var buildingIdType = buildingIdType(command);
+        var commandBuildings = buildings.stream().filter(buildingIdType::isInstance).toList();
+
+        if ((requiresBuilding(command) && commandBuildings.isEmpty())
                 || (command == Command.FLAG_DEBUG_INFORMATION && flags.isEmpty())
                 || (command == Command.REMOVE_ROAD && roads.isEmpty())
                 || (command == Command.REMOVE_FLAG && flags.isEmpty())
                 || (command == Command.REMOVE_BUILDING && buildings.isEmpty())
                 || (command == Command.REMOVE_MESSAGE && player.getMessages().isEmpty())
-                || (requiresStorehouse(command) && buildings.stream().noneMatch(Storehouse.class::isInstance))) {
+                || (command == Command.START_EXPEDITION && map.getShips().isEmpty())) {
             return null;
         }
 
         long requestId = input.readOrZero();
         var mapId = chooseRegisteredId(websocketApi, MapFile.class, input, IdManager.idManager.getId(mapFile));
-        var storehouses = buildings.stream().filter(Storehouse.class::isInstance).map(Storehouse.class::cast).toList();
-        var selectedBuilding = requiresStorehouse(command)
-                ? storehouses.get(input.choose(storehouses.size()))
-                : buildings.isEmpty() ? null : buildings.get(input.choose(buildings.size()));
-        var buildingIdType = requiresStorehouse(command) ? Storehouse.class : Building.class;
+        var selectedBuilding = commandBuildings.isEmpty()
+                ? null
+                : commandBuildings.get(input.choose(commandBuildings.size()));
         var fallbackHouseId = selectedBuilding == null ? playerId : IdManager.idManager.getId(selectedBuilding);
         var houseId = chooseRegisteredId(websocketApi, buildingIdType, input, fallbackHouseId);
-        var objectId = selectObjectIdForCommand(command, input, buildings, flags, roads, websocketApi, playerId);
+        var objectId = selectObjectIdForCommand(command, input, map, buildings, flags, roads, websocketApi, playerId);
         var fallbackFlagId = flags.isEmpty()
                 ? playerId
                 : IdManager.idManager.getId(flags.get(input.choose(flags.size())));
@@ -766,6 +780,7 @@ public final class SettlersWebsocketDriver {
     private static String selectObjectIdForCommand(
             Command command,
             FuzzingInput input,
+            GameMap map,
             List<Building> buildings,
             List<Flag> flags,
             List<Road> roads,
@@ -786,6 +801,12 @@ public final class SettlersWebsocketDriver {
                                     ? fallbackPlayerId
                                     : IdManager.idManager.getId(buildings.get(input.choose(buildings.size())))
                     );
+            case START_EXPEDITION -> chooseRegisteredId(
+                    websocketApi,
+                    Ship.class,
+                    input,
+                    IdManager.idManager.getId(map.getShips().get(input.choose(map.getShips().size())))
+            );
             default -> chooseRegisteredId(websocketApi, Player.class, input, fallbackPlayerId);
         };
     }
@@ -805,16 +826,19 @@ public final class SettlersWebsocketDriver {
         return switch (command) {
             case BLOCK_MATERIAL, ALLOW_MATERIAL, SEND_OUT_MATERIAL, STOP_SENDING_OUT_MATERIAL,
                     CANCEL_EVACUATION, DISABLE_PROMOTIONS, ENABLE_PROMOTIONS, PAUSE_PRODUCTION,
-                    RESUME_PRODUCTION, EVACUATE_HOUSE, ATTACK_HOUSE, UPGRADE, REMOVE_BUILDING -> true;
+                    RESUME_PRODUCTION, EVACUATE_HOUSE, ATTACK_HOUSE, UPGRADE, REMOVE_BUILDING,
+                    PREPARE_FOR_EXPEDITION, PRODUCE_SHIPS -> true;
             default -> false;
         };
     }
 
-    private static boolean requiresStorehouse(Command command) {
-        return command == Command.BLOCK_MATERIAL
-                || command == Command.ALLOW_MATERIAL
-                || command == Command.SEND_OUT_MATERIAL
-                || command == Command.STOP_SENDING_OUT_MATERIAL;
+    private static Class<? extends Building> buildingIdType(Command command) {
+        return switch (command) {
+            case BLOCK_MATERIAL, ALLOW_MATERIAL, SEND_OUT_MATERIAL, STOP_SENDING_OUT_MATERIAL -> Storehouse.class;
+            case PREPARE_FOR_EXPEDITION -> Harbor.class;
+            case PRODUCE_SHIPS -> Shipyard.class;
+            default -> Building.class;
+        };
     }
 
     private static boolean requiresPlayerMonitoringSession(Command command) {

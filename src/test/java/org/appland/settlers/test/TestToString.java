@@ -965,7 +965,7 @@ public class TestToString {
         assertTrue(ship.isUnderConstruction());
 
         // Wait for the ship to get finished
-        Utils.waitForShipToGetBuilt(map, ship);
+        Utils.waitForShipToGetBuilt(ship);
 
         // Verify toString for the ship when it's ready
         assertEquals(ship.toString(), "Ship (" + ship.getPosition().x + ", " + ship.getPosition().y + ") (SAILING_TO_POINT_TO_WAIT_FOR_ORDERS)");
@@ -995,7 +995,7 @@ public class TestToString {
         var farmer = (Farmer) Utils.waitForNonMilitaryBuildingToGetPopulated(farm0);
 
         // Wait for the farmer to plant a crop
-        var crop = Utils.waitForFarmerToPlantCrop(map, farmer);
+        var crop = Utils.waitForFarmerToPlantCrop(farmer);
 
         // Verify toString of the crop
         assertEquals(

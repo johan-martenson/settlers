@@ -2543,7 +2543,7 @@ public class TestGraniteMine {
 
         assertEquals(miner0.getTarget(), storehouse.getPosition());
 
-        Utils.verifyWorkerWalksToTargetOnRoads(map, miner0, storehouse.getPosition());
+        Utils.verifyWorkerWalksToTargetOnRoads(miner0, storehouse.getPosition());
 
         assertFalse(map.getWorkers().contains(miner0));
     }
@@ -2826,5 +2826,49 @@ public class TestGraniteMine {
         Utils.fastForwardUntilWorkerReachesPoint(miner, miner.getTarget());
 
         assertTrue(miner.isDead());
+    }
+
+
+    @Test
+    public void testCannotEvacuateGraniteMine() throws InvalidUserActionException {
+
+        // Starting new game
+        var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
+        var players = new ArrayList<Player>();
+        players.add(player0);
+        var map = new GameMap(players, 40, 41);
+
+        // Place headquarter
+        var point0 = new Point(5, 5);
+        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+
+        // Place mountain
+        var point1 = new Point(6, 12);
+        Utils.surroundPointWithMinableMountain(point1, map);
+
+        // Place granite mine
+        var graniteMine = map.placeBuilding(new GraniteMine(player0), point1);
+
+        // Connect the granite mine with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, graniteMine.getFlag(), headquarter0.getFlag());
+
+        // Make sure the headquarters has enough resources
+        Utils.adjustInventoryTo(headquarter0, PLANK, 20);
+        Utils.adjustInventoryTo(headquarter0, STONE, 20);
+        Utils.adjustInventoryTo(headquarter0, FISH, 20);
+        Utils.adjustInventoryTo(headquarter0, MEAT, 20);
+        Utils.adjustInventoryTo(headquarter0, BREAD, 20);
+
+        // Wait for the granite mine to get constructed and occupied
+        Utils.waitForBuildingToBeConstructed(graniteMine);
+
+        Utils.waitForNonMilitaryBuildingToGetPopulated(graniteMine);
+
+        // Verify that the granite mine can't be evacuated
+        try {
+            graniteMine.evacuate();
+
+            fail();
+        } catch (InvalidUserActionException e) { }
     }
 }

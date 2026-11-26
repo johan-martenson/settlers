@@ -932,7 +932,7 @@ public class TestFishery {
         assertTrue(fisherman.isFishing());
 
         // Wait for the fisherman to get a fish
-        Utils.waitForFishermanToStopFishing(fisherman, map);
+        Utils.waitForFishermanToStopFishing(fisherman);
 
         // Verify that the fisherman goes back home
         assertFalse(fisherman.isFishing());
@@ -1162,7 +1162,7 @@ public class TestFishery {
         // Wait for the fisherman to finish fishing
         assertFalse(fishery.isOutOfNaturalResources());
 
-        Utils.waitForFishermanToStopFishing(fisherman, map);
+        Utils.waitForFishermanToStopFishing(fisherman);
 
         // Let the fisherman go back to the fishery
         assertEquals(fisherman.getTarget(), fishery.getPosition());
@@ -2648,7 +2648,7 @@ public class TestFishery {
 
         assertEquals(fisherman0.getTarget(), storehouse.getPosition());
 
-        Utils.verifyWorkerWalksToTargetOnRoads(map, fisherman0, storehouse.getPosition());
+        Utils.verifyWorkerWalksToTargetOnRoads(fisherman0, storehouse.getPosition());
 
         assertFalse(map.getWorkers().contains(fisherman0));
     }
@@ -2974,7 +2974,7 @@ public class TestFishery {
         for (int i = 0; i < 3; i++) {
 
             // Wait for the worker to go outside
-            Utils.waitForWorkerToBeOutside(fisherman, map);
+            Utils.waitForWorkerToBeOutside(fisherman);
 
             // Wait for the worker to go to a point on the lake
             var target = fisherman.getTarget();
@@ -2990,7 +2990,7 @@ public class TestFishery {
             visited.add(target);
 
             // Wait for the worker to go back to the fishery
-            Utils.waitForFishermanToStopFishing(fisherman, map);
+            Utils.waitForFishermanToStopFishing(fisherman);
 
             assertFalse(fisherman.isFishing());
             assertEquals(fisherman.getTarget(), fishery.getPosition());
@@ -3057,7 +3057,7 @@ public class TestFishery {
         for (int i = 0; i < 3; i++) {
 
             // Wait for the worker to go outside
-            Utils.waitForWorkerToBeOutside(fisherman, map);
+            Utils.waitForWorkerToBeOutside(fisherman);
 
             // Wait for the worker to go to a point on the lake
             var target = fisherman.getTarget();
@@ -3073,7 +3073,7 @@ public class TestFishery {
             visited.add(target);
 
             // Wait for the worker to go back to the fishery
-            Utils.waitForFishermanToStopFishing(fisherman, map);
+            Utils.waitForFishermanToStopFishing(fisherman);
 
             assertFalse(fisherman.isFishing());
             assertEquals(fisherman.getTarget(), fishery.getPosition());
@@ -3140,7 +3140,7 @@ public class TestFishery {
         for (int i = 0; i < 3; i++) {
 
             // Wait for the worker to go outside
-            Utils.waitForWorkerToBeOutside(fisherman, map);
+            Utils.waitForWorkerToBeOutside(fisherman);
 
             // Wait for the worker to go to a point on the lake
             var target = fisherman.getTarget();
@@ -3156,7 +3156,7 @@ public class TestFishery {
             visited.add(target);
 
             // Wait for the worker to go back to the fishery
-            Utils.waitForFishermanToStopFishing(fisherman, map);
+            Utils.waitForFishermanToStopFishing(fisherman);
 
             assertFalse(fisherman.isFishing());
             assertEquals(fisherman.getTarget(), fishery.getPosition());
@@ -3223,7 +3223,7 @@ public class TestFishery {
         for (int i = 0; i < 3; i++) {
 
             // Wait for the worker to go outside
-            Utils.waitForWorkerToBeOutside(fisherman, map);
+            Utils.waitForWorkerToBeOutside(fisherman);
 
             // Wait for the worker to go to a point on the lake
             var target = fisherman.getTarget();
@@ -3239,7 +3239,7 @@ public class TestFishery {
             visited.add(target);
 
             // Wait for the worker to go back to the fishery
-            Utils.waitForFishermanToStopFishing(fisherman, map);
+            Utils.waitForFishermanToStopFishing(fisherman);
 
             assertFalse(fisherman.isFishing());
             assertEquals(fisherman.getTarget(), fishery.getPosition());
@@ -3306,7 +3306,7 @@ public class TestFishery {
         for (int i = 0; i < 3; i++) {
 
             // Wait for the worker to go outside
-            Utils.waitForWorkerToBeOutside(fisherman, map);
+            Utils.waitForWorkerToBeOutside(fisherman);
 
             // Wait for the worker to go to a point on the lake
             var target = fisherman.getTarget();
@@ -3322,7 +3322,7 @@ public class TestFishery {
             visited.add(target);
 
             // Wait for the worker to go back to the fishery
-            Utils.waitForFishermanToStopFishing(fisherman, map);
+            Utils.waitForFishermanToStopFishing(fisherman);
 
             assertFalse(fisherman.isFishing());
             assertEquals(fisherman.getTarget(), fishery.getPosition());
@@ -3389,7 +3389,7 @@ public class TestFishery {
         for (int i = 0; i < 3; i++) {
 
             // Wait for the worker to go outside
-            Utils.waitForWorkerToBeOutside(fisherman, map);
+            Utils.waitForWorkerToBeOutside(fisherman);
 
             // Wait for the worker to go to a point on the lake
             var target = fisherman.getTarget();
@@ -3405,7 +3405,7 @@ public class TestFishery {
             visited.add(target);
 
             // Wait for the worker to go back to the fishery
-            Utils.waitForFishermanToStopFishing(fisherman, map);
+            Utils.waitForFishermanToStopFishing(fisherman);
 
             assertFalse(fisherman.isFishing());
             assertEquals(fisherman.getTarget(), fishery.getPosition());
@@ -3434,5 +3434,38 @@ public class TestFishery {
 
             map.stepTime();
         }
+    }
+
+
+    @Test
+    public void testCannotEvacuateFishery() throws Exception {
+
+        // Create single player game
+        var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
+        var map = new GameMap(List.of(player0), 20, 21);
+
+        // Place headquarters
+        var point0 = new Point(5, 5);
+        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+
+        // Place fishery
+        var point1 = new Point(10, 10);
+        var fishery = map.placeBuilding(new Fishery(player0), point1);
+
+        // Connect the fishery with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, fishery.getFlag(), headquarter.getFlag());
+
+        // Wait for the fishery to get constructed
+        Utils.waitForBuildingToBeConstructed(fishery);
+
+        // Wait for the fishery to get occupied
+        var fisherman = (Fisherman) Utils.waitForNonMilitaryBuildingToGetPopulated(fishery);
+
+        // Verify that the fishery can't be evacuated
+        try {
+            fishery.evacuate();
+
+            fail();
+        } catch (InvalidUserActionException e) { }
     }
 }

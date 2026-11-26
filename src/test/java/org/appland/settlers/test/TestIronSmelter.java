@@ -20,8 +20,7 @@ import org.appland.settlers.model.buildings.Metalworks;
 import org.appland.settlers.model.buildings.Storehouse;
 import org.junit.Test;
 
-import java.util.ArrayList;
-import java.util.LinkedList;
+import java.util.List;
 
 import static org.appland.settlers.model.Material.*;
 import static org.appland.settlers.model.actors.Rank.PRIVATE_RANK;
@@ -39,12 +38,11 @@ public class TestIronSmelter {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point21 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point21);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point21);
 
         // Place iron smelter
         var point22 = new Point(6, 12);
@@ -77,12 +75,11 @@ public class TestIronSmelter {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point21 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point21);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point21);
 
         // Place iron smelter
         var point22 = new Point(6, 12);
@@ -114,12 +111,11 @@ public class TestIronSmelter {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point21 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point21);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point21);
 
         // Place iron smelter
         var point22 = new Point(6, 12);
@@ -151,12 +147,11 @@ public class TestIronSmelter {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place iron smelter
         var point3 = new Point(7, 9);
@@ -174,9 +169,9 @@ public class TestIronSmelter {
     @Test
     public void testHeadquarterHasAtLeastOneIronFounderAtStart() {
         var player = new Player("Player 1", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var headquarter = new Headquarter(player);
+        var headquarters = new Headquarter(player);
 
-        assertTrue(headquarter.getAmount(IRON_FOUNDER) >= 1);
+        assertTrue(headquarters.getAmount(IRON_FOUNDER) >= 1);
     }
 
     @Test
@@ -184,26 +179,25 @@ public class TestIronSmelter {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place iron smelter
         var point3 = new Point(7, 9);
         var ironSmelter = map.placeBuilding(new IronSmelter(player0), point3);
 
-        // Place a road between the headquarter and the iron smelter
-        var road0 = map.placeAutoSelectedRoad(player0, ironSmelter.getFlag(), headquarter.getFlag());
+        // Place a road between the headquarters and the iron smelter
+        var road0 = map.placeAutoSelectedRoad(player0, ironSmelter.getFlag(), headquarters.getFlag());
 
         // Finish construction of the iron smelter
         Utils.constructHouse(ironSmelter);
 
         assertTrue(ironSmelter.needsWorker());
 
-        // Verify that a iron smelter worker leaves the headquarter
+        // Verify that a iron smelter worker leaves the headquarters
         var ironFounder0 = Utils.waitForWorkerOutsideBuilding(IronFounder.class, player0);
 
         // Let the iron smelter worker reach the iron smelter
@@ -222,26 +216,25 @@ public class TestIronSmelter {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place iron smelter
         var point3 = new Point(7, 9);
         var ironSmelter = map.placeBuilding(new IronSmelter(player0), point3);
 
-        // Place a road between the headquarter and the iron smelter
-        var road0 = map.placeAutoSelectedRoad(player0, ironSmelter.getFlag(), headquarter.getFlag());
+        // Place a road between the headquarters and the iron smelter
+        var road0 = map.placeAutoSelectedRoad(player0, ironSmelter.getFlag(), headquarters.getFlag());
 
         // Finish construction of the iron smelter
         Utils.constructHouse(ironSmelter);
 
         assertTrue(ironSmelter.needsWorker());
 
-        // Verify that a iron smelter worker leaves the headquarter
+        // Verify that a iron smelter worker leaves the headquarters
         var ironFounder0 = Utils.waitForWorkerOutsideBuilding(IronFounder.class, player0);
 
         // Verify that the iron founder is not a soldier
@@ -254,30 +247,29 @@ public class TestIronSmelter {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
-        // Remove all iron founders from the headquarter and add one crucible
-        Utils.adjustInventoryTo(headquarter, IRON_FOUNDER, 0);
-        Utils.adjustInventoryTo(headquarter, Material.CRUCIBLE, 1);
+        // Remove all iron founders from the headquarters and add one crucible
+        Utils.adjustInventoryTo(headquarters, IRON_FOUNDER, 0);
+        Utils.adjustInventoryTo(headquarters, Material.CRUCIBLE, 1);
 
         // Place iron smelter
         var point3 = new Point(7, 9);
         var ironSmelter = map.placeBuilding(new IronSmelter(player0), point3);
 
-        // Place a road between the headquarter and the iron smelter
-        var road0 = map.placeAutoSelectedRoad(player0, ironSmelter.getFlag(), headquarter.getFlag());
+        // Place a road between the headquarters and the iron smelter
+        var road0 = map.placeAutoSelectedRoad(player0, ironSmelter.getFlag(), headquarters.getFlag());
 
         // Finish construction of the iron smelter
         Utils.constructHouse(ironSmelter);
 
         assertTrue(ironSmelter.needsWorker());
 
-        // Verify that a iron smelter worker leaves the headquarter
+        // Verify that a iron smelter worker leaves the headquarters
         var ironFounder0 = Utils.waitForWorkerOutsideBuilding(IronFounder.class, player0);
 
         // Let the iron smelter worker reach the iron smelter
@@ -296,12 +288,11 @@ public class TestIronSmelter {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place iron smelter
         var point3 = new Point(7, 9);
@@ -332,12 +323,11 @@ public class TestIronSmelter {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place iron smelter
         var point3 = new Point(7, 9);
@@ -359,12 +349,11 @@ public class TestIronSmelter {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place iron smelter
         var point3 = new Point(7, 9);
@@ -416,19 +405,18 @@ public class TestIronSmelter {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place iron smelter
         var point3 = new Point(7, 9);
         var ironSmelter = map.placeBuilding(new IronSmelter(player0), point3);
 
-        // Place a road between the headquarter and the iron smelter
-        var road0 = map.placeAutoSelectedRoad(player0, ironSmelter.getFlag(), headquarter.getFlag());
+        // Place a road between the headquarters and the iron smelter
+        var road0 = map.placeAutoSelectedRoad(player0, ironSmelter.getFlag(), headquarters.getFlag());
 
         // Finish construction of the iron smelter
         Utils.constructHouse(ironSmelter);
@@ -472,22 +460,21 @@ public class TestIronSmelter {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point3 = new Point(6, 4);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point3);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point3);
 
         // Remove all iron bars from the headquarters
-        Utils.adjustInventoryTo(headquarter, IRON_BAR, 0);
+        Utils.adjustInventoryTo(headquarters, IRON_BAR, 0);
 
         // Place metal works
         var point4 = new Point(10, 4);
         var metalworks = map.placeBuilding(new Metalworks(player0), point4);
 
         // Connect the metal works to the headquarters
-        var road2 = map.placeAutoSelectedRoad(player0, metalworks.getFlag(), headquarter.getFlag());
+        var road2 = map.placeAutoSelectedRoad(player0, metalworks.getFlag(), headquarters.getFlag());
 
         // Wait for the metal works to get constructed and occupied
         Utils.waitForBuildingToBeConstructed(metalworks);
@@ -507,8 +494,8 @@ public class TestIronSmelter {
         Utils.waitForNonMilitaryBuildingToGetPopulated(ironSmelter);
 
         // Wait for the courier on the road between the metal works and the iron smelter hut to have a cargo
-        Utils.adjustInventoryTo(headquarter, IRON, 2);
-        Utils.adjustInventoryTo(headquarter, COAL, 2);
+        Utils.adjustInventoryTo(headquarters, IRON, 2);
+        Utils.adjustInventoryTo(headquarters, COAL, 2);
 
         Utils.waitForFlagToGetStackedCargo(ironSmelter.getFlag(), 1);
 
@@ -530,22 +517,21 @@ public class TestIronSmelter {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point3 = new Point(6, 4);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point3);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point3);
 
         // Adjust the inventory
-        Utils.clearInventory(headquarter, PLANK, STONE, IRON_BAR, COAL, IRON_BAR);
+        Utils.clearInventory(headquarters, PLANK, STONE, IRON_BAR, COAL, IRON_BAR);
 
         // Place storehouse
         var point4 = new Point(10, 4);
         var storehouse = map.placeBuilding(new Storehouse(player0), point4);
 
         // Connect the storehouse to the headquarters
-        var road2 = map.placeAutoSelectedRoad(player0, storehouse.getFlag(), headquarter.getFlag());
+        var road2 = map.placeAutoSelectedRoad(player0, storehouse.getFlag(), headquarters.getFlag());
 
         // Place the iron smelter
         var point1 = new Point(14, 4);
@@ -574,7 +560,7 @@ public class TestIronSmelter {
         Utils.fastForwardUntilWorkerCarriesCargo(road0.getCourier());
 
         // Verify that the courier delivers the cargo to the storehouse's flag so that it can continue to the headquarters
-        assertEquals(headquarter.getAmount(IRON_BAR), 0);
+        assertEquals(headquarters.getAmount(IRON_BAR), 0);
         assertEquals(ironSmelter.getAmount(IRON_BAR), 0);
         assertFalse(storehouse.needsMaterial(IRON_BAR));
         assertTrue(storehouse.isUnderConstruction());
@@ -591,15 +577,14 @@ public class TestIronSmelter {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point3 = new Point(6, 4);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point3);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point3);
 
         // Adjust the inventory
-        Utils.clearInventory(headquarter, IRON_BAR, COAL, IRON);
+        Utils.clearInventory(headquarters, IRON_BAR, COAL, IRON);
 
         // Place armory
         var point4 = new Point(10, 4);
@@ -614,7 +599,7 @@ public class TestIronSmelter {
         assertTrue(armory.needsMaterial(IRON_BAR));
 
         // Connect the armory to the headquarters
-        var road2 = map.placeAutoSelectedRoad(player0, armory.getFlag(), headquarter.getFlag());
+        var road2 = map.placeAutoSelectedRoad(player0, armory.getFlag(), headquarters.getFlag());
 
         // Place the iron smelter
         var point1 = new Point(14, 4);
@@ -643,7 +628,7 @@ public class TestIronSmelter {
         Utils.fastForwardUntilWorkerCarriesCargo(road0.getCourier());
 
         // Verify that no iron bar is delivered from the headquarters
-        Utils.adjustInventoryTo(headquarter, IRON_BAR, 1);
+        Utils.adjustInventoryTo(headquarters, IRON_BAR, 1);
 
         assertEquals(armory.getCanHoldAmount(IRON_BAR) - armory.getAmount(IRON_BAR), 1);
         assertFalse(armory.needsMaterial(IRON_BAR));
@@ -653,8 +638,8 @@ public class TestIronSmelter {
                 break;
             }
 
-            assertEquals(headquarter.getAmount(IRON_BAR), 1);
-            assertNull(headquarter.getWorker().getCargo());
+            assertEquals(headquarters.getAmount(IRON_BAR), 1);
+            assertNull(headquarters.getWorker().getCargo());
 
             map.stepTime();
         }
@@ -665,12 +650,11 @@ public class TestIronSmelter {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place iron smelter
         var point3 = new Point(7, 9);
@@ -703,12 +687,11 @@ public class TestIronSmelter {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place iron smelter
         var point3 = new Point(7, 9);
@@ -744,12 +727,11 @@ public class TestIronSmelter {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place iron smelter
         var point3 = new Point(7, 9);
@@ -777,12 +759,11 @@ public class TestIronSmelter {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place iron smelter
         var point3 = new Point(7, 9);
@@ -810,12 +791,11 @@ public class TestIronSmelter {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place iron smelter
         var point26 = new Point(8, 8);
@@ -880,12 +860,11 @@ public class TestIronSmelter {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place iron smelter
         var point26 = new Point(8, 8);
@@ -933,20 +912,20 @@ public class TestIronSmelter {
 
         assertEquals(cargo.getPosition(), ironSmelter0.getFlag().getPosition());
 
-        // Remove the items the iron smelter needs from the headquarter's inventory
-        Utils.adjustInventoryTo(headquarter0, COAL, 0);
-        Utils.adjustInventoryTo(headquarter0, IRON, 0);
+        // Remove the items the iron smelter needs from the headquarters's inventory
+        Utils.adjustInventoryTo(headquarters0, COAL, 0);
+        Utils.adjustInventoryTo(headquarters0, IRON, 0);
 
-        // Connect the iron smelter with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), ironSmelter0.getFlag());
+        // Connect the iron smelter with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, headquarters0.getFlag(), ironSmelter0.getFlag());
 
         // Assign a courier to the road
         var courier = new Courier(player0, map);
-        map.placeWorker(courier, headquarter0.getFlag());
+        map.placeWorker(courier, headquarters0.getFlag());
         courier.assignToRoad(road0);
 
         // Wait for the courier to reach the idle point of the road
-        assertNotEquals(courier.getTarget(), headquarter0.getFlag().getPosition());
+        assertNotEquals(courier.getTarget(), headquarters0.getFlag().getPosition());
         assertNotEquals(courier.getTarget(), ironSmelter0.getFlag().getPosition());
         assertTrue(road0.getWayPoints().contains(courier.getTarget()));
 
@@ -963,16 +942,16 @@ public class TestIronSmelter {
         assertNotNull(courier.getCargo());
         assertEquals(courier.getCargo(), cargo);
 
-        // Verify that the courier delivers the cargo to the headquarter
-        assertEquals(courier.getTarget(), headquarter0.getPosition());
+        // Verify that the courier delivers the cargo to the headquarters
+        assertEquals(courier.getTarget(), headquarters0.getPosition());
 
-        var amount = headquarter0.getAmount(IRON_BAR);
+        var amount = headquarters0.getAmount(IRON_BAR);
 
-        Utils.fastForwardUntilWorkerReachesPoint(courier, headquarter0.getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(courier, headquarters0.getPosition());
 
-        // Verify that the courier has delivered the cargo to the headquarter
+        // Verify that the courier has delivered the cargo to the headquarters
         assertNull(courier.getCargo());
-        assertEquals(headquarter0.getAmount(IRON_BAR), amount + 1);
+        assertEquals(headquarters0.getAmount(IRON_BAR), amount + 1);
     }
 
     @Test
@@ -980,12 +959,11 @@ public class TestIronSmelter {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place iron smelter
         var point26 = new Point(8, 8);
@@ -1005,16 +983,16 @@ public class TestIronSmelter {
 
         ironSmelter.tearDown();
 
-        // Verify that the worker leaves the building and goes back to the headquarter
+        // Verify that the worker leaves the building and goes back to the headquarters
         assertFalse(ironFounder.isInsideBuilding());
-        assertEquals(ironFounder.getTarget(), headquarter0.getPosition());
+        assertEquals(ironFounder.getTarget(), headquarters0.getPosition());
 
-        var amount = headquarter0.getAmount(IRON_FOUNDER);
+        var amount = headquarters0.getAmount(IRON_FOUNDER);
 
-        Utils.fastForwardUntilWorkerReachesPoint(ironFounder, headquarter0.getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(ironFounder, headquarters0.getPosition());
 
-        // Verify that the iron founder is stored correctly in the headquarter
-        assertEquals(headquarter0.getAmount(IRON_FOUNDER), amount + 1);
+        // Verify that the iron founder is stored correctly in the headquarters
+        assertEquals(headquarters0.getAmount(IRON_FOUNDER), amount + 1);
     }
 
     @Test
@@ -1022,19 +1000,18 @@ public class TestIronSmelter {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place iron smelter
         var point26 = new Point(8, 8);
         var ironSmelter = map.placeBuilding(new IronSmelter(player0), point26);
 
-        // Connect the iron smelter with the headquarter
-        map.placeAutoSelectedRoad(player0, ironSmelter.getFlag(), headquarter0.getFlag());
+        // Connect the iron smelter with the headquarters
+        map.placeAutoSelectedRoad(player0, ironSmelter.getFlag(), headquarters0.getFlag());
 
         // Finish construction of the iron smelter
         Utils.constructHouse(ironSmelter);
@@ -1050,9 +1027,9 @@ public class TestIronSmelter {
 
         ironSmelter.tearDown();
 
-        // Verify that the worker leaves the building and goes back to the headquarter
+        // Verify that the worker leaves the building and goes back to the headquarters
         assertFalse(ironFounder.isInsideBuilding());
-        assertEquals(ironFounder.getTarget(), headquarter0.getPosition());
+        assertEquals(ironFounder.getTarget(), headquarters0.getPosition());
 
         // Verify that the worker plans to use the roads
         var firstStep = true;
@@ -1071,19 +1048,18 @@ public class TestIronSmelter {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place iron smelter
         var point26 = new Point(8, 8);
         var ironSmelter0 = map.placeBuilding(new IronSmelter(player0), point26);
 
-        // Connect the iron smelter with the headquarter
-        map.placeAutoSelectedRoad(player0, ironSmelter0.getFlag(), headquarter0.getFlag());
+        // Connect the iron smelter with the headquarters
+        map.placeAutoSelectedRoad(player0, ironSmelter0.getFlag(), headquarters0.getFlag());
 
         // Finish construction of the iron smelter
         Utils.constructHouse(ironSmelter0);
@@ -1115,12 +1091,11 @@ public class TestIronSmelter {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place iron smelter
         var point26 = new Point(8, 8);
@@ -1142,12 +1117,11 @@ public class TestIronSmelter {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place iron smelter
         var point26 = new Point(8, 8);
@@ -1169,19 +1143,18 @@ public class TestIronSmelter {
 
         // Create game map
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place iron smelter
         var point1 = new Point(12, 8);
         var ironSmelter0 = map.placeBuilding(new IronSmelter(player0), point1);
 
-        // Connect the iron smelter and the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, ironSmelter0.getFlag(), headquarter.getFlag());
+        // Connect the iron smelter and the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, ironSmelter0.getFlag(), headquarters.getFlag());
 
         // Finish the iron smelter
         Utils.constructHouse(ironSmelter0);
@@ -1227,19 +1200,18 @@ public class TestIronSmelter {
 
         // Create game map
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place iron smelter
         var point1 = new Point(12, 8);
         var ironSmelter0 = map.placeBuilding(new IronSmelter(player0), point1);
 
-        // Connect the iron smelter and the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, ironSmelter0.getFlag(), headquarter.getFlag());
+        // Connect the iron smelter and the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, ironSmelter0.getFlag(), headquarters.getFlag());
 
         // Finish the iron smelter
         Utils.constructHouse(ironSmelter0);
@@ -1295,14 +1267,13 @@ public class TestIronSmelter {
 
         // Create players
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
 
         // Create game map
-        var map = new GameMap(players, 50, 51);
+        var map = new GameMap(List.of(player0), 50, 51);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(15, 15);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place iron smelter
         var point1 = new Point(20, 14);
@@ -1311,10 +1282,10 @@ public class TestIronSmelter {
         // Finish construction of the iron smelter
         Utils.constructHouse(ironSmelter0);
 
-        // Connect the iron smelter with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), ironSmelter0.getFlag());
+        // Connect the iron smelter with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, headquarters0.getFlag(), ironSmelter0.getFlag());
 
-        // Wait for iron founder to get assigned and leave the headquarter
+        // Wait for iron founder to get assigned and leave the headquarters
         var workers = Utils.waitForWorkersOutsideBuilding(IronFounder.class, 1, player0);
 
         assertNotNull(workers);
@@ -1333,26 +1304,19 @@ public class TestIronSmelter {
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
         var player1 = new Player("Player 1", PlayerColor.GREEN, Nation.ROMANS, PlayerType.HUMAN);
         var player2 = new Player("Player 2", PlayerColor.RED, Nation.ROMANS, PlayerType.HUMAN);
+        var map = new GameMap(List.of(player0, player1, player2), 100, 101);
 
-        var players = new LinkedList<Player>();
-        players.add(player0);
-        players.add(player1);
-        players.add(player2);
-
-        // Create game map choosing two players
-        var map = new GameMap(players, 100, 101);
-
-        // Place player 2's headquarter
+        // Place player 2's headquarters
         var point10 = new Point(70, 70);
-        var headquarter2 = map.placeBuilding(new Headquarter(player2), point10);
+        var headquarters2 = map.placeBuilding(new Headquarter(player2), point10);
 
-        // Place player 0's headquarter
+        // Place player 0's headquarters
         var point0 = new Point(9, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
-        // Place player 1's headquarter
+        // Place player 1's headquarters
         var point1 = new Point(45, 5);
-        var headquarter1 = map.placeBuilding(new Headquarter(player1), point1);
+        var headquarters1 = map.placeBuilding(new Headquarter(player1), point1);
 
         // Place fortress for player 0
         var point2 = new Point(21, 9);
@@ -1377,7 +1341,7 @@ public class TestIronSmelter {
         // Verify that the worker goes back to its own storage when the fortress is torn down
         fortress0.tearDown();
 
-        assertEquals(worker.getTarget(), headquarter0.getPosition());
+        assertEquals(worker.getTarget(), headquarters0.getPosition());
     }
 
     @Test
@@ -1385,12 +1349,11 @@ public class TestIronSmelter {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place first flag
         var point1 = new Point(10, 4);
@@ -1400,8 +1363,8 @@ public class TestIronSmelter {
         var point2 = new Point(14, 4);
         var ironSmelter0 = map.placeBuilding(new IronSmelter(player0), point2.upLeft());
 
-        // Connect headquarter and first flag
-        var road0 = map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), flag0);
+        // Connect headquarters and first flag
+        var road0 = map.placeAutoSelectedRoad(player0, headquarters0.getFlag(), flag0);
 
         // Connect the first flag with the second flag
         var road1 = map.placeAutoSelectedRoad(player0, flag0, ironSmelter0.getFlag());
@@ -1420,7 +1383,7 @@ public class TestIronSmelter {
         assertNotNull(ironFounder);
         assertEquals(ironFounder.getTarget(), ironSmelter0.getPosition());
 
-        Utils.fastForwardUntilWorkerReachesPoint(ironFounder, headquarter0.getFlag().getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(ironFounder, headquarters0.getFlag().getPosition());
 
         map.stepTime();
 
@@ -1435,10 +1398,10 @@ public class TestIronSmelter {
 
         assertEquals(ironFounder.getPosition(), flag0.getPosition());
 
-        // Verify that the iron founder returns to the headquarter when it reaches the flag
-        assertEquals(ironFounder.getTarget(), headquarter0.getPosition());
+        // Verify that the iron founder returns to the headquarters when it reaches the flag
+        assertEquals(ironFounder.getTarget(), headquarters0.getPosition());
 
-        Utils.fastForwardUntilWorkerReachesPoint(ironFounder, headquarter0.getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(ironFounder, headquarters0.getPosition());
     }
 
     @Test
@@ -1446,12 +1409,11 @@ public class TestIronSmelter {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place first flag
         var point1 = new Point(10, 4);
@@ -1461,8 +1423,8 @@ public class TestIronSmelter {
         var point2 = new Point(14, 4);
         var ironSmelter0 = map.placeBuilding(new IronSmelter(player0), point2.upLeft());
 
-        // Connect headquarter and first flag
-        var road0 = map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), flag0);
+        // Connect headquarters and first flag
+        var road0 = map.placeAutoSelectedRoad(player0, headquarters0.getFlag(), flag0);
 
         // Connect the first flag with the second flag
         var road1 = map.placeAutoSelectedRoad(player0, flag0, ironSmelter0.getFlag());
@@ -1481,7 +1443,7 @@ public class TestIronSmelter {
         assertNotNull(ironFounder);
         assertEquals(ironFounder.getTarget(), ironSmelter0.getPosition());
 
-        Utils.fastForwardUntilWorkerReachesPoint(ironFounder, headquarter0.getFlag().getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(ironFounder, headquarters0.getFlag().getPosition());
 
         map.stepTime();
 
@@ -1502,7 +1464,7 @@ public class TestIronSmelter {
         Utils.fastForwardUntilWorkerReachesPoint(ironFounder, ironSmelter0.getFlag().getPosition());
 
         // Verify that the iron founder goes out to iron founder instead of going directly back
-        assertNotEquals(ironFounder.getTarget(), headquarter0.getPosition());
+        assertNotEquals(ironFounder.getTarget(), headquarters0.getPosition());
     }
 
     @Test
@@ -1510,12 +1472,11 @@ public class TestIronSmelter {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place first flag
         var point1 = new Point(10, 4);
@@ -1525,8 +1486,8 @@ public class TestIronSmelter {
         var point2 = new Point(14, 4);
         var ironSmelter0 = map.placeBuilding(new IronSmelter(player0), point2.upLeft());
 
-        // Connect headquarter and first flag
-        var road0 = map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), flag0);
+        // Connect headquarters and first flag
+        var road0 = map.placeAutoSelectedRoad(player0, headquarters0.getFlag(), flag0);
 
         // Connect the first flag with the second flag
         var road1 = map.placeAutoSelectedRoad(player0, flag0, ironSmelter0.getFlag());
@@ -1562,7 +1523,7 @@ public class TestIronSmelter {
         assertEquals(ironFounder.getPosition(), ironSmelter0.getFlag().getPosition());
 
         // Verify that the iron founder goes back to storage
-        assertEquals(ironFounder.getTarget(), headquarter0.getPosition());
+        assertEquals(ironFounder.getTarget(), headquarters0.getPosition());
     }
 
     @Test
@@ -1570,12 +1531,11 @@ public class TestIronSmelter {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(9, 9);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place iron smelter
         var point26 = new Point(17, 17);
@@ -1602,7 +1562,7 @@ public class TestIronSmelter {
 
         ironSmelter0.tearDown();
 
-        // Verify that the worker leaves the building and goes back to the headquarter
+        // Verify that the worker leaves the building and goes back to the headquarters
         assertFalse(ironFounder.isInsideBuilding());
         assertEquals(ironFounder.getTarget(), storehouse0.getPosition());
 
@@ -1610,7 +1570,7 @@ public class TestIronSmelter {
 
         Utils.fastForwardUntilWorkerReachesPoint(ironFounder, storehouse0.getPosition());
 
-        // Verify that the iron founder is stored correctly in the headquarter
+        // Verify that the iron founder is stored correctly in the headquarters
         assertEquals(storehouse0.getAmount(IRON_FOUNDER), amount + 1);
     }
 
@@ -1619,12 +1579,11 @@ public class TestIronSmelter {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(9, 9);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place iron smelter
         var point26 = new Point(17, 17);
@@ -1654,16 +1613,16 @@ public class TestIronSmelter {
 
         ironSmelter0.tearDown();
 
-        // Verify that the worker leaves the building and goes back to the headquarter
+        // Verify that the worker leaves the building and goes back to the headquarters
         assertFalse(ironFounder.isInsideBuilding());
-        assertEquals(ironFounder.getTarget(), headquarter0.getPosition());
+        assertEquals(ironFounder.getTarget(), headquarters0.getPosition());
 
-        var amount = headquarter0.getAmount(IRON_FOUNDER);
+        var amount = headquarters0.getAmount(IRON_FOUNDER);
 
-        Utils.fastForwardUntilWorkerReachesPoint(ironFounder, headquarter0.getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(ironFounder, headquarters0.getPosition());
 
-        // Verify that the iron founder is stored correctly in the headquarter
-        assertEquals(headquarter0.getAmount(IRON_FOUNDER), amount + 1);
+        // Verify that the iron founder is stored correctly in the headquarters
+        assertEquals(headquarters0.getAmount(IRON_FOUNDER), amount + 1);
     }
 
     @Test
@@ -1671,12 +1630,11 @@ public class TestIronSmelter {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(9, 9);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place iron smelter
         var point26 = new Point(17, 17);
@@ -1709,16 +1667,16 @@ public class TestIronSmelter {
 
         ironSmelter0.tearDown();
 
-        // Verify that the worker leaves the building and goes back to the headquarter
+        // Verify that the worker leaves the building and goes back to the headquarters
         assertFalse(ironFounder.isInsideBuilding());
-        assertEquals(ironFounder.getTarget(), headquarter0.getPosition());
+        assertEquals(ironFounder.getTarget(), headquarters0.getPosition());
 
-        var amount = headquarter0.getAmount(IRON_FOUNDER);
+        var amount = headquarters0.getAmount(IRON_FOUNDER);
 
-        Utils.fastForwardUntilWorkerReachesPoint(ironFounder, headquarter0.getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(ironFounder, headquarters0.getPosition());
 
-        // Verify that the iron founder is stored correctly in the headquarter
-        assertEquals(headquarter0.getAmount(IRON_FOUNDER), amount + 1);
+        // Verify that the iron founder is stored correctly in the headquarters
+        assertEquals(headquarters0.getAmount(IRON_FOUNDER), amount + 1);
     }
 
     @Test
@@ -1726,12 +1684,11 @@ public class TestIronSmelter {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(9, 9);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place iron smelter
         var point26 = new Point(17, 17);
@@ -1755,16 +1712,16 @@ public class TestIronSmelter {
 
         ironSmelter0.tearDown();
 
-        // Verify that the worker leaves the building and goes back to the headquarter
+        // Verify that the worker leaves the building and goes back to the headquarters
         assertFalse(ironFounder.isInsideBuilding());
-        assertEquals(ironFounder.getTarget(), headquarter0.getPosition());
+        assertEquals(ironFounder.getTarget(), headquarters0.getPosition());
 
-        var amount = headquarter0.getAmount(IRON_FOUNDER);
+        var amount = headquarters0.getAmount(IRON_FOUNDER);
 
-        Utils.fastForwardUntilWorkerReachesPoint(ironFounder, headquarter0.getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(ironFounder, headquarters0.getPosition());
 
-        // Verify that the iron founder is stored correctly in the headquarter
-        assertEquals(headquarter0.getAmount(IRON_FOUNDER), amount + 1);
+        // Verify that the iron founder is stored correctly in the headquarters
+        assertEquals(headquarters0.getAmount(IRON_FOUNDER), amount + 1);
     }
 
     @Test
@@ -1772,19 +1729,18 @@ public class TestIronSmelter {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(9, 9);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place iron smelter
         var point26 = new Point(17, 17);
         var ironSmelter0 = map.placeBuilding(new IronSmelter(player0), point26);
 
-        // Place road to connect the headquarter and the iron smelter
-        var road0 = map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), ironSmelter0.getFlag());
+        // Place road to connect the headquarters and the iron smelter
+        var road0 = map.placeAutoSelectedRoad(player0, headquarters0.getFlag(), ironSmelter0.getFlag());
 
         // Finish construction of the iron smelter
         Utils.constructHouse(ironSmelter0);
@@ -1798,14 +1754,14 @@ public class TestIronSmelter {
         // Tear down the building
         ironSmelter0.tearDown();
 
-        // Verify that the worker goes to the building and then returns to the headquarter instead of entering
+        // Verify that the worker goes to the building and then returns to the headquarters instead of entering
         assertEquals(worker.getTarget(), ironSmelter0.getPosition());
 
         Utils.fastForwardUntilWorkerReachesPoint(worker, ironSmelter0.getPosition());
 
-        assertEquals(worker.getTarget(), headquarter0.getPosition());
+        assertEquals(worker.getTarget(), headquarters0.getPosition());
 
-        Utils.fastForwardUntilWorkerReachesPoint(worker, headquarter0.getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(worker, headquarters0.getPosition());
     }
 
     @Test
@@ -1813,12 +1769,11 @@ public class TestIronSmelter {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place iron smelter
         var point1 = new Point(7, 9);
@@ -1848,12 +1803,11 @@ public class TestIronSmelter {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place iron smelter
         var point1 = new Point(7, 9);
@@ -1869,8 +1823,8 @@ public class TestIronSmelter {
         assertEquals(ironFounder0.getHome(), ironSmelter);
         assertEquals(ironSmelter.getWorker(), ironFounder0);
 
-        // Connect the iron smelter with the headquarter
-        map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), ironSmelter.getFlag());
+        // Connect the iron smelter with the headquarters
+        map.placeAutoSelectedRoad(player0, headquarters0.getFlag(), ironSmelter.getFlag());
 
         // Make the iron smelter produce some iron bars with full resources available
         for (int i = 0; i < 1000; i++) {
@@ -1908,12 +1862,11 @@ public class TestIronSmelter {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place iron smelter
         var point1 = new Point(7, 9);
@@ -1929,8 +1882,8 @@ public class TestIronSmelter {
         assertEquals(ironFounder0.getHome(), ironSmelter);
         assertEquals(ironSmelter.getWorker(), ironFounder0);
 
-        // Connect the iron smelter with the headquarter
-        map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), ironSmelter.getFlag());
+        // Connect the iron smelter with the headquarters
+        map.placeAutoSelectedRoad(player0, headquarters0.getFlag(), ironSmelter.getFlag());
 
         // Make the iron smelter produce some iron bars with full resources available
         for (int i = 0; i < 1000; i++) {
@@ -1960,12 +1913,11 @@ public class TestIronSmelter {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place iron smelter
         var point1 = new Point(7, 9);
@@ -1995,12 +1947,11 @@ public class TestIronSmelter {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place iron smelter
         var point1 = new Point(10, 10);
@@ -2021,12 +1972,11 @@ public class TestIronSmelter {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place iron smelter
         var point1 = new Point(6, 12);
@@ -2045,12 +1995,11 @@ public class TestIronSmelter {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place iron smelter
         var point1 = new Point(6, 12);
@@ -2077,12 +2026,11 @@ public class TestIronSmelter {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place iron smelter
         var point1 = new Point(6, 12);
@@ -2112,19 +2060,18 @@ public class TestIronSmelter {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place iron smelter
         var point1 = new Point(16, 6);
         var ironSmelter = map.placeBuilding(new IronSmelter(player0), point1);
 
-        // Connect the iron smelter with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, ironSmelter.getFlag(), headquarter.getFlag());
+        // Connect the iron smelter with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, ironSmelter.getFlag(), headquarters.getFlag());
 
         // Wait for the iron smelter to get constructed and assigned a worker
         Utils.waitForBuildingToBeConstructed(ironSmelter);
@@ -2135,7 +2082,7 @@ public class TestIronSmelter {
         Utils.deliverCargo(ironSmelter, COAL);
 
         // Fill the flag with flour cargos
-        Utils.placeCargos(FLOUR, 8, ironSmelter.getFlag(), headquarter);
+        Utils.placeCargos(FLOUR, 8, ironSmelter.getFlag(), headquarters);
 
         // Remove the road
         map.removeRoad(road0);
@@ -2148,8 +2095,8 @@ public class TestIronSmelter {
             map.stepTime();
         }
 
-        // Reconnect the iron smelter with the headquarter
-        var road1 = map.placeAutoSelectedRoad(player0, ironSmelter.getFlag(), headquarter.getFlag());
+        // Reconnect the iron smelter with the headquarters
+        var road1 = map.placeAutoSelectedRoad(player0, ironSmelter.getFlag(), headquarters.getFlag());
 
         // Wait for the courier to pick up one of the cargos
         var courier = Utils.waitForRoadToGetAssignedCourier(road1);
@@ -2177,19 +2124,18 @@ public class TestIronSmelter {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place iron smelter
         var point1 = new Point(16, 6);
         var ironSmelter = map.placeBuilding(new IronSmelter(player0), point1);
 
-        // Connect the iron smelter with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, ironSmelter.getFlag(), headquarter.getFlag());
+        // Connect the iron smelter with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, ironSmelter.getFlag(), headquarters.getFlag());
 
         // Wait for the iron smelter to get constructed and assigned a worker
         Utils.waitForBuildingToBeConstructed(ironSmelter);
@@ -2202,7 +2148,7 @@ public class TestIronSmelter {
         Utils.deliverCargo(ironSmelter, COAL);
 
         // Fill the flag with cargos
-        Utils.placeCargos(FLOUR, 8, ironSmelter.getFlag(), headquarter);
+        Utils.placeCargos(FLOUR, 8, ironSmelter.getFlag(), headquarters);
 
         // Remove the road
         map.removeRoad(road0);
@@ -2215,8 +2161,8 @@ public class TestIronSmelter {
             map.stepTime();
         }
 
-        // Reconnect the iron smelter with the headquarter
-        var road1 = map.placeAutoSelectedRoad(player0, ironSmelter.getFlag(), headquarter.getFlag());
+        // Reconnect the iron smelter with the headquarters
+        var road1 = map.placeAutoSelectedRoad(player0, ironSmelter.getFlag(), headquarters.getFlag());
 
         // Wait for the courier to pick up one of the cargos
         var courier = Utils.waitForRoadToGetAssignedCourier(road1);
@@ -2262,23 +2208,22 @@ public class TestIronSmelter {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place iron smelter
         var point1 = new Point(7, 9);
         var ironSmelter0 = map.placeBuilding(new IronSmelter(player0), point1);
 
-        // Place road to connect the iron smelter with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, ironSmelter0.getFlag(), headquarter0.getFlag());
+        // Place road to connect the iron smelter with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, ironSmelter0.getFlag(), headquarters0.getFlag());
 
         // Wait for the iron smelter to get constructed and occupied
-        Utils.adjustInventoryTo(headquarter0, PLANK, 30);
-        Utils.adjustInventoryTo(headquarter0, STONE, 30);
+        Utils.adjustInventoryTo(headquarters0, PLANK, 30);
+        Utils.adjustInventoryTo(headquarters0, STONE, 30);
 
         Utils.waitForBuildingToBeConstructed(ironSmelter0);
 
@@ -2288,12 +2233,12 @@ public class TestIronSmelter {
         assertEquals(ironFounder0.getHome(), ironSmelter0);
         assertEquals(ironSmelter0.getWorker(), ironFounder0);
 
-        // Add a lot of material to the headquarter for the iron smelter to consume
-        Utils.adjustInventoryTo(headquarter0, IRON, 40);
-        Utils.adjustInventoryTo(headquarter0, COAL, 40);
+        // Add a lot of material to the headquarters for the iron smelter to consume
+        Utils.adjustInventoryTo(headquarters0, IRON, 40);
+        Utils.adjustInventoryTo(headquarters0, COAL, 40);
 
         // Block storage of iron bar
-        headquarter0.blockDeliveryOfMaterial(IRON_BAR);
+        headquarters0.blockDeliveryOfMaterial(IRON_BAR);
 
         // Verify that the iron smelter puts eight iron bars on the flag and then stops
         Utils.waitForFlagToGetStackedCargo(ironSmelter0.getFlag(), 8);
@@ -2317,12 +2262,11 @@ public class TestIronSmelter {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(12, 6);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place storehouse
         var point1 = new Point(5, 5);
@@ -2332,22 +2276,22 @@ public class TestIronSmelter {
         var point2 = new Point(18, 6);
         var ironSmelter0 = map.placeBuilding(new IronSmelter(player0), point2);
 
-        // Place road to connect the storehouse with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, storehouse.getFlag(), headquarter0.getFlag());
+        // Place road to connect the storehouse with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, storehouse.getFlag(), headquarters0.getFlag());
 
-        // Place road to connect the headquarter with the iron smelter
-        var road1 = map.placeAutoSelectedRoad(player0, ironSmelter0.getFlag(), headquarter0.getFlag());
+        // Place road to connect the headquarters with the iron smelter
+        var road1 = map.placeAutoSelectedRoad(player0, ironSmelter0.getFlag(), headquarters0.getFlag());
 
-        // Add a lot of planks and stones to the headquarter
-        Utils.adjustInventoryTo(headquarter0, PLANK, 30);
-        Utils.adjustInventoryTo(headquarter0, STONE, 30);
+        // Add a lot of planks and stones to the headquarters
+        Utils.adjustInventoryTo(headquarters0, PLANK, 30);
+        Utils.adjustInventoryTo(headquarters0, STONE, 30);
 
         // Wait for the iron smelter and the storehouse to get constructed
         Utils.waitForBuildingsToBeConstructed(storehouse, ironSmelter0);
 
-        // Add a lot of material to the headquarter for the iron smelter to consume
-        Utils.adjustInventoryTo(headquarter0, IRON, 40);
-        Utils.adjustInventoryTo(headquarter0, COAL, 40);
+        // Add a lot of material to the headquarters for the iron smelter to consume
+        Utils.adjustInventoryTo(headquarters0, IRON, 40);
+        Utils.adjustInventoryTo(headquarters0, COAL, 40);
 
         // Wait for the iron smelter and the storage to get occupied
         Utils.waitForNonMilitaryBuildingsToGetPopulated(storehouse, ironSmelter0);
@@ -2359,7 +2303,7 @@ public class TestIronSmelter {
         assertEquals(ironSmelter0.getWorker(), ironFounder0);
 
         // Verify that the worker goes to the storage when the iron smelter is torn down
-        headquarter0.blockDeliveryOfMaterial(IRON_FOUNDER);
+        headquarters0.blockDeliveryOfMaterial(IRON_FOUNDER);
 
         ironSmelter0.tearDown();
 
@@ -2371,7 +2315,7 @@ public class TestIronSmelter {
 
         assertEquals(ironFounder0.getTarget(), storehouse.getPosition());
 
-        Utils.verifyWorkerWalksToTargetOnRoads(map, ironFounder0, storehouse.getPosition());
+        Utils.verifyWorkerWalksToTargetOnRoads(ironFounder0, storehouse.getPosition());
 
         assertFalse(map.getWorkers().contains(ironFounder0));
     }
@@ -2381,12 +2325,11 @@ public class TestIronSmelter {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(12, 6);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place storehouse
         var point1 = new Point(5, 5);
@@ -2396,22 +2339,22 @@ public class TestIronSmelter {
         var point2 = new Point(18, 6);
         var ironSmelter0 = map.placeBuilding(new IronSmelter(player0), point2);
 
-        // Place road to connect the storehouse with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, storehouse.getFlag(), headquarter0.getFlag());
+        // Place road to connect the storehouse with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, storehouse.getFlag(), headquarters0.getFlag());
 
-        // Place road to connect the headquarter with the iron smelter
-        var road1 = map.placeAutoSelectedRoad(player0, ironSmelter0.getFlag(), headquarter0.getFlag());
+        // Place road to connect the headquarters with the iron smelter
+        var road1 = map.placeAutoSelectedRoad(player0, ironSmelter0.getFlag(), headquarters0.getFlag());
 
-        // Add a lot of planks and stones to the headquarter
-        Utils.adjustInventoryTo(headquarter0, PLANK, 30);
-        Utils.adjustInventoryTo(headquarter0, STONE, 30);
+        // Add a lot of planks and stones to the headquarters
+        Utils.adjustInventoryTo(headquarters0, PLANK, 30);
+        Utils.adjustInventoryTo(headquarters0, STONE, 30);
 
         // Wait for the iron smelter and the storehouse to get constructed
         Utils.waitForBuildingsToBeConstructed(storehouse, ironSmelter0);
 
-        // Add a lot of material to the headquarter for the iron smelter to consume
-        Utils.adjustInventoryTo(headquarter0, IRON, 40);
-        Utils.adjustInventoryTo(headquarter0, COAL, 40);
+        // Add a lot of material to the headquarters for the iron smelter to consume
+        Utils.adjustInventoryTo(headquarters0, IRON, 40);
+        Utils.adjustInventoryTo(headquarters0, COAL, 40);
 
         // Wait for the iron smelter and the storage to get occupied
         Utils.waitForNonMilitaryBuildingsToGetPopulated(storehouse, ironSmelter0);
@@ -2423,7 +2366,7 @@ public class TestIronSmelter {
         assertEquals(ironSmelter0.getWorker(), ironFounder0);
 
         // Verify that the worker goes to the storage off-road when the iron smelter is torn down
-        headquarter0.blockDeliveryOfMaterial(IRON_FOUNDER);
+        headquarters0.blockDeliveryOfMaterial(IRON_FOUNDER);
 
         ironSmelter0.tearDown();
 
@@ -2447,33 +2390,32 @@ public class TestIronSmelter {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(12, 6);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Verify that worker goes out and in continuously when sent out without being blocked
-        Utils.adjustInventoryTo(headquarter0, IRON_FOUNDER, 1);
+        Utils.adjustInventoryTo(headquarters0, IRON_FOUNDER, 1);
 
-        assertEquals(headquarter0.getAmount(IRON_FOUNDER), 1);
+        assertEquals(headquarters0.getAmount(IRON_FOUNDER), 1);
 
-        headquarter0.pushOutAll(IRON_FOUNDER);
+        headquarters0.pushOutAll(IRON_FOUNDER);
 
         for (int i = 0; i < 10; i++) {
             var worker = Utils.waitForWorkerOutsideBuilding(IronFounder.class, player0);
 
-            assertEquals(headquarter0.getAmount(IRON_FOUNDER), 0);
-            assertEquals(worker.getPosition(), headquarter0.getPosition());
-            assertEquals(worker.getTarget(), headquarter0.getFlag().getPosition());
+            assertEquals(headquarters0.getAmount(IRON_FOUNDER), 0);
+            assertEquals(worker.getPosition(), headquarters0.getPosition());
+            assertEquals(worker.getTarget(), headquarters0.getFlag().getPosition());
 
-            Utils.fastForwardUntilWorkerReachesPoint(worker, headquarter0.getFlag().getPosition());
+            Utils.fastForwardUntilWorkerReachesPoint(worker, headquarters0.getFlag().getPosition());
 
-            assertEquals(worker.getPosition(), headquarter0.getFlag().getPosition());
-            assertEquals(worker.getTarget(), headquarter0.getPosition());
+            assertEquals(worker.getPosition(), headquarters0.getFlag().getPosition());
+            assertEquals(worker.getTarget(), headquarters0.getPosition());
 
-            Utils.fastForwardUntilWorkerReachesPoint(worker, headquarter0.getPosition());
+            Utils.fastForwardUntilWorkerReachesPoint(worker, headquarters0.getPosition());
 
             assertFalse(map.getWorkers().contains(worker));
         }
@@ -2484,29 +2426,28 @@ public class TestIronSmelter {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(12, 6);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Verify that worker goes out and in continuously when sent out without being blocked
-        Utils.adjustInventoryTo(headquarter0, IRON_FOUNDER, 1);
+        Utils.adjustInventoryTo(headquarters0, IRON_FOUNDER, 1);
 
-        headquarter0.blockDeliveryOfMaterial(IRON_FOUNDER);
-        headquarter0.pushOutAll(IRON_FOUNDER);
+        headquarters0.blockDeliveryOfMaterial(IRON_FOUNDER);
+        headquarters0.pushOutAll(IRON_FOUNDER);
 
         var worker = Utils.waitForWorkerOutsideBuilding(IronFounder.class, player0);
 
-        assertEquals(worker.getPosition(), headquarter0.getPosition());
-        assertEquals(worker.getTarget(), headquarter0.getFlag().getPosition());
+        assertEquals(worker.getPosition(), headquarters0.getPosition());
+        assertEquals(worker.getTarget(), headquarters0.getFlag().getPosition());
 
-        Utils.fastForwardUntilWorkerReachesPoint(worker, headquarter0.getFlag().getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(worker, headquarters0.getFlag().getPosition());
 
-        assertEquals(worker.getPosition(), headquarter0.getFlag().getPosition());
+        assertEquals(worker.getPosition(), headquarters0.getFlag().getPosition());
         assertNotNull(worker.getTarget());
-        assertNotEquals(worker.getTarget(), headquarter0.getPosition());
+        assertNotEquals(worker.getTarget(), headquarters0.getPosition());
         assertFalse(worker.isDead());
 
         Utils.fastForwardUntilWorkerReachesPoint(worker, worker.getTarget());
@@ -2519,22 +2460,21 @@ public class TestIronSmelter {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(12, 6);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place iron smelter
         var point1 = new Point(7, 9);
         var ironSmelter0 = map.placeBuilding(new IronSmelter(player0), point1);
 
-        // Place road to connect the iron smelter with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, ironSmelter0.getFlag(), headquarter0.getFlag());
+        // Place road to connect the iron smelter with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, ironSmelter0.getFlag(), headquarters0.getFlag());
 
-        Utils.adjustInventoryTo(headquarter0, PLANK, 30);
-        Utils.adjustInventoryTo(headquarter0, STONE, 30);
+        Utils.adjustInventoryTo(headquarters0, PLANK, 30);
+        Utils.adjustInventoryTo(headquarters0, STONE, 30);
 
         // Wait for the iron smelter to get constructed and occupied
         Utils.waitForBuildingToBeConstructed(ironSmelter0);
@@ -2544,7 +2484,7 @@ public class TestIronSmelter {
            blocked in the headquarters
  */
 
-        headquarter0.blockDeliveryOfMaterial(IRON_FOUNDER);
+        headquarters0.blockDeliveryOfMaterial(IRON_FOUNDER);
 
         var worker = ironSmelter0.getWorker();
 
@@ -2557,7 +2497,7 @@ public class TestIronSmelter {
         assertEquals(worker.getPosition(), ironSmelter0.getFlag().getPosition());
         assertNotNull(worker.getTarget());
         assertNotEquals(worker.getTarget(), ironSmelter0.getPosition());
-        assertNotEquals(worker.getTarget(), headquarter0.getPosition());
+        assertNotEquals(worker.getTarget(), headquarters0.getPosition());
         assertFalse(worker.isDead());
 
         Utils.fastForwardUntilWorkerReachesPoint(worker, worker.getTarget());
@@ -2597,22 +2537,21 @@ public class TestIronSmelter {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(12, 6);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place iron smelter
         var point1 = new Point(7, 9);
         var ironSmelter0 = map.placeBuilding(new IronSmelter(player0), point1);
 
-        // Place road to connect the iron smelter with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, ironSmelter0.getFlag(), headquarter0.getFlag());
+        // Place road to connect the iron smelter with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, ironSmelter0.getFlag(), headquarters0.getFlag());
 
-        Utils.adjustInventoryTo(headquarter0, PLANK, 30);
-        Utils.adjustInventoryTo(headquarter0, STONE, 30);
+        Utils.adjustInventoryTo(headquarters0, PLANK, 30);
+        Utils.adjustInventoryTo(headquarters0, STONE, 30);
 
         // Wait for the iron smelter to get constructed
         Utils.waitForBuildingToBeConstructed(ironSmelter0);
@@ -2620,22 +2559,22 @@ public class TestIronSmelter {
         // Wait for a iron founder to start walking to the iron smelter
         var ironFounder = Utils.waitForWorkerOutsideBuilding(IronFounder.class, player0);
 
-        // Wait for the iron founder to go past the headquarter's flag
-        Utils.fastForwardUntilWorkerReachesPoint(ironFounder, headquarter0.getFlag().getPosition());
+        // Wait for the iron founder to go past the headquarters's flag
+        Utils.fastForwardUntilWorkerReachesPoint(ironFounder, headquarters0.getFlag().getPosition());
 
         map.stepTime();
 
         // Verify that the iron founder goes away and dies when the house has been torn down and storage is not possible
         assertEquals(ironFounder.getTarget(), ironSmelter0.getPosition());
 
-        headquarter0.blockDeliveryOfMaterial(IRON_FOUNDER);
+        headquarters0.blockDeliveryOfMaterial(IRON_FOUNDER);
 
         ironSmelter0.tearDown();
 
         Utils.fastForwardUntilWorkerReachesPoint(ironFounder, ironSmelter0.getFlag().getPosition());
 
         assertEquals(ironFounder.getPosition(), ironSmelter0.getFlag().getPosition());
-        assertNotEquals(ironFounder.getTarget(), headquarter0.getPosition());
+        assertNotEquals(ironFounder.getTarget(), headquarters0.getPosition());
         assertFalse(ironFounder.isInsideBuilding());
         assertNull(ironSmelter0.getWorker());
         assertNotNull(ironFounder.getTarget());
@@ -2643,5 +2582,51 @@ public class TestIronSmelter {
         Utils.fastForwardUntilWorkerReachesPoint(ironFounder, ironFounder.getTarget());
 
         assertTrue(ironFounder.isDead());
+    }
+
+
+    @Test
+    public void testCannotEvacuateIronSmelter() throws InvalidUserActionException {
+
+        // Create single player game
+        var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
+        var map = new GameMap(List.of(player0), 20, 21);
+
+        // Place headquarters
+        var point3 = new Point(6, 4);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point3);
+
+        // Adjust the inventory
+        Utils.clearInventory(headquarters, PLANK, STONE, IRON_BAR, COAL, IRON_BAR);
+
+        // Place storehouse
+        var point4 = new Point(10, 4);
+        var storehouse = map.placeBuilding(new Storehouse(player0), point4);
+
+        // Connect the storehouse to the headquarters
+        var road2 = map.placeAutoSelectedRoad(player0, storehouse.getFlag(), headquarters.getFlag());
+
+        // Place the iron smelter
+        var point1 = new Point(14, 4);
+        var ironSmelter = map.placeBuilding(new IronSmelter(player0), point1);
+
+        // Connect the iron smelter with the storehouse
+        var road0 = map.placeAutoSelectedRoad(player0, ironSmelter.getFlag(), storehouse.getFlag());
+
+        // Deliver the needed material to construct the iron smelter
+        Utils.deliverCargos(ironSmelter, PLANK, 2);
+        Utils.deliverCargos(ironSmelter, STONE, 2);
+
+        // Wait for the iron smelter to get constructed and occupied
+        Utils.waitForBuildingToBeConstructed(ironSmelter);
+
+        Utils.waitForNonMilitaryBuildingToGetPopulated(ironSmelter);
+
+        // Verify that the iron smelter can't be evacuated
+        try {
+            ironSmelter.evacuate();
+
+            fail();
+        } catch (InvalidUserActionException e) { }
     }
 }

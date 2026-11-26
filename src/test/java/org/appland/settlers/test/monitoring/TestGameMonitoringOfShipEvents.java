@@ -496,7 +496,7 @@ public class TestGameMonitoringOfShipEvents {
         // Wait for the ship to get fully constructed
         var point4 = ship.getPosition();
 
-        Utils.waitForShipToGetBuilt(map, ship);
+        Utils.waitForShipToGetBuilt(ship);
 
         assertTrue(ship.isReady());
         assertFalse(ship.isUnderConstruction());
@@ -658,7 +658,7 @@ public class TestGameMonitoringOfShipEvents {
         // Wait for the ship to get fully constructed
         var point4 = ship.getPosition();
 
-        Utils.waitForShipToGetBuilt(map, ship);
+        Utils.waitForShipToGetBuilt(ship);
 
         assertTrue(ship.isReady());
         assertFalse(ship.isUnderConstruction());

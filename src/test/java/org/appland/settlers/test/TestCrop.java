@@ -7,7 +7,6 @@ import org.appland.settlers.model.Player;
 import org.appland.settlers.model.PlayerColor;
 import org.appland.settlers.model.PlayerType;
 import org.appland.settlers.model.Point;
-import org.appland.settlers.model.Road;
 import org.appland.settlers.model.actors.Farmer;
 import org.appland.settlers.model.buildings.Farm;
 import org.appland.settlers.model.buildings.Headquarter;
@@ -15,7 +14,6 @@ import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 
 import static org.junit.Assert.assertTrue;
 
@@ -48,7 +46,7 @@ public class TestCrop {
         assertTrue(farmer.isInsideBuilding());
 
         // Wait for the farmer to plant a crop
-        Utils.waitForFarmerToPlantCrop(map, farmer);
+        Utils.waitForFarmerToPlantCrop(farmer);
 
         assertTrue(map.isCropAtPoint(farmer.getPosition()));
 
@@ -88,7 +86,7 @@ public class TestCrop {
         var crops = new HashMap<Crop.CropType, Integer>();
 
         for (int i = 0; i < 20; i++) {
-            Utils.waitForFarmerToPlantCrop(map, farmer);
+            Utils.waitForFarmerToPlantCrop(farmer);
 
             assertTrue(map.isCropAtPoint(farmer.getPosition()));
 

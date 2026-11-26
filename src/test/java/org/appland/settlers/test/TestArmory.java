@@ -32,7 +32,7 @@ public class TestArmory {
     @Test
     public void testArmoryOnlyNeedsTwoPlanksAndTwoStonesForConstruction() throws Exception {
 
-        // Starting new game */
+        // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
         var map = new GameMap(List.of(player0), 40, 41);
 
@@ -2233,7 +2233,7 @@ public class TestArmory {
 
         assertEquals(armorer0.getTarget(), storehouse.getPosition());
 
-        Utils.verifyWorkerWalksToTargetOnRoads(map, armorer0, storehouse.getPosition());
+        Utils.verifyWorkerWalksToTargetOnRoads(armorer0, storehouse.getPosition());
 
         assertFalse(map.getWorkers().contains(armorer0));
     }
@@ -2499,5 +2499,41 @@ public class TestArmory {
         Utils.fastForwardUntilWorkerReachesPoint(armorer, armorer.getTarget());
 
         assertTrue(armorer.isDead());
+    }
+
+
+    @Test
+    public void testCannotEvacuateArmory() throws Exception {
+
+        // Create single player game
+        var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
+        var map = new GameMap(List.of(player0), 40, 41);
+
+        // Place headquarters
+        var point0 = new Point(5, 5);
+        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+
+        // Empty coal and iron bars from the headquarters
+        Utils.adjustInventoryTo(headquarter0, COAL, 0);
+        Utils.adjustInventoryTo(headquarter0, IRON_BAR, 0);
+
+        // Place armory
+        var point1 = new Point(7, 9);
+        var armory = map.placeBuilding(new Armory(player0), point1);
+
+        // Connect the armory with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, armory.getFlag(), headquarter0.getFlag());
+
+        // Wait for the armory to get constructed and occupied
+        Utils.waitForBuildingToBeConstructed(armory);
+
+        var armorer0 = Utils.waitForNonMilitaryBuildingToGetPopulated(armory);
+
+        // Verify that the armory can't be evacuated
+        try {
+            armory.evacuate();
+
+            fail();
+        } catch (InvalidUserActionException e) { }
     }
 }

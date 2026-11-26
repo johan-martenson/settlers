@@ -1,5 +1,6 @@
 package org.appland.settlers.model.buildings;
 
+import org.appland.settlers.model.InvalidUserActionException;
 import org.appland.settlers.model.Material;
 import org.appland.settlers.model.Player;
 
@@ -14,5 +15,10 @@ public class Quarry extends Building {
 
     public Quarry(Player player0) {
         super(player0);
+    }
+
+    @Override
+    public void evacuate() throws InvalidUserActionException {
+        throw new InvalidUserActionException("Can't evacuate quarry.");
     }
 }

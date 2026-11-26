@@ -1553,7 +1553,7 @@ public class GameMap {
     }
 
     // FIXME: HOTSPOT - allocations
-    public Collection<Point> getPossibleAdjacentOffRoadConnections(Point from) {
+    public List<Point> getPossibleAdjacentOffRoadConnections(Point from) {
         var mapPoint = getMapPoint(from);
 
         // Houses can only be left via the driveway so handle this case separately

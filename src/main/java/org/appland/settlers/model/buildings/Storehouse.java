@@ -231,6 +231,10 @@ public class Storehouse extends Building {
                 .filter(building -> !building.equals(this) && !building.isBurningDown() && !building.isDestroyed())
                 .filter(building -> {
                     if (building.isMilitaryBuilding() && !building.isHarbor()) {
+                        if (!canSendMilitaryToBuildings()) {
+                            return false;
+                        }
+
                         if (!hasMilitary()) {
                             return false;
                         }
@@ -455,6 +459,10 @@ public class Storehouse extends Building {
                 getAmount(GENERAL) > 0;
     }
 
+    protected boolean canSendMilitaryToBuildings() {
+        return true;
+    }
+
     private boolean isClosestStorage(Building building) {
         var storehouse = GameUtils.getClosestStorageConnectedByRoads(building.getPosition(), player);
         return equals(storehouse);
@@ -558,5 +566,10 @@ public class Storehouse extends Building {
     @Override
     public boolean needsWorker() {
         return false;
+    }
+
+    @Override
+    public void evacuate() throws InvalidUserActionException {
+        throw new InvalidUserActionException("Can't evacuate storehouse.");
     }
 }

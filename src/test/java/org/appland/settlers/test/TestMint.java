@@ -19,8 +19,7 @@ import org.appland.settlers.model.buildings.Mint;
 import org.appland.settlers.model.buildings.Storehouse;
 import org.junit.Test;
 
-import java.util.ArrayList;
-import java.util.LinkedList;
+import java.util.List;
 
 import static org.appland.settlers.model.Material.*;
 import static org.appland.settlers.model.actors.Rank.PRIVATE_RANK;
@@ -37,26 +36,25 @@ public class TestMint {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place brewery
         var point1 = new Point(6, 12);
         var brewery0 = map.placeBuilding(new Mint(player0), point1);
 
         // Connect the brewery with the headquarters
-        var road0 = map.placeAutoSelectedRoad(player0, brewery0.getFlag(), headquarter0.getFlag());
+        var road0 = map.placeAutoSelectedRoad(player0, brewery0.getFlag(), headquarters0.getFlag());
 
         // Make sure the headquarters has enough resources
-        Utils.adjustInventoryTo(headquarter0, PLANK, 20);
-        Utils.adjustInventoryTo(headquarter0, STONE, 20);
-        Utils.adjustInventoryTo(headquarter0, COAL, 20);
-        Utils.adjustInventoryTo(headquarter0, GOLD, 20);
-        Utils.adjustInventoryTo(headquarter0, BREWER, 20);
+        Utils.adjustInventoryTo(headquarters0, PLANK, 20);
+        Utils.adjustInventoryTo(headquarters0, STONE, 20);
+        Utils.adjustInventoryTo(headquarters0, COAL, 20);
+        Utils.adjustInventoryTo(headquarters0, GOLD, 20);
+        Utils.adjustInventoryTo(headquarters0, BREWER, 20);
 
         // Wait for the brewery to get constructed and occupied
         Utils.waitForBuildingToBeConstructed(brewery0);
@@ -89,12 +87,11 @@ public class TestMint {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point21 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point21);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point21);
 
         // Place mint
         var point22 = new Point(6, 12);
@@ -122,12 +119,11 @@ public class TestMint {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point21 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point21);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point21);
 
         // Place mint
         var point22 = new Point(6, 12);
@@ -155,12 +151,11 @@ public class TestMint {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point21 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point21);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point21);
 
         // Place mint
         var point22 = new Point(6, 12);
@@ -188,18 +183,17 @@ public class TestMint {
 
         // Create a single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mint
         var point3 = new Point(7, 9);
         var mint = map.placeBuilding(new Mint(player0), point3);
 
-        // Connect the mint with the headquarter
+        // Connect the mint with the headquarters
         var point4 = new Point(8, 8);
         var point5 = new Point(7, 7);
         var point6 = new Point(8, 6);
@@ -219,9 +213,9 @@ public class TestMint {
     @Test
     public void testHeadquarterHasOneMinterAtStart() {
         var player = new Player("Player 1", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var headquarter = new Headquarter(player);
+        var headquarters = new Headquarter(player);
 
-        assertEquals(headquarter.getAmount(MINTER), 1);
+        assertEquals(headquarters.getAmount(MINTER), 1);
     }
 
     @Test
@@ -229,18 +223,17 @@ public class TestMint {
 
         // Create a single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mint
         var point3 = new Point(7, 9);
         var mint = map.placeBuilding(new Mint(player0), point3);
 
-        // Connect the mint with the headquarter
+        // Connect the mint with the headquarters
         var point4 = new Point(8, 8);
         var point5 = new Point(7, 7);
         var point6 = new Point(8, 6);
@@ -253,7 +246,7 @@ public class TestMint {
 
         assertTrue(mint.needsWorker());
 
-        // Verify that a minter leaves the headquarter
+        // Verify that a minter leaves the headquarters
         Utils.fastForward(3, map);
 
         assertTrue(map.getWorkers().size() >= 3);
@@ -282,18 +275,17 @@ public class TestMint {
 
         // Create a single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mint
         var point3 = new Point(7, 9);
         var mint = map.placeBuilding(new Mint(player0), point3);
 
-        // Connect the mint with the headquarter
+        // Connect the mint with the headquarters
         var point4 = new Point(8, 8);
         var point5 = new Point(7, 7);
         var point6 = new Point(8, 6);
@@ -306,7 +298,7 @@ public class TestMint {
 
         assertTrue(mint.needsWorker());
 
-        // Verify that a minter leaves the headquarter
+        // Verify that a minter leaves the headquarters
         var minter0 = Utils.waitForWorkerOutsideBuilding(Minter.class, player0);
 
         assertNotNull(minter0);
@@ -320,30 +312,29 @@ public class TestMint {
 
         // Create a single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
-        // Remove all minters from the headquarter and add one crucible
-        Utils.adjustInventoryTo(headquarter, MINTER, 0);
-        Utils.adjustInventoryTo(headquarter, CRUCIBLE, 1);
+        // Remove all minters from the headquarters and add one crucible
+        Utils.adjustInventoryTo(headquarters, MINTER, 0);
+        Utils.adjustInventoryTo(headquarters, CRUCIBLE, 1);
 
         // Place mint
         var point3 = new Point(7, 9);
         var mint = map.placeBuilding(new Mint(player0), point3);
 
-        // Connect the mint with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, mint.getFlag(), headquarter.getFlag());
+        // Connect the mint with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, mint.getFlag(), headquarters.getFlag());
 
         // Finish construction of the mint
         Utils.constructHouse(mint);
 
         assertTrue(mint.needsWorker());
 
-        // Verify that a minter leaves the headquarter
+        // Verify that a minter leaves the headquarters
         Utils.fastForward(3, map);
 
         assertTrue(map.getWorkers().size() >= 3);
@@ -372,12 +363,11 @@ public class TestMint {
 
         // Create a single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mint
         var point3 = new Point(7, 9);
@@ -408,12 +398,11 @@ public class TestMint {
 
         // Create a single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mint
         var point3 = new Point(7, 9);
@@ -436,19 +425,18 @@ public class TestMint {
 
         // Create a single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mint
         var point3 = new Point(7, 9);
         var mint = map.placeBuilding(new Mint(player0), point3);
 
-        // Connect the mint with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, mint.getFlag(), headquarter.getFlag());
+        // Connect the mint with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, mint.getFlag(), headquarters.getFlag());
 
         // Finish construction of the mint
         Utils.constructHouse(mint);
@@ -495,18 +483,17 @@ public class TestMint {
 
         // Create a single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mint
         var point3 = new Point(7, 9);
         var mint = map.placeBuilding(new Mint(player0), point3);
 
-        // Connect the mint with the headquarter
+        // Connect the mint with the headquarters
         var point4 = new Point(8, 8);
         var point5 = new Point(7, 7);
         var point6 = new Point(8, 6);
@@ -562,22 +549,21 @@ public class TestMint {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point3 = new Point(6, 4);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point3);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point3);
 
         // Remove all coins from the headquarters
-        Utils.adjustInventoryTo(headquarter, COIN, 0);
+        Utils.adjustInventoryTo(headquarters, COIN, 0);
 
         // Place barracks
         var point4 = new Point(10, 4);
         var barracks = map.placeBuilding(new Barracks(player0), point4);
 
         // Connect the barracks to the headquarters
-        var road2 = map.placeAutoSelectedRoad(player0, barracks.getFlag(), headquarter.getFlag());
+        var road2 = map.placeAutoSelectedRoad(player0, barracks.getFlag(), headquarters.getFlag());
 
         // Wait for the barracks to get constructed and occupied
         Utils.waitForBuildingToBeConstructed(barracks);
@@ -597,8 +583,8 @@ public class TestMint {
         Utils.waitForNonMilitaryBuildingToGetPopulated(mint);
 
         // Wait for the courier on the road between the coal mine and the mint hut to have a bread cargo
-        Utils.adjustInventoryTo(headquarter, COAL, 1);
-        Utils.adjustInventoryTo(headquarter, GOLD, 1);
+        Utils.adjustInventoryTo(headquarters, COAL, 1);
+        Utils.adjustInventoryTo(headquarters, GOLD, 1);
 
         Utils.waitForFlagToGetStackedCargo(mint.getFlag(), 1);
 
@@ -620,22 +606,21 @@ public class TestMint {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point3 = new Point(6, 4);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point3);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point3);
 
         // Adjust the inventory so that there are no stones, planks, or coins
-        Utils.clearInventory(headquarter, PLANK, STONE, COIN, COAL, GOLD);
+        Utils.clearInventory(headquarters, PLANK, STONE, COIN, COAL, GOLD);
 
         // Place storehouse
         var point4 = new Point(10, 4);
         var storehouse = map.placeBuilding(new Storehouse(player0), point4);
 
         // Connect the storehouse to the headquarters
-        var road2 = map.placeAutoSelectedRoad(player0, storehouse.getFlag(), headquarter.getFlag());
+        var road2 = map.placeAutoSelectedRoad(player0, storehouse.getFlag(), headquarters.getFlag());
 
         // Place the mint
         var point1 = new Point(14, 4);
@@ -665,7 +650,7 @@ public class TestMint {
         Utils.fastForwardUntilWorkerCarriesCargo(road0.getCourier());
 
         // Verify that the courier delivers the cargo to the storehouse's flag so that it can continue to the headquarters
-        assertEquals(headquarter.getAmount(COIN), 0);
+        assertEquals(headquarters.getAmount(COIN), 0);
         assertEquals(mint.getAmount(COIN), 0);
         assertFalse(storehouse.needsMaterial(COIN));
         assertTrue(storehouse.isUnderConstruction());
@@ -682,15 +667,14 @@ public class TestMint {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point3 = new Point(6, 4);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point3);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point3);
 
         // Adjust the inventory so that there are no planks, stones or coins
-        Utils.clearInventory(headquarter, PLANK, COIN, STONE, COAL, GOLD);
+        Utils.clearInventory(headquarters, PLANK, COIN, STONE, COAL, GOLD);
 
         // Place barracks
         var point4 = new Point(10, 4);
@@ -700,7 +684,7 @@ public class TestMint {
         Utils.constructHouse(barracks);
 
         // Connect the barracks to the headquarters
-        var road2 = map.placeAutoSelectedRoad(player0, barracks.getFlag(), headquarter.getFlag());
+        var road2 = map.placeAutoSelectedRoad(player0, barracks.getFlag(), headquarters.getFlag());
 
         // Place the mint
         var point1 = new Point(14, 4);
@@ -732,7 +716,7 @@ public class TestMint {
         assertEquals(road0.getCourier().getCargo().getTarget(), barracks);
 
         // Verify that no coin is delivered from the headquarters
-        Utils.adjustInventoryTo(headquarter, COIN, 1);
+        Utils.adjustInventoryTo(headquarters, COIN, 1);
 
         assertEquals(barracks.getCanHoldAmount(COIN) - barracks.getAmount(COIN), 1);
         assertFalse(barracks.needsMaterial(COIN));
@@ -742,8 +726,8 @@ public class TestMint {
                 break;
             }
 
-            assertNull(headquarter.getWorker().getCargo());
-            assertEquals(headquarter.getAmount(COIN), 1);
+            assertNull(headquarters.getWorker().getCargo());
+            assertEquals(headquarters.getAmount(COIN), 1);
 
             map.stepTime();
         }
@@ -754,12 +738,11 @@ public class TestMint {
 
         // Create a single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mint
         var point3 = new Point(7, 9);
@@ -790,12 +773,11 @@ public class TestMint {
 
         // Create a single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mint
         var point3 = new Point(7, 9);
@@ -833,12 +815,11 @@ public class TestMint {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place mint
         var point26 = new Point(8, 8);
@@ -897,12 +878,11 @@ public class TestMint {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place mint
         var point26 = new Point(8, 8);
@@ -944,20 +924,20 @@ public class TestMint {
 
         assertEquals(cargo.getPosition(), mint0.getFlag().getPosition());
 
-        // Remove the resources needed for the mint in the headquarter
-        Utils.adjustInventoryTo(headquarter0, GOLD, 0);
-        Utils.adjustInventoryTo(headquarter0, COAL, 0);
+        // Remove the resources needed for the mint in the headquarters
+        Utils.adjustInventoryTo(headquarters0, GOLD, 0);
+        Utils.adjustInventoryTo(headquarters0, COAL, 0);
 
-        // Connect the mint with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), mint0.getFlag());
+        // Connect the mint with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, headquarters0.getFlag(), mint0.getFlag());
 
         // Assign a courier to the road
         var courier = new Courier(player0, map);
-        map.placeWorker(courier, headquarter0.getFlag());
+        map.placeWorker(courier, headquarters0.getFlag());
         courier.assignToRoad(road0);
 
         // Wait for the courier to reach the idle point of the road
-        assertNotEquals(courier.getTarget(), headquarter0.getFlag().getPosition());
+        assertNotEquals(courier.getTarget(), headquarters0.getFlag().getPosition());
         assertNotEquals(courier.getTarget(), mint0.getFlag().getPosition());
         assertTrue(road0.getWayPoints().contains(courier.getTarget()));
 
@@ -974,16 +954,16 @@ public class TestMint {
         assertNotNull(courier.getCargo());
         assertEquals(courier.getCargo(), cargo);
 
-        // Verify that the courier delivers the cargo to the headquarter
-        assertEquals(courier.getTarget(), headquarter0.getPosition());
+        // Verify that the courier delivers the cargo to the headquarters
+        assertEquals(courier.getTarget(), headquarters0.getPosition());
 
-        var amount = headquarter0.getAmount(COIN);
+        var amount = headquarters0.getAmount(COIN);
 
-        Utils.fastForwardUntilWorkerReachesPoint(courier, headquarter0.getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(courier, headquarters0.getPosition());
 
-        // Verify that the courier has delivered the cargo to the headquarter
+        // Verify that the courier has delivered the cargo to the headquarters
         assertNull(courier.getCargo());
-        assertEquals(headquarter0.getAmount(COIN), amount + 1);
+        assertEquals(headquarters0.getAmount(COIN), amount + 1);
     }
 
     @Test
@@ -991,12 +971,11 @@ public class TestMint {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place mint
         var point26 = new Point(8, 8);
@@ -1016,16 +995,16 @@ public class TestMint {
 
         mint0.tearDown();
 
-        // Verify that the worker leaves the building and goes back to the headquarter
+        // Verify that the worker leaves the building and goes back to the headquarters
         assertFalse(worker.isInsideBuilding());
-        assertEquals(worker.getTarget(), headquarter0.getPosition());
+        assertEquals(worker.getTarget(), headquarters0.getPosition());
 
-        var amount = headquarter0.getAmount(MINTER);
+        var amount = headquarters0.getAmount(MINTER);
 
-        Utils.fastForwardUntilWorkerReachesPoint(worker, headquarter0.getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(worker, headquarters0.getPosition());
 
-        // Verify that the minter is stored correctly in the headquarter
-        assertEquals(headquarter0.getAmount(MINTER), amount + 1);
+        // Verify that the minter is stored correctly in the headquarters
+        assertEquals(headquarters0.getAmount(MINTER), amount + 1);
     }
 
     @Test
@@ -1033,19 +1012,18 @@ public class TestMint {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place mint
         var point26 = new Point(8, 8);
         var mint0 = map.placeBuilding(new Mint(player0), point26);
 
-        // Connect the mint with the headquarter
-        map.placeAutoSelectedRoad(player0, mint0.getFlag(), headquarter0.getFlag());
+        // Connect the mint with the headquarters
+        map.placeAutoSelectedRoad(player0, mint0.getFlag(), headquarters0.getFlag());
 
         // Finish construction of the mint
         Utils.constructHouse(mint0);
@@ -1061,9 +1039,9 @@ public class TestMint {
 
         mint0.tearDown();
 
-        // Verify that the worker leaves the building and goes back to the headquarter
+        // Verify that the worker leaves the building and goes back to the headquarters
         assertFalse(worker.isInsideBuilding());
-        assertEquals(worker.getTarget(), headquarter0.getPosition());
+        assertEquals(worker.getTarget(), headquarters0.getPosition());
 
         // Verify that the worker plans to use the roads
         var firstStep = true;
@@ -1082,19 +1060,18 @@ public class TestMint {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place mint
         var point26 = new Point(8, 8);
         var mint0 = map.placeBuilding(new Mint(player0), point26);
 
-        // Connect the mint with the headquarter
-        map.placeAutoSelectedRoad(player0, mint0.getFlag(), headquarter0.getFlag());
+        // Connect the mint with the headquarters
+        map.placeAutoSelectedRoad(player0, mint0.getFlag(), headquarters0.getFlag());
 
         // Finish construction of the mint
         Utils.constructHouse(mint0);
@@ -1126,12 +1103,11 @@ public class TestMint {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place mint
         var point26 = new Point(8, 8);
@@ -1153,12 +1129,11 @@ public class TestMint {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place mint
         var point26 = new Point(8, 8);
@@ -1180,19 +1155,18 @@ public class TestMint {
 
         // Create game map
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mint
         var point1 = new Point(12, 8);
         var mint0 = map.placeBuilding(new Mint(player0), point1);
 
-        // Connect the mint and the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, mint0.getFlag(), headquarter.getFlag());
+        // Connect the mint and the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, mint0.getFlag(), headquarters.getFlag());
 
         // Finish the mint
         Utils.constructHouse(mint0);
@@ -1238,19 +1212,18 @@ public class TestMint {
 
         // Create game map
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mint
         var point1 = new Point(10, 8);
         var mint0 = map.placeBuilding(new Mint(player0), point1);
 
-        // Connect the mint and the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, mint0.getFlag(), headquarter.getFlag());
+        // Connect the mint and the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, mint0.getFlag(), headquarters.getFlag());
 
         // Finish the mint
         Utils.constructHouse(mint0);
@@ -1303,14 +1276,13 @@ public class TestMint {
 
         // Create players
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
 
         // Create game map
-        var map = new GameMap(players, 50, 51);
+        var map = new GameMap(List.of(player0), 50, 51);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(15, 15);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mint
         var point1 = new Point(20, 14);
@@ -1319,10 +1291,10 @@ public class TestMint {
         // Finish construction of the mint
         Utils.constructHouse(mint0);
 
-        // Connect the mint with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), mint0.getFlag());
+        // Connect the mint with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, headquarters0.getFlag(), mint0.getFlag());
 
-        // Wait for minter to get assigned and leave the headquarter
+        // Wait for minter to get assigned and leave the headquarters
         var workers = Utils.waitForWorkersOutsideBuilding(Minter.class, 1, player0);
 
         assertNotNull(workers);
@@ -1337,30 +1309,23 @@ public class TestMint {
     @Test
     public void testWorkerGoesBackToOwnStorageEvenWithoutRoadsAndEnemiesStorageIsCloser() throws Exception {
 
-        // Create player list with two players
+        // Create multiplayer game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
         var player1 = new Player("Player 1", PlayerColor.GREEN, Nation.ROMANS, PlayerType.HUMAN);
         var player2 = new Player("Player 2", PlayerColor.RED, Nation.ROMANS, PlayerType.HUMAN);
+        var map = new GameMap(List.of(player0, player1, player2), 100, 101);
 
-        var players = new LinkedList<Player>();
-        players.add(player0);
-        players.add(player1);
-        players.add(player2);
-
-        // Create game map choosing two players
-        var map = new GameMap(players, 100, 101);
-
-        // Place player 2's headquarter
+        // Place player 2's headquarters
         var point10 = new Point(70, 70);
-        var headquarter2 = map.placeBuilding(new Headquarter(player2), point10);
+        var headquarters2 = map.placeBuilding(new Headquarter(player2), point10);
 
-        // Place player 0's headquarter
+        // Place player 0's headquarters
         var point0 = new Point(9, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
-        // Place player 1's headquarter
+        // Place player 1's headquarters
         var point1 = new Point(45, 5);
-        var headquarter1 = map.placeBuilding(new Headquarter(player1), point1);
+        var headquarters1 = map.placeBuilding(new Headquarter(player1), point1);
 
         // Place fortress for player 0
         var point2 = new Point(21, 9);
@@ -1385,7 +1350,7 @@ public class TestMint {
         // Verify that the worker goes back to its own storage when the fortress is torn down
         fortress0.tearDown();
 
-        assertEquals(worker.getTarget(), headquarter0.getPosition());
+        assertEquals(worker.getTarget(), headquarters0.getPosition());
     }
 
     @Test
@@ -1393,12 +1358,11 @@ public class TestMint {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place first flag
         var point1 = new Point(10, 4);
@@ -1408,8 +1372,8 @@ public class TestMint {
         var point2 = new Point(14, 4);
         var mint0 = map.placeBuilding(new Mint(player0), point2.upLeft());
 
-        // Connect headquarter and first flag
-        var road0 = map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), flag0);
+        // Connect headquarters and first flag
+        var road0 = map.placeAutoSelectedRoad(player0, headquarters0.getFlag(), flag0);
 
         // Connect the first flag with the second flag
         var road1 = map.placeAutoSelectedRoad(player0, flag0, mint0.getFlag());
@@ -1428,7 +1392,7 @@ public class TestMint {
         assertNotNull(minter);
         assertEquals(minter.getTarget(), mint0.getPosition());
 
-        Utils.fastForwardUntilWorkerReachesPoint(minter, headquarter0.getFlag().getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(minter, headquarters0.getFlag().getPosition());
 
         map.stepTime();
 
@@ -1443,10 +1407,10 @@ public class TestMint {
 
         assertEquals(minter.getPosition(), flag0.getPosition());
 
-        // Verify that the minter returns to the headquarter when it reaches the flag
-        assertEquals(minter.getTarget(), headquarter0.getPosition());
+        // Verify that the minter returns to the headquarters when it reaches the flag
+        assertEquals(minter.getTarget(), headquarters0.getPosition());
 
-        Utils.fastForwardUntilWorkerReachesPoint(minter, headquarter0.getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(minter, headquarters0.getPosition());
     }
 
     @Test
@@ -1454,12 +1418,11 @@ public class TestMint {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place first flag
         var point1 = new Point(10, 4);
@@ -1469,8 +1432,8 @@ public class TestMint {
         var point2 = new Point(14, 4);
         var mint0 = map.placeBuilding(new Mint(player0), point2.upLeft());
 
-        // Connect headquarter and first flag
-        var road0 = map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), flag0);
+        // Connect headquarters and first flag
+        var road0 = map.placeAutoSelectedRoad(player0, headquarters0.getFlag(), flag0);
 
         // Connect the first flag with the second flag
         var road1 = map.placeAutoSelectedRoad(player0, flag0, mint0.getFlag());
@@ -1489,7 +1452,7 @@ public class TestMint {
         assertNotNull(minter);
         assertEquals(minter.getTarget(), mint0.getPosition());
 
-        Utils.fastForwardUntilWorkerReachesPoint(minter, headquarter0.getFlag().getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(minter, headquarters0.getFlag().getPosition());
 
         map.stepTime();
 
@@ -1510,7 +1473,7 @@ public class TestMint {
         Utils.fastForwardUntilWorkerReachesPoint(minter, mint0.getFlag().getPosition());
 
         // Verify that the minter goes out to minter instead of going directly back
-        assertNotEquals(minter.getTarget(), headquarter0.getPosition());
+        assertNotEquals(minter.getTarget(), headquarters0.getPosition());
     }
 
     @Test
@@ -1518,12 +1481,11 @@ public class TestMint {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place first flag
         var point1 = new Point(10, 4);
@@ -1533,8 +1495,8 @@ public class TestMint {
         var point2 = new Point(14, 4);
         var mint0 = map.placeBuilding(new Mint(player0), point2.upLeft());
 
-        // Connect headquarter and first flag
-        var road0 = map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), flag0);
+        // Connect headquarters and first flag
+        var road0 = map.placeAutoSelectedRoad(player0, headquarters0.getFlag(), flag0);
 
         // Connect the first flag with the second flag
         var road1 = map.placeAutoSelectedRoad(player0, flag0, mint0.getFlag());
@@ -1570,7 +1532,7 @@ public class TestMint {
         assertEquals(minter.getPosition(), mint0.getFlag().getPosition());
 
         // Verify that the minter goes back to storage
-        assertEquals(minter.getTarget(), headquarter0.getPosition());
+        assertEquals(minter.getTarget(), headquarters0.getPosition());
     }
 
     @Test
@@ -1578,12 +1540,11 @@ public class TestMint {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(9, 9);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place mint
         var point26 = new Point(17, 17);
@@ -1610,7 +1571,7 @@ public class TestMint {
 
         mint0.tearDown();
 
-        // Verify that the worker leaves the building and goes back to the headquarter
+        // Verify that the worker leaves the building and goes back to the headquarters
         assertFalse(minter.isInsideBuilding());
         assertEquals(minter.getTarget(), storehouse0.getPosition());
 
@@ -1618,7 +1579,7 @@ public class TestMint {
 
         Utils.fastForwardUntilWorkerReachesPoint(minter, storehouse0.getPosition());
 
-        // Verify that the minter is stored correctly in the headquarter
+        // Verify that the minter is stored correctly in the headquarters
         assertEquals(storehouse0.getAmount(MINTER), amount + 1);
     }
 
@@ -1627,12 +1588,11 @@ public class TestMint {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(9, 9);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place mint
         var point26 = new Point(17, 17);
@@ -1662,16 +1622,16 @@ public class TestMint {
 
         mint0.tearDown();
 
-        // Verify that the worker leaves the building and goes back to the headquarter
+        // Verify that the worker leaves the building and goes back to the headquarters
         assertFalse(minter.isInsideBuilding());
-        assertEquals(minter.getTarget(), headquarter0.getPosition());
+        assertEquals(minter.getTarget(), headquarters0.getPosition());
 
-        var amount = headquarter0.getAmount(MINTER);
+        var amount = headquarters0.getAmount(MINTER);
 
-        Utils.fastForwardUntilWorkerReachesPoint(minter, headquarter0.getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(minter, headquarters0.getPosition());
 
-        // Verify that the minter is stored correctly in the headquarter
-        assertEquals(headquarter0.getAmount(MINTER), amount + 1);
+        // Verify that the minter is stored correctly in the headquarters
+        assertEquals(headquarters0.getAmount(MINTER), amount + 1);
     }
 
     @Test
@@ -1679,12 +1639,11 @@ public class TestMint {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(9, 9);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place mint
         var point26 = new Point(17, 17);
@@ -1717,16 +1676,16 @@ public class TestMint {
 
         mint0.tearDown();
 
-        // Verify that the worker leaves the building and goes back to the headquarter
+        // Verify that the worker leaves the building and goes back to the headquarters
         assertFalse(minter.isInsideBuilding());
-        assertEquals(minter.getTarget(), headquarter0.getPosition());
+        assertEquals(minter.getTarget(), headquarters0.getPosition());
 
-        var amount = headquarter0.getAmount(MINTER);
+        var amount = headquarters0.getAmount(MINTER);
 
-        Utils.fastForwardUntilWorkerReachesPoint(minter, headquarter0.getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(minter, headquarters0.getPosition());
 
-        // Verify that the minter is stored correctly in the headquarter
-        assertEquals(headquarter0.getAmount(MINTER), amount + 1);
+        // Verify that the minter is stored correctly in the headquarters
+        assertEquals(headquarters0.getAmount(MINTER), amount + 1);
     }
 
     @Test
@@ -1734,12 +1693,11 @@ public class TestMint {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(9, 9);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place mint
         var point26 = new Point(17, 17);
@@ -1763,16 +1721,16 @@ public class TestMint {
 
         mint0.tearDown();
 
-        // Verify that the worker leaves the building and goes back to the headquarter
+        // Verify that the worker leaves the building and goes back to the headquarters
         assertFalse(minter.isInsideBuilding());
-        assertEquals(minter.getTarget(), headquarter0.getPosition());
+        assertEquals(minter.getTarget(), headquarters0.getPosition());
 
-        var amount = headquarter0.getAmount(MINTER);
+        var amount = headquarters0.getAmount(MINTER);
 
-        Utils.fastForwardUntilWorkerReachesPoint(minter, headquarter0.getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(minter, headquarters0.getPosition());
 
-        // Verify that the minter is stored correctly in the headquarter
-        assertEquals(headquarter0.getAmount(MINTER), amount + 1);
+        // Verify that the minter is stored correctly in the headquarters
+        assertEquals(headquarters0.getAmount(MINTER), amount + 1);
     }
 
     @Test
@@ -1780,19 +1738,18 @@ public class TestMint {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(9, 9);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place mint
         var point26 = new Point(17, 17);
         var mint0 = map.placeBuilding(new Mint(player0), point26);
 
-        // Place road to connect the headquarter and the mint
-        var road0 = map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), mint0.getFlag());
+        // Place road to connect the headquarters and the mint
+        var road0 = map.placeAutoSelectedRoad(player0, headquarters0.getFlag(), mint0.getFlag());
 
         // Finish construction of the mint
         Utils.constructHouse(mint0);
@@ -1806,14 +1763,14 @@ public class TestMint {
         // Tear down the building
         mint0.tearDown();
 
-        // Verify that the worker goes to the building and then returns to the headquarter instead of entering
+        // Verify that the worker goes to the building and then returns to the headquarters instead of entering
         assertEquals(worker.getTarget(), mint0.getPosition());
 
         Utils.fastForwardUntilWorkerReachesPoint(worker, mint0.getPosition());
 
-        assertEquals(worker.getTarget(), headquarter0.getPosition());
+        assertEquals(worker.getTarget(), headquarters0.getPosition());
 
-        Utils.fastForwardUntilWorkerReachesPoint(worker, headquarter0.getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(worker, headquarters0.getPosition());
     }
 
     @Test
@@ -1821,12 +1778,11 @@ public class TestMint {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mint
         var point1 = new Point(7, 9);
@@ -1857,12 +1813,11 @@ public class TestMint {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mint
         var point1 = new Point(7, 9);
@@ -1878,8 +1833,8 @@ public class TestMint {
         assertEquals(minter0.getHome(), mint);
         assertEquals(mint.getWorker(), minter0);
 
-        // Connect the mint with the headquarter
-        map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), mint.getFlag());
+        // Connect the mint with the headquarters
+        map.placeAutoSelectedRoad(player0, headquarters0.getFlag(), mint.getFlag());
 
         // Make the mint produce some coins with full resources available
         for (int i = 0; i < 1000; i++) {
@@ -1917,12 +1872,11 @@ public class TestMint {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mint
         var point1 = new Point(7, 9);
@@ -1938,8 +1892,8 @@ public class TestMint {
         assertEquals(minter0.getHome(), mint);
         assertEquals(mint.getWorker(), minter0);
 
-        // Connect the mint with the headquarter
-        map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), mint.getFlag());
+        // Connect the mint with the headquarters
+        map.placeAutoSelectedRoad(player0, headquarters0.getFlag(), mint.getFlag());
 
         // Make the mint produce some coins with full resources available
         for (int i = 0; i < 1000; i++) {
@@ -1969,12 +1923,11 @@ public class TestMint {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mint
         var point1 = new Point(7, 9);
@@ -2003,12 +1956,11 @@ public class TestMint {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mint
         var point1 = new Point(10, 10);
@@ -2029,12 +1981,11 @@ public class TestMint {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mint
         var point1 = new Point(6, 12);
@@ -2053,12 +2004,11 @@ public class TestMint {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mint
         var point1 = new Point(6, 12);
@@ -2085,12 +2035,11 @@ public class TestMint {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mint
         var point1 = new Point(6, 12);
@@ -2120,19 +2069,18 @@ public class TestMint {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mint
         var point1 = new Point(16, 6);
         var mint = map.placeBuilding(new Mint(player0), point1);
 
-        // Connect the mint with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, mint.getFlag(), headquarter.getFlag());
+        // Connect the mint with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, mint.getFlag(), headquarters.getFlag());
 
         // Wait for the mint to get constructed and assigned a worker
         Utils.waitForBuildingToBeConstructed(mint);
@@ -2143,7 +2091,7 @@ public class TestMint {
         Utils.deliverCargo(mint, COAL);
 
         // Fill the flag with flour cargos
-        Utils.placeCargos(FLOUR, 8, mint.getFlag(), headquarter);
+        Utils.placeCargos(FLOUR, 8, mint.getFlag(), headquarters);
 
         // Remove the road
         map.removeRoad(road0);
@@ -2156,8 +2104,8 @@ public class TestMint {
             map.stepTime();
         }
 
-        // Reconnect the mint with the headquarter
-        var road1 = map.placeAutoSelectedRoad(player0, mint.getFlag(), headquarter.getFlag());
+        // Reconnect the mint with the headquarters
+        var road1 = map.placeAutoSelectedRoad(player0, mint.getFlag(), headquarters.getFlag());
 
         // Wait for the courier to pick up one of the cargos
         var courier = Utils.waitForRoadToGetAssignedCourier(road1);
@@ -2185,19 +2133,18 @@ public class TestMint {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mint
         var point1 = new Point(16, 6);
         var mint = map.placeBuilding(new Mint(player0), point1);
 
-        // Connect the mint with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, mint.getFlag(), headquarter.getFlag());
+        // Connect the mint with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, mint.getFlag(), headquarters.getFlag());
 
         // Wait for the mint to get constructed and assigned a worker
         Utils.waitForBuildingToBeConstructed(mint);
@@ -2210,7 +2157,7 @@ public class TestMint {
         Utils.deliverCargo(mint, COAL);
 
         // Fill the flag with cargos
-        Utils.placeCargos(FLOUR, 8, mint.getFlag(), headquarter);
+        Utils.placeCargos(FLOUR, 8, mint.getFlag(), headquarters);
 
         // Remove the road
         map.removeRoad(road0);
@@ -2223,8 +2170,8 @@ public class TestMint {
             map.stepTime();
         }
 
-        // Reconnect the mint with the headquarter
-        var road1 = map.placeAutoSelectedRoad(player0, mint.getFlag(), headquarter.getFlag());
+        // Reconnect the mint with the headquarters
+        var road1 = map.placeAutoSelectedRoad(player0, mint.getFlag(), headquarters.getFlag());
 
         // Wait for the courier to pick up one of the cargos
         var courier = Utils.waitForRoadToGetAssignedCourier(road1);
@@ -2270,23 +2217,22 @@ public class TestMint {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place Mint
         var point1 = new Point(7, 9);
         var mint0 = map.placeBuilding(new Mint(player0), point1);
 
-        // Place road to connect the mint with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, mint0.getFlag(), headquarter0.getFlag());
+        // Place road to connect the mint with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, mint0.getFlag(), headquarters0.getFlag());
 
         // Wait for the mint to get constructed and occupied
-        Utils.adjustInventoryTo(headquarter0, PLANK, 30);
-        Utils.adjustInventoryTo(headquarter0, STONE, 30);
+        Utils.adjustInventoryTo(headquarters0, PLANK, 30);
+        Utils.adjustInventoryTo(headquarters0, STONE, 30);
 
         Utils.waitForBuildingToBeConstructed(mint0);
 
@@ -2296,12 +2242,12 @@ public class TestMint {
         assertEquals(minter0.getHome(), mint0);
         assertEquals(mint0.getWorker(), minter0);
 
-        // Add a lot of material to the headquarter for the mint to consume
-        Utils.adjustInventoryTo(headquarter0, COAL, 40);
-        Utils.adjustInventoryTo(headquarter0, GOLD, 40);
+        // Add a lot of material to the headquarters for the mint to consume
+        Utils.adjustInventoryTo(headquarters0, COAL, 40);
+        Utils.adjustInventoryTo(headquarters0, GOLD, 40);
 
         // Block storage of coins
-        headquarter0.blockDeliveryOfMaterial(COIN);
+        headquarters0.blockDeliveryOfMaterial(COIN);
 
         // Verify that the mint puts eight coins on the flag and then stops
         Utils.waitForFlagToGetStackedCargo(mint0.getFlag(), 8);
@@ -2325,12 +2271,11 @@ public class TestMint {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(12, 6);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place storehouse
         var point1 = new Point(5, 5);
@@ -2340,22 +2285,22 @@ public class TestMint {
         var point2 = new Point(18, 6);
         var mint0 = map.placeBuilding(new Mint(player0), point2);
 
-        // Place road to connect the storehouse with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, storehouse.getFlag(), headquarter0.getFlag());
+        // Place road to connect the storehouse with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, storehouse.getFlag(), headquarters0.getFlag());
 
-        // Place road to connect the headquarter with the mint
-        var road1 = map.placeAutoSelectedRoad(player0, mint0.getFlag(), headquarter0.getFlag());
+        // Place road to connect the headquarters with the mint
+        var road1 = map.placeAutoSelectedRoad(player0, mint0.getFlag(), headquarters0.getFlag());
 
-        // Add a lot of planks and stones to the headquarter
-        Utils.adjustInventoryTo(headquarter0, PLANK, 30);
-        Utils.adjustInventoryTo(headquarter0, STONE, 30);
+        // Add a lot of planks and stones to the headquarters
+        Utils.adjustInventoryTo(headquarters0, PLANK, 30);
+        Utils.adjustInventoryTo(headquarters0, STONE, 30);
 
         // Wait for the mint and the storehouse to get constructed
         Utils.waitForBuildingsToBeConstructed(storehouse, mint0);
 
-        // Add a lot of material to the headquarter for the mint to consume
-        Utils.adjustInventoryTo(headquarter0, COAL, 40);
-        Utils.adjustInventoryTo(headquarter0, GOLD, 40);
+        // Add a lot of material to the headquarters for the mint to consume
+        Utils.adjustInventoryTo(headquarters0, COAL, 40);
+        Utils.adjustInventoryTo(headquarters0, GOLD, 40);
 
         // Wait for the mint and the storage to get occupied
         Utils.waitForNonMilitaryBuildingsToGetPopulated(storehouse, mint0);
@@ -2367,7 +2312,7 @@ public class TestMint {
         assertEquals(mint0.getWorker(), minter0);
 
         // Verify that the worker goes to the storage when the mint is torn down
-        headquarter0.blockDeliveryOfMaterial(MINTER);
+        headquarters0.blockDeliveryOfMaterial(MINTER);
 
         mint0.tearDown();
 
@@ -2379,7 +2324,7 @@ public class TestMint {
 
         assertEquals(minter0.getTarget(), storehouse.getPosition());
 
-        Utils.verifyWorkerWalksToTargetOnRoads(map, minter0, storehouse.getPosition());
+        Utils.verifyWorkerWalksToTargetOnRoads(minter0, storehouse.getPosition());
 
         assertFalse(map.getWorkers().contains(minter0));
     }
@@ -2389,12 +2334,11 @@ public class TestMint {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(12, 6);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place storehouse
         var point1 = new Point(5, 5);
@@ -2404,22 +2348,22 @@ public class TestMint {
         var point2 = new Point(18, 6);
         var mint0 = map.placeBuilding(new Mint(player0), point2);
 
-        // Place road to connect the storehouse with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, storehouse.getFlag(), headquarter0.getFlag());
+        // Place road to connect the storehouse with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, storehouse.getFlag(), headquarters0.getFlag());
 
-        // Place road to connect the headquarter with the mint
-        var road1 = map.placeAutoSelectedRoad(player0, mint0.getFlag(), headquarter0.getFlag());
+        // Place road to connect the headquarters with the mint
+        var road1 = map.placeAutoSelectedRoad(player0, mint0.getFlag(), headquarters0.getFlag());
 
-        // Add a lot of planks and stones to the headquarter
-        Utils.adjustInventoryTo(headquarter0, PLANK, 30);
-        Utils.adjustInventoryTo(headquarter0, STONE, 30);
+        // Add a lot of planks and stones to the headquarters
+        Utils.adjustInventoryTo(headquarters0, PLANK, 30);
+        Utils.adjustInventoryTo(headquarters0, STONE, 30);
 
         // Wait for the mint and the storehouse to get constructed
         Utils.waitForBuildingsToBeConstructed(storehouse, mint0);
 
-        // Add a lot of material to the headquarter for the mint to consume
-        Utils.adjustInventoryTo(headquarter0, COAL, 40);
-        Utils.adjustInventoryTo(headquarter0, GOLD, 40);
+        // Add a lot of material to the headquarters for the mint to consume
+        Utils.adjustInventoryTo(headquarters0, COAL, 40);
+        Utils.adjustInventoryTo(headquarters0, GOLD, 40);
 
         // Wait for the mint and the storage to get occupied
         Utils.waitForNonMilitaryBuildingsToGetPopulated(storehouse, mint0);
@@ -2431,7 +2375,7 @@ public class TestMint {
         assertEquals(mint0.getWorker(), minter0);
 
         // Verify that the worker goes to the storage off-road when the mint is torn down
-        headquarter0.blockDeliveryOfMaterial(MINTER);
+        headquarters0.blockDeliveryOfMaterial(MINTER);
 
         mint0.tearDown();
 
@@ -2455,33 +2399,32 @@ public class TestMint {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(12, 6);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Verify that worker goes out and in continuously when sent out without being blocked
-        Utils.adjustInventoryTo(headquarter0, MINTER, 1);
+        Utils.adjustInventoryTo(headquarters0, MINTER, 1);
 
-        assertEquals(headquarter0.getAmount(MINTER), 1);
+        assertEquals(headquarters0.getAmount(MINTER), 1);
 
-        headquarter0.pushOutAll(MINTER);
+        headquarters0.pushOutAll(MINTER);
 
         for (int i = 0; i < 10; i++) {
             var worker = Utils.waitForWorkerOutsideBuilding(Minter.class, player0);
 
-            assertEquals(headquarter0.getAmount(MINTER), 0);
-            assertEquals(worker.getPosition(), headquarter0.getPosition());
-            assertEquals(worker.getTarget(), headquarter0.getFlag().getPosition());
+            assertEquals(headquarters0.getAmount(MINTER), 0);
+            assertEquals(worker.getPosition(), headquarters0.getPosition());
+            assertEquals(worker.getTarget(), headquarters0.getFlag().getPosition());
 
-            Utils.fastForwardUntilWorkerReachesPoint(worker, headquarter0.getFlag().getPosition());
+            Utils.fastForwardUntilWorkerReachesPoint(worker, headquarters0.getFlag().getPosition());
 
-            assertEquals(worker.getPosition(), headquarter0.getFlag().getPosition());
-            assertEquals(worker.getTarget(), headquarter0.getPosition());
+            assertEquals(worker.getPosition(), headquarters0.getFlag().getPosition());
+            assertEquals(worker.getTarget(), headquarters0.getPosition());
 
-            Utils.fastForwardUntilWorkerReachesPoint(worker, headquarter0.getPosition());
+            Utils.fastForwardUntilWorkerReachesPoint(worker, headquarters0.getPosition());
 
             assertFalse(map.getWorkers().contains(worker));
         }
@@ -2492,29 +2435,28 @@ public class TestMint {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(12, 6);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Verify that worker goes out and in continuously when sent out without being blocked
-        Utils.adjustInventoryTo(headquarter0, MINTER, 1);
+        Utils.adjustInventoryTo(headquarters0, MINTER, 1);
 
-        headquarter0.blockDeliveryOfMaterial(MINTER);
-        headquarter0.pushOutAll(MINTER);
+        headquarters0.blockDeliveryOfMaterial(MINTER);
+        headquarters0.pushOutAll(MINTER);
 
         var worker = Utils.waitForWorkerOutsideBuilding(Minter.class, player0);
 
-        assertEquals(worker.getPosition(), headquarter0.getPosition());
-        assertEquals(worker.getTarget(), headquarter0.getFlag().getPosition());
+        assertEquals(worker.getPosition(), headquarters0.getPosition());
+        assertEquals(worker.getTarget(), headquarters0.getFlag().getPosition());
 
-        Utils.fastForwardUntilWorkerReachesPoint(worker, headquarter0.getFlag().getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(worker, headquarters0.getFlag().getPosition());
 
-        assertEquals(worker.getPosition(), headquarter0.getFlag().getPosition());
+        assertEquals(worker.getPosition(), headquarters0.getFlag().getPosition());
         assertNotNull(worker.getTarget());
-        assertNotEquals(worker.getTarget(), headquarter0.getPosition());
+        assertNotEquals(worker.getTarget(), headquarters0.getPosition());
         assertFalse(worker.isDead());
 
         Utils.fastForwardUntilWorkerReachesPoint(worker, worker.getTarget());
@@ -2527,33 +2469,32 @@ public class TestMint {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(12, 6);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mint
         var point1 = new Point(7, 9);
         var mint0 = map.placeBuilding(new Mint(player0), point1);
 
-        // Place road to connect the mint with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, mint0.getFlag(), headquarter0.getFlag());
+        // Place road to connect the mint with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, mint0.getFlag(), headquarters0.getFlag());
 
-        Utils.adjustInventoryTo(headquarter0, PLANK, 30);
-        Utils.adjustInventoryTo(headquarter0, STONE, 30);
+        Utils.adjustInventoryTo(headquarters0, PLANK, 30);
+        Utils.adjustInventoryTo(headquarters0, STONE, 30);
 
         // Wait for the mint to get constructed and occupied
         Utils.waitForBuildingToBeConstructed(mint0);
         Utils.waitForNonMilitaryBuildingToGetPopulated(mint0);
 
         /* Verify that worker goes out and then walks away and dies when the building is torn down because delivery is
-           blocked in the headquarter
+           blocked in the headquarters
            */
 
        
-        headquarter0.blockDeliveryOfMaterial(MINTER);
+        headquarters0.blockDeliveryOfMaterial(MINTER);
 
         var worker = mint0.getWorker();
 
@@ -2566,7 +2507,7 @@ public class TestMint {
         assertEquals(worker.getPosition(), mint0.getFlag().getPosition());
         assertNotNull(worker.getTarget());
         assertNotEquals(worker.getTarget(), mint0.getPosition());
-        assertNotEquals(worker.getTarget(), headquarter0.getPosition());
+        assertNotEquals(worker.getTarget(), headquarters0.getPosition());
         assertFalse(worker.isDead());
 
         Utils.fastForwardUntilWorkerReachesPoint(worker, worker.getTarget());
@@ -2607,22 +2548,21 @@ public class TestMint {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(12, 6);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mint
         var point1 = new Point(7, 9);
         var mint0 = map.placeBuilding(new Mint(player0), point1);
 
-        // Place road to connect the mint with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, mint0.getFlag(), headquarter0.getFlag());
+        // Place road to connect the mint with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, mint0.getFlag(), headquarters0.getFlag());
 
-        Utils.adjustInventoryTo(headquarter0, PLANK, 30);
-        Utils.adjustInventoryTo(headquarter0, STONE, 30);
+        Utils.adjustInventoryTo(headquarters0, PLANK, 30);
+        Utils.adjustInventoryTo(headquarters0, STONE, 30);
 
         // Wait for the mint to get constructed
         Utils.waitForBuildingToBeConstructed(mint0);
@@ -2630,22 +2570,22 @@ public class TestMint {
         // Wait for a minter to start walking to the mint
         var minter = Utils.waitForWorkerOutsideBuilding(Minter.class, player0);
 
-        // Wait for the minter to go past the headquarter's flag
-        Utils.fastForwardUntilWorkerReachesPoint(minter, headquarter0.getFlag().getPosition());
+        // Wait for the minter to go past the headquarters's flag
+        Utils.fastForwardUntilWorkerReachesPoint(minter, headquarters0.getFlag().getPosition());
 
         map.stepTime();
 
         // Verify that the minter goes away and dies when the house has been torn down and storage is not possible
         assertEquals(minter.getTarget(), mint0.getPosition());
 
-        headquarter0.blockDeliveryOfMaterial(MINTER);
+        headquarters0.blockDeliveryOfMaterial(MINTER);
 
         mint0.tearDown();
 
         Utils.fastForwardUntilWorkerReachesPoint(minter, mint0.getFlag().getPosition());
 
         assertEquals(minter.getPosition(), mint0.getFlag().getPosition());
-        assertNotEquals(minter.getTarget(), headquarter0.getPosition());
+        assertNotEquals(minter.getTarget(), headquarters0.getPosition());
         assertFalse(minter.isInsideBuilding());
         assertNull(mint0.getWorker());
         assertNotNull(minter.getTarget());
@@ -2653,5 +2593,43 @@ public class TestMint {
         Utils.fastForwardUntilWorkerReachesPoint(minter, minter.getTarget());
 
         assertTrue(minter.isDead());
+    }
+
+    @Test
+    public void testCannotEvacuateMint() throws InvalidUserActionException {
+
+        // Starting new game
+        var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
+        var map = new GameMap(List.of(player0), 40, 41);
+
+        // Place headquarters
+        var point0 = new Point(5, 5);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
+
+        // Place brewery
+        var point1 = new Point(6, 12);
+        var mint0 = map.placeBuilding(new Mint(player0), point1);
+
+        // Connect the brewery with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, mint0.getFlag(), headquarters0.getFlag());
+
+        // Make sure the headquarters has enough resources
+        Utils.adjustInventoryTo(headquarters0, PLANK, 20);
+        Utils.adjustInventoryTo(headquarters0, STONE, 20);
+        Utils.adjustInventoryTo(headquarters0, COAL, 20);
+        Utils.adjustInventoryTo(headquarters0, GOLD, 20);
+        Utils.adjustInventoryTo(headquarters0, BREWER, 20);
+
+        // Wait for the brewery to get constructed and occupied
+        Utils.waitForBuildingToBeConstructed(mint0);
+
+        Utils.waitForNonMilitaryBuildingToGetPopulated(mint0);
+
+        // Verify that the mill can't be evacuated
+        try {
+            mint0.evacuate();
+
+            fail();
+        } catch (InvalidUserActionException e) { }
     }
 }

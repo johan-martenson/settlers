@@ -1456,7 +1456,7 @@ public class TestWell {
         Utils.constructHouse(storehouse0);
 
         // Wait for the var worker to be back inside the well
-        Utils.waitForWorkerToBeInside(well0.getWorker(), map);
+        Utils.waitForWorkerToBeInside(well0.getWorker());
 
         // Destroy the well
         var wellWorker = well0.getWorker();
@@ -1510,7 +1510,7 @@ public class TestWell {
         storehouse0.tearDown();
 
         // Wait for the var worker to be back inside the well
-        Utils.waitForWorkerToBeInside(well0.getWorker(), map);
+        Utils.waitForWorkerToBeInside(well0.getWorker());
 
         // Destroy the well
         var wellWorker = well0.getWorker();
@@ -2129,7 +2129,7 @@ public class TestWell {
 
         assertEquals(wellWorker0.getTarget(), storehouse.getPosition());
 
-        Utils.verifyWorkerWalksToTargetOnRoads(map, wellWorker0, storehouse.getPosition());
+        Utils.verifyWorkerWalksToTargetOnRoads(wellWorker0, storehouse.getPosition());
 
         assertFalse(map.getWorkers().contains(wellWorker0));
     }
@@ -2393,5 +2393,39 @@ public class TestWell {
         Utils.fastForwardUntilWorkerReachesPoint(wellWorker, wellWorker.getTarget());
 
         assertTrue(wellWorker.isDead());
+    }
+
+
+    @Test
+    public void testCannotEvacuateWell() throws Exception {
+
+        // Create new game
+        var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
+        var map = new GameMap(List.of(player0), 20, 21);
+
+        // Place headquarters
+        var point0 = new Point(5, 5);
+        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+
+        // Place well
+        var point1 = new Point(8, 6);
+        var well = map.placeBuilding(new Well(player0), point1);
+
+        // Connect the well with the headquarters
+        var point2 = new Point(6, 4);
+        var point3 = new Point(8, 4);
+        var point4 = new Point(9, 5);
+        var road0 = map.placeRoad(player0, point2, point3, point4);
+
+        // Wait for the well to get constructed and populated
+        Utils.waitForBuildingToBeConstructed(well);
+        var wellWorker = (WellWorker) Utils.waitForNonMilitaryBuildingToGetPopulated(well);
+
+        // Verify that the well can't be evacuated
+        try {
+            well.evacuate();
+
+            fail();
+        } catch (InvalidUserActionException e) { }
     }
 }

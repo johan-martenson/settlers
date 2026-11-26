@@ -328,7 +328,7 @@ public class TestMessages {
         // Wait for the fisherman to finish fishing
         assertFalse(fishery.isOutOfNaturalResources());
 
-        Utils.waitForFishermanToStopFishing(fisherman, map);
+        Utils.waitForFishermanToStopFishing(fisherman);
 
         // Let the fisherman go back to the fishery
         assertEquals(fisherman.getTarget(), fishery.getPosition());
@@ -660,7 +660,7 @@ public class TestMessages {
         var defender = Utils.waitForSoldierNotDyingOutsideBuilding(player1);
 
         // Wait for the general to beat the private
-        Utils.waitForFightToStart(map, attacker, defender);
+        Utils.waitForFightToStart(attacker, defender);
 
         Utils.waitForSoldierToWinFight(attacker);
 

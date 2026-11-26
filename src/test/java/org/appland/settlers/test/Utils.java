@@ -500,7 +500,7 @@ public class Utils {
         var map = player.getMap();
         var workers = new LinkedList<T>();
 
-        for (int i = 0; i < 5000; i++) {
+        for (int i = 0; i < 5_000; i++) {
             workers.clear();
 
             for (var worker : map.getWorkers()) {
@@ -555,13 +555,13 @@ public class Utils {
         assertFalse(map.getBuildings().contains(building));
     }
 
-    public static void waitForFightToStart(GameMap map, Soldier attacker, Soldier defender) throws InvalidUserActionException {
+    public static void waitForFightToStart(Soldier attacker, Soldier defender) throws InvalidUserActionException {
         for (int i = 0; i < 1000; i++) {
             if (attacker.isFighting() && defender.isFighting()) {
                 break;
             }
 
-            map.stepTime();
+            attacker.getPlayer().getMap().stepTime();
         }
 
         assertTrue(defender.isFighting());
@@ -624,7 +624,7 @@ public class Utils {
     }
 
     static WildAnimal waitForAnimalToAppear(GameMap map) throws InvalidUserActionException {
-        for (int i = 0; i < 2000; i++) {
+        for (int i = 0; i < 2_000; i++) {
             if (!map.getWildAnimals().isEmpty()) {
                 break;
             }
@@ -640,7 +640,7 @@ public class Utils {
     public static WildAnimal waitForWildAnimalCloseToPoint(Point point, GameMap map) throws InvalidUserActionException {
         var animal = (WildAnimal) null;
 
-        for (int i = 0; i < 5000; i++) {
+        for (int i = 0; i < 5_000; i++) {
 
             // Check if there is a wild animal close to the hut
             for (var wa : map.getWildAnimals()) {
@@ -665,13 +665,13 @@ public class Utils {
         return animal;
     }
 
-    static void waitForActorsToGetClose(Hunter hunter, WildAnimal animal, int distance, GameMap map) throws InvalidUserActionException {
-        for (int i = 0; i < 5000; i++) {
+    static void waitForActorsToGetClose(Hunter hunter, WildAnimal animal, int distance) throws InvalidUserActionException {
+        for (int i = 0; i < 5_000; i++) {
             if (hunter.getPosition().distance(animal.getPosition()) <= distance) {
                 break;
             }
 
-            map.stepTime();
+            hunter.getPlayer().getMap().stepTime();
         }
 
         assertTrue(hunter.getPosition().distance(animal.getPosition()) <= distance);
@@ -701,7 +701,7 @@ public class Utils {
     static void waitUntilAmountIs(Building building, Material material, int amount) throws InvalidUserActionException {
         var map = building.getMap();
 
-        for (int i = 0; i < 2000; i++) {
+        for (int i = 0; i < 2_000; i++) {
             if (building.getAmount(material) == amount) {
                 break;
             }
@@ -767,46 +767,48 @@ public class Utils {
         assertEquals(crop.getGrowthState(), FULL_GROWN);
     }
 
-    public static Crop waitForFarmerToPlantCrop(GameMap map, Farmer farmer0) throws InvalidUserActionException {
-        waitForFarmerToStartPlanting(map, farmer0);
+    public static Crop waitForFarmerToPlantCrop(Farmer farmer0) throws InvalidUserActionException {
+        var map = farmer0.getPlayer().getMap();
+
+        waitForFarmerToStartPlanting(farmer0);
 
         var position = farmer0.getPosition();
 
         assertFalse(map.isCropAtPoint(position));
 
-        waitForFarmerToStopPlanting(map, farmer0);
+        waitForFarmerToStopPlanting(farmer0);
 
         assertTrue(map.isCropAtPoint(position));
 
         return map.getCropAtPoint(position);
     }
 
-    private static void waitForFarmerToStopPlanting(GameMap map, Farmer farmer) throws InvalidUserActionException {
-        for (int i = 0; i < 10000; i++) {
+    private static void waitForFarmerToStopPlanting(Farmer farmer) throws InvalidUserActionException {
+        for (int i = 0; i < 10_000; i++) {
             if (!farmer.isPlanting()) {
                 break;
             }
 
-            map.stepTime();
+            farmer.getPlayer().getMap().stepTime();
         }
 
         assertFalse(farmer.isPlanting());
     }
 
-    public static void waitForFarmerToStartPlanting(GameMap map, Farmer farmer) throws InvalidUserActionException {
-        for (int i = 0; i < 10000; i++) {
+    public static void waitForFarmerToStartPlanting(Farmer farmer) throws InvalidUserActionException {
+        for (int i = 0; i < 10_000; i++) {
             if (farmer.isPlanting()) {
                 break;
             }
 
-            map.stepTime();
+            farmer.getPlayer().getMap().stepTime();
         }
 
         assertTrue(farmer.isPlanting());
     }
 
     static void waitForCropToGetHarvested(GameMap map, Crop crop) throws InvalidUserActionException {
-        for (int i = 0; i < 10000; i++) {
+        for (int i = 0; i < 10_000; i++) {
             if (crop.getGrowthState() == HARVESTED) {
                 break;
             }
@@ -846,7 +848,7 @@ public class Utils {
     static Building waitForBuildingToGetUpgraded(Building building) throws InvalidUserActionException {
         var map = building.getMap();
 
-        for (int i = 0; i < 10000; i++) {
+        for (int i = 0; i < 10_000; i++) {
             if (!map.getBuildingAtPoint(building.getPosition()).equals(building)) {
                 break;
             }
@@ -862,7 +864,7 @@ public class Utils {
     public static void waitForBuildingToBurnDown(Building building) throws InvalidUserActionException {
         var map = building.getMap();
 
-        for (int i = 0; i < 10000; i++) {
+        for (int i = 0; i < 10_000; i++) {
             if (building.isDestroyed()) {
                 break;
             }
@@ -896,11 +898,11 @@ public class Utils {
 
     }
 
-    public static void verifyWorkerStaysAtHome(Worker worker, GameMap map) throws InvalidUserActionException {
+    public static void verifyWorkerStaysAtHome(Worker worker) throws InvalidUserActionException {
         for (int i = 0; i < 1000; i++) {
             assertEquals(worker.getHome().getPosition(), worker.getPosition());
 
-            map.stepTime();
+            worker.getPlayer().getMap().stepTime();
         }
     }
 
@@ -946,7 +948,7 @@ public class Utils {
         var map = road0.getPlayer().getMap();
         var courier = (Courier) null;
 
-        for (int i = 0; i < 10000; i++) {
+        for (int i = 0; i < 10_000; i++) {
             courier = road0.getCourier();
 
             if (courier != null) {
@@ -980,7 +982,7 @@ public class Utils {
         return worker;
     }
 
-    public static Cargo waitForFlagToHaveCargoWaiting(GameMap map, Flag flag) throws InvalidUserActionException {
+    public static Cargo waitForFlagToHaveCargoWaiting(Flag flag) throws InvalidUserActionException {
         var cargo = (Cargo) null;
 
         for (int i = 0; i < 1000; i++) {
@@ -990,7 +992,7 @@ public class Utils {
                 break;
             }
 
-            map.stepTime();
+            flag.getPlayer().getMap().stepTime();
         }
 
         assertNotNull(cargo);
@@ -998,7 +1000,7 @@ public class Utils {
         return cargo;
     }
 
-    public static Cargo waitForFlagToHaveCargoWaiting(GameMap map, Flag flag, Material material) throws InvalidUserActionException {
+    public static Cargo waitForFlagToHaveCargoWaiting(Flag flag, Material material) throws InvalidUserActionException {
         var cargo = (Cargo) null;
 
         for (int i = 0; i < 10_000; i++) {
@@ -1011,7 +1013,7 @@ public class Utils {
                 break;
             }
 
-            map.stepTime();
+            flag.getPlayer().getMap().stepTime();
         }
 
         assertNotNull(cargo);
@@ -1019,7 +1021,9 @@ public class Utils {
         return cargo;
     }
 
-    public static Set<Courier> waitForRoadsToGetAssignedCouriers(GameMap map, Road... roads) throws InvalidUserActionException {
+    public static Set<Courier> waitForRoadsToGetAssignedCouriers(Road... roads) throws InvalidUserActionException {
+        assertNotEquals(0, roads.length);
+
         var couriers = new HashSet<Courier>();
         for (int i = 0; i < 1000; i++) {
             for (var road : roads) {
@@ -1034,7 +1038,7 @@ public class Utils {
                 }
             }
 
-            map.stepTime();
+            roads[0].getPlayer().getMap().stepTime();
         }
 
         assertEquals(couriers.size(), roads.length);
@@ -1071,19 +1075,19 @@ public class Utils {
         assertTrue(building.isReady());
     }
 
-    public static void waitForStonemasonToStartGettingStone(GameMap map, Stonemason stonemason) throws InvalidUserActionException {
+    public static void waitForStonemasonToStartGettingStone(Stonemason stonemason) throws InvalidUserActionException {
         for (int i = 0; i < 1000; i++) {
             if (stonemason.isGettingStone()) {
                 break;
             }
 
-            map.stepTime();
+            stonemason.getPlayer().getMap().stepTime();
         }
 
         assertTrue(stonemason.isGettingStone());
     }
 
-    public static void waitForStonemasonToFinishGettingStone(GameMap map, Stonemason stonemason) throws InvalidUserActionException {
+    public static void waitForStonemasonToFinishGettingStone(Stonemason stonemason) throws InvalidUserActionException {
         assertTrue(stonemason.isGettingStone());
 
         for (int i = 0; i < 1000; i++) {
@@ -1091,7 +1095,7 @@ public class Utils {
                 break;
             }
 
-            map.stepTime();
+            stonemason.getPlayer().getMap().stepTime();
         }
 
         assertFalse(stonemason.isGettingStone());
@@ -1100,7 +1104,7 @@ public class Utils {
     public static void waitForSignToDisappear(GameMap map, Sign sign0) throws InvalidUserActionException {
         assertTrue(map.isSignAtPoint(sign0.getPosition()));
 
-        for (int i = 0; i < 5000; i++) {
+        for (int i = 0; i < 5_000; i++) {
             if (!map.isSignAtPoint(sign0.getPosition())) {
                 break;
             }
@@ -1111,9 +1115,12 @@ public class Utils {
         assertFalse(map.isSignAtPoint(sign0.getPosition()));
     }
 
-    public static void waitForFarmerToHarvestCrop(GameMap map, Farmer farmer, Crop crop0) throws InvalidUserActionException {
+    public static void waitForFarmerToHarvestCrop(Farmer farmer, Crop crop0) throws InvalidUserActionException {
         assertTrue(farmer.isHarvesting());
         assertEquals(farmer.getPosition(), crop0.getPosition());
+
+        var map = farmer.getPlayer().getMap();
+
         assertTrue(map.isCropAtPoint(crop0.getPosition()));
 
         for (int i = 0; i < 1000; i++) {
@@ -1129,13 +1136,13 @@ public class Utils {
         assertEquals(farmer.getCargo().getMaterial(), WHEAT);
     }
 
-    public static void waitForWorkerToGoToPoint(GameMap map, Worker worker, Point point) throws InvalidUserActionException {
-        for (int i = 0; i < 5000; i++) {
+    public static void waitForWorkerToGoToPoint(Worker worker, Point point) throws InvalidUserActionException {
+        for (int i = 0; i < 5_000; i++) {
             if (worker.isExactlyAtPoint() && worker.getPosition().equals(point)) {
                 break;
             }
 
-            map.stepTime();
+            worker.getPlayer().getMap().stepTime();
         }
 
         assertTrue(worker.isExactlyAtPoint());
@@ -1151,7 +1158,7 @@ public class Utils {
         assertTrue(map.isCropAtPoint(crop0.getPosition()));
         assertEquals(crop0.getGrowthState(), HARVESTED);
 
-        for (int i = 0; i < 5000; i++) {
+        for (int i = 0; i < 5_000; i++) {
             if (!map.isCropAtPoint(crop0.getPosition())) {
                 break;
             }
@@ -1177,7 +1184,7 @@ public class Utils {
         assertFalse(map.isTreeAtPoint(tree0.getPosition()));
     }
 
-    public static void waitForWorkerToBeOutside(Worker worker, GameMap map) throws InvalidUserActionException {
+    public static void waitForWorkerToBeOutside(Worker worker) throws InvalidUserActionException {
         assertTrue(worker.isInsideBuilding());
 
         for (int i = 0; i < 1000; i++) {
@@ -1185,7 +1192,7 @@ public class Utils {
                 break;
             }
 
-            map.stepTime();
+            worker.getPlayer().getMap().stepTime();
         }
 
         assertFalse(worker.isInsideBuilding());
@@ -1226,7 +1233,7 @@ public class Utils {
     }
 
     public static void waitForStonesToDisappear(GameMap map, Stone... stones) throws InvalidUserActionException {
-        for (int i = 0; i < 10000; i++) {
+        for (int i = 0; i < 10_000; i++) {
             var allStonesGone = true;
 
             for (var stone : stones) {
@@ -1429,7 +1436,7 @@ public class Utils {
 
     public static void waitForCouriersToBeIdle(Collection<Courier> couriers) throws InvalidUserActionException {
         var map = couriers.iterator().next().getPlayer().getMap();
-        for (int i = 0; i < 5000; i++) {
+        for (int i = 0; i < 5_000; i++) {
             var allIdle = true;
 
             for (var courier : couriers) {
@@ -1452,7 +1459,8 @@ public class Utils {
         }
     }
 
-    public static Cargo placeCargo(GameMap map, Material material, Flag flag, Building building) {
+    public static Cargo placeCargo(Material material, Flag flag, Building building) {
+        var map = building.getPlayer().getMap();
         var cargo = new Cargo(material, map);
 
         cargo.setPosition(flag.getPosition());
@@ -1467,14 +1475,14 @@ public class Utils {
     public static void placeCargos(Material material, int amount, Flag flag, Building building) {
         var map = building.getMap();
         for (int i = 0; i < amount; i++) {
-            placeCargo(map, material, flag, building);
+            placeCargo(material, flag, building);
         }
     }
 
     public static void waitForBuildingToGetAmountOfMaterial(Building building, Material material, int targetAmount) throws InvalidUserActionException {
         var map = building.getMap();
 
-        for (int i = 0; i < 10000; i++) {
+        for (int i = 0; i < 10_000; i++) {
             if (building.getAmount(material) == targetAmount) {
                 break;
             }
@@ -1530,8 +1538,10 @@ public class Utils {
         assertTrue(Arrays.stream(buildings).allMatch(Building::isOccupied));
     }
 
-    public static void verifyWorkerWalksToTargetOnRoads(GameMap map, Worker worker, Point point) throws InvalidUserActionException {
-        for (int i = 0; i < 10000; i++) {
+    public static void verifyWorkerWalksToTargetOnRoads(Worker worker, Point point) throws InvalidUserActionException {
+        var map = worker.getPlayer().getMap();
+
+        for (int i = 0; i < 10_000; i++) {
             if (worker.isExactlyAtPoint() && point.equals(worker.getPosition())) {
                 break;
             }
@@ -1547,25 +1557,27 @@ public class Utils {
         assertEquals(worker.getPosition(), point);
     }
 
-    public static void waitForWorkersToBeInside(GameMap map, Worker... workers) throws InvalidUserActionException {
+    public static void waitForWorkersToBeInside(Worker... workers) throws InvalidUserActionException {
+        assertNotEquals(0, workers.length);
+
         for (int i = 0; i < 10_000; i++) {
-            if (Arrays.asList(workers).stream().allMatch(Worker::isInsideBuilding)) {
+            if (Arrays.stream(workers).allMatch(Worker::isInsideBuilding)) {
                 break;
             }
 
-            map.stepTime();
+            workers[0].getPlayer().getMap().stepTime();
         }
 
-        assertTrue(Arrays.asList(workers).stream().allMatch(Worker::isInsideBuilding));
+        assertTrue(Arrays.stream(workers).allMatch(Worker::isInsideBuilding));
     }
 
-    public static void waitForWorkerToBeInside(Worker worker, GameMap map) throws InvalidUserActionException {
+    public static void waitForWorkerToBeInside(Worker worker) throws InvalidUserActionException {
         for (int i = 0; i < 10_000; i++) {
             if (worker.isInsideBuilding()) {
                 break;
             }
 
-            map.stepTime();
+            worker.getPlayer().getMap().stepTime();
         }
 
         assertTrue(worker.isInsideBuilding());
@@ -1642,13 +1654,13 @@ public class Utils {
         assertEquals(map.getAmountFishAtPoint(point0), 1);
     }
 
-    public static void waitForFishermanToStopFishing(Fisherman fisherman, GameMap map) throws InvalidUserActionException {
+    public static void waitForFishermanToStopFishing(Fisherman fisherman) throws InvalidUserActionException {
         for (int i = 0; i < 1000; i++) {
             if (!fisherman.isFishing()) {
                 break;
             }
 
-            map.stepTime();
+            fisherman.getPlayer().getMap().stepTime();
         }
 
         assertFalse(fisherman.isFishing());
@@ -1657,7 +1669,7 @@ public class Utils {
     public static void waitForMilitaryBuildingsToGetPopulated(Building... buildings) throws InvalidUserActionException {
         var map = buildings[0].getMap();
 
-        for (int i = 0; i < 10000; i++) {
+        for (int i = 0; i < 10_000; i++) {
             var allPopulated = true;
 
             for (var building : buildings) {
@@ -1739,19 +1751,21 @@ public class Utils {
         assertTrue(Arrays.stream(buildings).allMatch(Building::isReady));
     }
 
-    public static void waitForWorkerToBeExactlyOnPoint(Worker worker, GameMap map) throws InvalidUserActionException {
+    public static void waitForWorkerToBeExactlyOnPoint(Worker worker) throws InvalidUserActionException {
         for (int i = 0; i < 500; i++) {
             if (worker.isExactlyAtPoint()) {
                 break;
             }
 
-            map.stepTime();
+            worker.getPlayer().getMap().stepTime();
         }
 
         assertTrue(worker.isExactlyAtPoint());
     }
 
-    public static void verifyWorkerWalksOnPath(GameMap map, Worker worker, Point... points) throws InvalidUserActionException {
+    public static void verifyWorkerWalksOnPath(Worker worker, Point... points) throws InvalidUserActionException {
+        var map = worker.getPlayer().getMap();
+
         for (var point : points) {
             assertTrue(worker.isExactlyAtPoint());
             assertEquals(point, worker.getPosition());
@@ -1770,25 +1784,26 @@ public class Utils {
                 map.stepTime();
             }
 
-            waitForWorkerToBeExactlyOnPoint(worker, map);
+            waitForWorkerToBeExactlyOnPoint(worker);
         }
     }
 
-    public static void verifyWorkerDoesNotMove(GameMap map, Courier courier, int time) throws InvalidUserActionException {
+    public static void verifyWorkerDoesNotMove(Courier courier, int time) throws InvalidUserActionException {
         var point = courier.getPosition();
 
         for (int i = 0; i < time; i++) {
             assertTrue(courier.isExactlyAtPoint());
 
-            map.stepTime();
+            courier.getPlayer().getMap().stepTime();
         }
 
         assertEquals(point, courier.getPosition());
     }
 
-    public static void fastForwardUntilWorkersCarryCargo(GameMap map, Material material, Worker... workers) throws InvalidUserActionException {
-        for (int i = 0; i < 5000; i++) {
+    public static void fastForwardUntilWorkersCarryCargo(Material material, Worker... workers) throws InvalidUserActionException {
+        assertNotEquals(0, workers.length);
 
+        for (int i = 0; i < 5_000; i++) {
             var allWorkersCarryCargo = true;
 
             for (var worker : workers) {
@@ -1803,7 +1818,7 @@ public class Utils {
                 break;
             }
 
-            map.stepTime();
+            workers[0].getPlayer().getMap().stepTime();
         }
 
         for (var worker : workers) {
@@ -1812,14 +1827,17 @@ public class Utils {
         }
     }
 
-    public static void verifyWorkersDoNotMove(GameMap map, Worker... workers) throws InvalidUserActionException {
+    public static void verifyWorkersDoNotMove(Worker... workers) throws InvalidUserActionException {
+        assertNotEquals(0, workers.length);
+
         var positions = new HashMap<Worker, Point>();
+
         for (var worker : workers) {
             positions.put(worker, worker.getPosition());
         }
 
         for (int i = 0; i < 500; i++) {
-            map.stepTime();
+            workers[0].getPlayer().getMap().stepTime();
 
             for (var worker : workers) {
                 assertEquals(worker.getPosition(), positions.get(worker));
@@ -1827,9 +1845,12 @@ public class Utils {
         }
     }
 
-    public static void waitForCouriersToGetBlocked(GameMap map, Courier... couriers) throws InvalidUserActionException {
-        for (int i = 0; i < 20000; i++) {
+    public static void waitForCouriersToGetBlocked(Courier... couriers) throws InvalidUserActionException {
+        assertNotEquals(0, couriers.length);
 
+        var map = couriers[0].getPlayer().getMap();
+
+        for (int i = 0; i < 20_000; i++) {
             var allCouriersBlocked = true;
 
             for (var courier : couriers) {
@@ -1876,8 +1897,10 @@ public class Utils {
         return cargo;
     }
 
-    public static void fastForwardUntilWorkersCarryCargo(GameMap map, Worker... workers) throws InvalidUserActionException {
-        for (int i = 0; i < 5000; i++) {
+    public static void fastForwardUntilWorkersCarryCargo(Worker... workers) throws InvalidUserActionException {
+        assertNotEquals(0, workers.length);
+
+        for (int i = 0; i < 5_000; i++) {
             var allWorkersCarryCargo = true;
 
             for (var worker : workers) {
@@ -1894,7 +1917,7 @@ public class Utils {
                 break;
             }
 
-            map.stepTime();
+            workers[0].getPlayer().getMap().stepTime();
         }
 
         for (var worker : workers) {
@@ -1902,37 +1925,37 @@ public class Utils {
         }
     }
 
-    public static void waitForSoldierToStopFighting(GameMap map, Soldier soldier) throws InvalidUserActionException {
-        for (int i = 0; i < 2000; i++) {
+    public static void waitForSoldierToStopFighting(Soldier soldier) throws InvalidUserActionException {
+        for (int i = 0; i < 2_000; i++) {
             if (!soldier.isFighting()) {
                 break;
             }
 
-            map.stepTime();
+            soldier.getPlayer().getMap().stepTime();
         }
 
         assertFalse(soldier.isFighting());
     }
 
-    public static void waitForSoldierToStartFighting(GameMap map, Soldier soldier) throws InvalidUserActionException {
-        for (int i = 0; i < 2000; i++) {
+    public static void waitForSoldierToStartFighting(Soldier soldier) throws InvalidUserActionException {
+        for (int i = 0; i < 2_000; i++) {
             if (soldier.isFighting()) {
                 break;
             }
 
-            map.stepTime();
+            soldier.getPlayer().getMap().stepTime();
         }
 
         assertTrue(soldier.isFighting());
     }
 
-    public static void verifyWorkerWalksToTarget(GameMap map, Worker worker, Point point) throws InvalidUserActionException {
-        for (int i = 0; i < 10000; i++) {
+    public static void verifyWorkerWalksToTarget(Worker worker, Point point) throws InvalidUserActionException {
+        for (int i = 0; i < 10_000; i++) {
             if (worker.isExactlyAtPoint() && worker.getPosition().equals(point)) {
                 break;
             }
 
-            map.stepTime();
+            worker.getPlayer().getMap().stepTime();
         }
 
         assertTrue(worker.isExactlyAtPoint());
@@ -1987,7 +2010,7 @@ public class Utils {
     }
 
     public static void waitForWorkerToHaveTargetSet(Worker worker, GameMap map) throws InvalidUserActionException {
-        for (int i = 0; i < 5000; i++) {
+        for (int i = 0; i < 5_000; i++) {
             if (worker.getTarget() != null) {
                 break;
             }
@@ -1998,14 +2021,28 @@ public class Utils {
         assertNotNull(worker.getTarget());
     }
 
-    public static void verifyBuilderHammersInPlaceForDuration(GameMap map, Builder builder0, int time) throws InvalidUserActionException {
+    public static void waitForWorkerToHaveTargetSet(Worker worker) throws InvalidUserActionException {
+        assertNotNull(worker.getPlayer());
+
+        for (int i = 0; i < 5_000; i++) {
+            if (worker.getTarget() != null) {
+                break;
+            }
+
+            worker.getPlayer().getMap().stepTime();
+        }
+
+        assertNotNull(worker.getTarget());
+    }
+
+    public static void verifyBuilderHammersInPlaceForDuration(Builder builder0, int time) throws InvalidUserActionException {
         var point = builder0.getPosition();
 
         for (int i = 0; i < time; i++) {
             assertEquals(point, builder0.getPosition());
             assertTrue(builder0.isHammering());
 
-            map.stepTime();
+            builder0.getPlayer().getMap().stepTime();
         }
     }
 
@@ -2026,7 +2063,7 @@ public class Utils {
         var map = building.getMap();
         var builder = (Builder) null;
 
-        for (int i = 0; i < 10000; i++) {
+        for (int i = 0; i < 10_000; i++) {
             for (var worker : map.getWorkers()) {
                 if (! (worker instanceof Builder)) {
                     continue;
@@ -2054,13 +2091,13 @@ public class Utils {
         return builder;
     }
 
-    public static void waitForShipToGetBuilt(GameMap map, Ship ship) throws InvalidUserActionException {
+    public static void waitForShipToGetBuilt(Ship ship) throws InvalidUserActionException {
         for (int i = 0; i < 1000; i++) {
             if (ship.isReady()) {
                 break;
             }
 
-            map.stepTime();
+            ship.getPlayer().getMap().stepTime();
         }
 
         assertTrue(ship.isReady());
@@ -2068,7 +2105,7 @@ public class Utils {
 
     public static void waitForNewShipToBeBuilt(GameMap map) throws InvalidUserActionException {
         var shipsBefore = new HashSet<Ship>(map.getShips());
-        for (int i = 0; i < 10000; i++) {
+        for (int i = 0; i < 10_000; i++) {
             var currentShips = new HashSet<Ship>(map.getShips());
             currentShips.removeAll(shipsBefore);
 
@@ -2111,7 +2148,7 @@ public class Utils {
 
     public static Set<Ship> waitForNewShipToStartConstruction(GameMap map) throws InvalidUserActionException {
         var shipsBefore = new HashSet<Ship>(map.getShips());
-        for (int i = 0; i < 10000; i++) {
+        for (int i = 0; i < 10_000; i++) {
             var currentShips = new HashSet<Ship>(map.getShips());
             currentShips.removeAll(shipsBefore);
 
@@ -2157,7 +2194,7 @@ public class Utils {
     public static void waitForBuildingToGetBuilder(Building building) throws InvalidUserActionException {
         var map = building.getMap();
 
-        for (int i = 0; i < 2000; i++) {
+        for (int i = 0; i < 2_000; i++) {
             if (building.getBuilder() != null) {
                 break;
             }
@@ -2171,7 +2208,7 @@ public class Utils {
     public static void waitForBuildingToBeUnderConstruction(Building building) throws InvalidUserActionException {
         var map = building.getMap();
 
-        for (int i = 0; i < 2000; i++) {
+        for (int i = 0; i < 2_000; i++) {
             if (building.isUnderConstruction()) {
                 break;
             }
@@ -2182,61 +2219,63 @@ public class Utils {
         assertTrue(building.isUnderConstruction());
     }
 
-    public static void waitForShipToBeReadyForExpedition(Ship ship, GameMap map) throws InvalidUserActionException {
-        for (int i = 0; i < 5000; i++) {
+    public static void waitForShipToBeReadyForExpedition(Ship ship) throws InvalidUserActionException {
+        for (int i = 0; i < 5_000; i++) {
             if (ship.isReadyToStartExpedition()) {
                 break;
             }
 
-            map.stepTime();
+            ship.getPlayer().getMap().stepTime();
         }
 
         assertTrue(ship.isReadyToStartExpedition());
     }
 
-    public static void waitForWorkerToHaveNoTargetSet(Ship ship, GameMap map) throws InvalidUserActionException {
-        for (int i = 0; i < 10000; i++) {
+    public static void waitForWorkerToHaveNoTargetSet(Ship ship) throws InvalidUserActionException {
+        for (int i = 0; i < 10_000; i++) {
             if (ship.getTarget() == null) {
                 break;
             }
 
-            map.stepTime();
+            ship.getPlayer().getMap().stepTime();
         }
 
         assertNull(ship.getTarget());
     }
 
-    public static void waitForNumberItems(List<Ship> ships, int amount, GameMap map) throws InvalidUserActionException {
-        for (int i = 0; i < 10000; i++) {
+    public static void waitForNumberItems(List<Ship> ships, int amount) throws InvalidUserActionException {
+        assertNotEquals(0, ships.size());
+
+        for (int i = 0; i < 10_000; i++) {
             if (ships.size() == amount) {
                 break;
             }
 
-            map.stepTime();
+            ships.getFirst().getPlayer().getMap().stepTime();
         }
 
         assertEquals(ships.size(), amount);
     }
 
-    public static void waitForForesterToBePlantingTree(Forester forester, GameMap map) throws InvalidUserActionException {
+    public static void waitForForesterToBePlantingTree(Forester forester) throws InvalidUserActionException {
         for (int i = 0; i < 1000; i++) {
             if (forester.isPlanting()) {
                 break;
             }
 
-            map.stepTime();
+            forester.getPlayer().getMap().stepTime();
         }
 
         assertTrue(forester.isPlanting());
     }
 
-    public static void waitForForesterToStopPlantingTree(Forester forester, GameMap map) throws InvalidUserActionException {
+    public static void waitForForesterToStopPlantingTree(Forester forester) throws InvalidUserActionException {
         for (int i = 0; i < 1000; i++) {
             if (!forester.isPlanting()) {
                 break;
             }
 
-            map.stepTime();
+            forester.getPlayer().getMap().stepTime();
         }
 
         assertFalse(forester.isPlanting());
@@ -2258,73 +2297,73 @@ public class Utils {
         return pointsOnMap;
     }
 
-    public static void waitForCourierToChewGum(Courier courier, GameMap map) throws InvalidUserActionException {
-        for (int i = 0; i < 10000; i++) {
+    public static void waitForCourierToChewGum(Courier courier) throws InvalidUserActionException {
+        for (int i = 0; i < 10_000; i++) {
             if (courier.isChewingGum()) {
                 break;
             }
 
-            map.stepTime();
+            courier.getPlayer().getMap().stepTime();
         }
 
         assertTrue(courier.isChewingGum());
     }
 
-    public static void waitForCourierToReadPaper(Courier courier, GameMap map) throws InvalidUserActionException {
+    public static void waitForCourierToReadPaper(Courier courier) throws InvalidUserActionException {
         for (int i = 0; i < 20000; i++) {
             if (courier.isReadingPaper()) {
                 break;
             }
 
-            map.stepTime();
+            courier.getPlayer().getMap().stepTime();
         }
 
         assertTrue(courier.isReadingPaper());
     }
 
-    public static void waitForCourierToTouchNose(Courier courier, GameMap map) throws InvalidUserActionException {
-        for (int i = 0; i < 10000; i++) {
+    public static void waitForCourierToTouchNose(Courier courier) throws InvalidUserActionException {
+        for (int i = 0; i < 10_000; i++) {
             if (courier.isTouchingNose()) {
                 break;
             }
 
-            map.stepTime();
+            courier.getPlayer().getMap().stepTime();
         }
 
         assertTrue(courier.isTouchingNose());
     }
 
-    public static void waitForCourierToJumpSkipRope(Courier courier, GameMap map) throws InvalidUserActionException {
-        for (int i = 0; i < 10000; i++) {
+    public static void waitForCourierToJumpSkipRope(Courier courier) throws InvalidUserActionException {
+        for (int i = 0; i < 10_000; i++) {
             if (courier.isJumpingSkipRope()) {
                 break;
             }
 
-            map.stepTime();
+            courier.getPlayer().getMap().stepTime();
         }
 
         assertTrue(courier.isJumpingSkipRope());
     }
 
-    public static void waitForCourierToSitDown(Courier courier, GameMap map) throws InvalidUserActionException {
-        for (int i = 0; i < 10000; i++) {
+    public static void waitForCourierToSitDown(Courier courier) throws InvalidUserActionException {
+        for (int i = 0; i < 10_000; i++) {
             if (courier.isSittingDown()) {
                 break;
             }
 
-            map.stepTime();
+            courier.getPlayer().getMap().stepTime();
         }
 
         assertTrue(courier.isSittingDown());
     }
 
-    public static void waitForCourierToBeIdle(Courier courier, GameMap map) throws InvalidUserActionException {
-        for (int i = 0; i < 10000; i++) {
+    public static void waitForCourierToBeIdle(Courier courier) throws InvalidUserActionException {
+        for (int i = 0; i < 10_000; i++) {
             if (courier.isIdle()) {
                 break;
             }
 
-            map.stepTime();
+            courier.getPlayer().getMap().stepTime();
         }
 
         assertTrue(courier.isIdle());
@@ -2421,7 +2460,9 @@ public class Utils {
         assertFalse(building.needsMaterial(material));
     }
 
-    public static Worker fastForwardUntilOneOfWorkersCarriesCargo(GameMap map, Cargo cargo, Worker... workers) throws InvalidUserActionException {
+    public static Worker fastForwardUntilOneOfWorkersCarriesCargo(Cargo cargo, Worker... workers) throws InvalidUserActionException {
+        assertNotEquals(0, workers.length);
+
         var workerWithCargo = (Worker) null;
 
         for (int j = 0; j < 20000; j++) {
@@ -2441,7 +2482,7 @@ public class Utils {
                 break;
             }
 
-            map.stepTime();
+            workers[0].getPlayer().getMap().stepTime();
         }
 
         assertNotNull(workerWithCargo);
@@ -2451,89 +2492,103 @@ public class Utils {
         return workerWithCargo;
     }
 
-    public static void waitForOneOfSoldiersToAttack(GameMap map, Soldier... soldiers) throws InvalidUserActionException {
-        for (int i = 0; i < 10000; i++) {
+    public static void waitForOneOfSoldiersToAttack(Soldier... soldiers) throws InvalidUserActionException {
+        assertNotEquals(0, soldiers.length);
+
+        for (int i = 0; i < 10_000; i++) {
             if (Arrays.stream(soldiers).anyMatch(Soldier::isAttacking)) {
                 break;
             }
 
-            map.stepTime();
+            soldiers[0].getPlayer().getMap().stepTime();
         }
 
         assertTrue(Arrays.stream(soldiers).anyMatch(Soldier::isAttacking));
     }
 
-    public static void waitForOneOfSoldiersToHit(GameMap map, Soldier... soldiers) throws InvalidUserActionException {
-        for (int i = 0; i < 10000; i++) {
+    public static void waitForOneOfSoldiersToHit(Soldier... soldiers) throws InvalidUserActionException {
+        assertNotEquals(0, soldiers.length);
+
+        for (int i = 0; i < 10_000; i++) {
             if (Arrays.stream(soldiers).anyMatch(Soldier::isHitting)) {
                 break;
             }
 
-            map.stepTime();
+            soldiers[0].getPlayer().getMap().stepTime();
         }
 
         assertTrue(Arrays.stream(soldiers).anyMatch(Soldier::isHitting));
     }
 
-    public static void waitForOneOfSoldiersToJumpBack(GameMap map, Soldier... soldiers) throws InvalidUserActionException {
-        for (int i = 0; i < 10000; i++) {
+    public static void waitForOneOfSoldiersToJumpBack(Soldier... soldiers) throws InvalidUserActionException {
+        assertNotEquals(0, soldiers.length);
+
+        for (int i = 0; i < 10_000; i++) {
             if (Arrays.stream(soldiers).anyMatch(Soldier::isJumpingBack)) {
                 break;
             }
 
-            map.stepTime();
+            soldiers[0].getPlayer().getMap().stepTime();
         }
 
         assertTrue(Arrays.stream(soldiers).anyMatch(Soldier::isJumpingBack));
     }
 
-    public static void waitForOneOfSoldiersToGetHit(GameMap map, Soldier... soldiers) throws InvalidUserActionException {
-        for (int i = 0; i < 10000; i++) {
+    public static void waitForOneOfSoldiersToGetHit(Soldier... soldiers) throws InvalidUserActionException {
+        assertNotEquals(0, soldiers.length);
+
+        for (int i = 0; i < 10_000; i++) {
             if (Arrays.stream(soldiers).anyMatch(Soldier::isGettingHit)) {
                 break;
             }
 
-            map.stepTime();
+            soldiers[0].getPlayer().getMap().stepTime();
         }
 
         assertTrue(Arrays.stream(soldiers).anyMatch(Soldier::isGettingHit));
     }
 
-    public static void waitForOneOfSoldiersToStandAside(GameMap map, Soldier... soldiers) throws InvalidUserActionException {
-        for (int i = 0; i < 10000; i++) {
+    public static void waitForOneOfSoldiersToStandAside(Soldier... soldiers) throws InvalidUserActionException {
+        assertNotEquals(0, soldiers.length);
+
+        for (int i = 0; i < 10_000; i++) {
             if (Arrays.stream(soldiers).anyMatch(Soldier::isStandingAside)) {
                 break;
             }
 
-            map.stepTime();
+            soldiers[0].getPlayer().getMap().stepTime();
         }
 
         assertTrue(Arrays.stream(soldiers).anyMatch(Soldier::isStandingAside));
     }
 
-    public static void waitForFightToEnd(GameMap map, Soldier... soldiers) throws InvalidUserActionException {
+    public static void waitForFightToEnd(Soldier... soldiers) throws InvalidUserActionException {
+        assertNotEquals(0, soldiers.length);
+
         for (int i = 0; i < 10_000; i++) {
             if (Arrays.stream(soldiers).anyMatch(soldier -> !soldier.isFighting())) {
                 break;
             }
 
-            map.stepTime();
+            soldiers[0].getPlayer().getMap().stepTime();
         }
 
         assertTrue(Arrays.stream(soldiers).anyMatch(soldier -> !soldier.isFighting()));
     }
 
-    public static Soldier waitForSoldierToBeDying(GameMap map, Soldier... soldiers) throws InvalidUserActionException {
+    public static Soldier waitForSoldierToBeDying(Soldier... soldiers) throws InvalidUserActionException {
+        assertNotEquals(0, soldiers.length);
+
         var dyingSoldier = (Soldier) null;
 
-        for (int i = 0; i < 2000; i++) {
+        for (int i = 0; i < 2_000; i++) {
             if (Arrays.stream(soldiers).anyMatch(Soldier::isDying)) {
                 dyingSoldier = Arrays.stream(soldiers).filter(Soldier::isDying).findFirst().get();
 
                 break;
             }
 
-            map.stepTime();
+            soldiers[0].getPlayer().getMap().stepTime();
         }
 
         assertNotNull(dyingSoldier);
@@ -2541,37 +2596,37 @@ public class Utils {
         return dyingSoldier;
     }
 
-    public static void waitForSoldierToBeDying(Soldier soldier, GameMap map) throws InvalidUserActionException {
+    public static void waitForSoldierToBeDying(Soldier soldier) throws InvalidUserActionException {
         for (int i = 0; i < 1000; i++) {
             if (soldier.isDying()) {
                 break;
             }
 
-            map.stepTime();
+            soldier.getPlayer().getMap().stepTime();
         }
 
         assertTrue(soldier.isDying());
     }
 
-    public static void waitForWorkerToDie(GameMap map, Worker worker) throws InvalidUserActionException {
+    public static void waitForWorkerToDie(Worker worker) throws InvalidUserActionException {
         for (int i = 0; i < 1000; i++) {
             if (worker.isDead()) {
                 break;
             }
 
-            map.stepTime();
+            worker.getPlayer().getMap().stepTime();
         }
 
         assertTrue(worker.isDead());
     }
 
-    public static void waitForWorkerToHaveTarget(GameMap map, Worker worker, Point point) throws InvalidUserActionException {
-        for (int i = 0; i < 2000; i++) {
+    public static void waitForWorkerToHaveTarget(Worker worker, Point point) throws InvalidUserActionException {
+        for (int i = 0; i < 2_000; i++) {
             if (Objects.equals(worker.getTarget(), point)) {
                 break;
             }
 
-            map.stepTime();
+            worker.getPlayer().getMap().stepTime();
         }
 
         assertEquals(worker.getTarget(), point);
@@ -2607,20 +2662,19 @@ public class Utils {
                 .get();
     }
 
-    public static void waitForSoldierToBeCloseToDying(Soldier soldier, GameMap map) throws InvalidUserActionException {
+    public static void waitForSoldierToBeCloseToDying(Soldier soldier) throws InvalidUserActionException {
         for (int i = 0; i < 1000; i++) {
             if (soldier.getHealth() < 10) {
                 break;
             }
 
-            map.stepTime();
+            soldier.getPlayer().getMap().stepTime();
         }
 
         assertTrue(soldier.getHealth() < 10);
     }
 
-    public static void waitForSoldiersToReachTargets(GameMap map, Collection<Soldier> soldiers) throws InvalidUserActionException {
-        assertNotNull(map);
+    public static void waitForSoldiersToReachTargets(Collection<Soldier> soldiers) throws InvalidUserActionException {
         assertFalse(soldiers.isEmpty());
 
         for (int i = 0; i < 1000; i++) {
@@ -2628,7 +2682,7 @@ public class Utils {
                 break;
             }
 
-            map.stepTime();
+            soldiers.iterator().next().getPlayer().getMap().stepTime();
         }
 
         soldiers.forEach(soldier -> assertTrue(!soldier.isTraveling() || soldier.isFighting()));
@@ -2880,32 +2934,32 @@ public class Utils {
 
     }
 
-    public static void waitForSoldierToGetHit(Soldier soldier, GameMap map) throws InvalidUserActionException {
+    public static void waitForSoldierToGetHit(Soldier soldier) throws InvalidUserActionException {
         for (int i = 0; i < 1000; i++) {
             if (soldier.isGettingHit()) {
                 break;
             }
 
-            map.stepTime();
+            soldier.getPlayer().getMap().stepTime();
         }
 
         assertTrue(soldier.isGettingHit());
     }
 
-    public static void waitForSoldierToStopGettingHit(Soldier soldier, GameMap map) throws InvalidUserActionException {
-        waitFor((Void v) -> !soldier.isGettingHit(), map);
+    public static void waitForSoldierToStopGettingHit(Soldier soldier) throws InvalidUserActionException {
+        waitFor((Void v) -> !soldier.isGettingHit(), soldier.getPlayer().getMap());
     }
 
-    public static void waitForSoldierToHit(Soldier soldier, GameMap map) throws InvalidUserActionException {
-        waitFor((Void v) -> soldier.isHitting(), map);
+    public static void waitForSoldierToHit(Soldier soldier) throws InvalidUserActionException {
+        waitFor((Void v) -> soldier.isHitting(), soldier.getPlayer().getMap());
     }
 
-    public static void waitForSoldierToStopHitting(Soldier soldier, GameMap map) throws InvalidUserActionException {
-        waitFor((Void v) -> !soldier.isHitting(), map);
+    public static void waitForSoldierToStopHitting(Soldier soldier) throws InvalidUserActionException {
+        waitFor((Void v) -> !soldier.isHitting(), soldier.getPlayer().getMap());
     }
 
-    public static void waitForSoldierToHitOrBeDying(Soldier soldier, GameMap map) throws InvalidUserActionException {
-        waitFor((Void v) -> soldier.isHitting() || soldier.isDying(), map);
+    public static void waitForSoldierToHitOrBeDying(Soldier soldier) throws InvalidUserActionException {
+        waitFor((Void v) -> soldier.isHitting() || soldier.isDying(), soldier.getPlayer().getMap());
     }
 
     public static List<Soldier> findAliveSoldiersOutsideBuilding(Player player) {
@@ -2921,7 +2975,7 @@ public class Utils {
     public static Soldier waitForAliveSoldierOutsideGivenBuilding(Player player, Building building) throws InvalidUserActionException {
         var map = player.getMap();
 
-        for (int i = 0; i < 2000; i++) {
+        for (int i = 0; i < 2_000; i++) {
             List<Soldier> result = map.getWorkers().stream()
                     .filter(Worker::isSoldier)
                     .map(worker -> (Soldier) worker)
@@ -2946,7 +3000,7 @@ public class Utils {
     public static List<Soldier> waitForAliveSoldiersOutsideBuilding(Player player, int amount) throws InvalidUserActionException {
         var map = player.getMap();
 
-        for (int i = 0; i < 2000; i++) {
+        for (int i = 0; i < 2_000; i++) {
             List<Soldier> result = map.getWorkers().stream()
                     .filter(Worker::isSoldier)
                     .map(worker -> (Soldier) worker)
@@ -2970,7 +3024,7 @@ public class Utils {
     public static <T extends Worker> void verifyNoWorkersOutsideBuildings(Class<T> soldierClass, Player player) throws InvalidUserActionException {
         var map = player.getMap();
 
-        for (int i = 0; i < 2000; i++) {
+        for (int i = 0; i < 2_000; i++) {
             assertTrue(map.getWorkers().stream().filter(worker -> Objects.equals(worker.getClass(), soldierClass))
                     .filter(worker -> Objects.equals(player, worker.getPlayer()))
                     .allMatch(Worker::isInsideBuilding));
@@ -2982,7 +3036,7 @@ public class Utils {
     public static <T extends Worker> void verifyWorkersOutsideBuildings(Class<T> soldierClass, int amount, Player player) throws InvalidUserActionException {
         var map = player.getMap();
 
-        for (int i = 0; i < 2000; i++) {
+        for (int i = 0; i < 2_000; i++) {
             if (map.getWorkers().stream().filter(worker -> Objects.equals(worker.getClass(), soldierClass))
                     .filter(worker -> Objects.equals(player, worker.getPlayer()))
                     .filter(worker -> !worker.isInsideBuilding()).count() == amount) {
@@ -2997,8 +3051,8 @@ public class Utils {
                 .filter(worker -> !worker.isInsideBuilding()).count(), amount);
     }
 
-    public static void waitForWoodcutterToStopCutting(WoodcutterWorker woodcutterWorker, GameMap map) throws InvalidUserActionException {
-        waitFor((Void v) -> !woodcutterWorker.isCuttingTree(), map);
+    public static void waitForWoodcutterToStopCutting(WoodcutterWorker woodcutterWorker) throws InvalidUserActionException {
+        waitFor((Void v) -> !woodcutterWorker.isCuttingTree(), woodcutterWorker.getPlayer().getMap());
     }
 
     public static void waitForDoorToClose(Building building) throws InvalidUserActionException {
@@ -3040,7 +3094,7 @@ public class Utils {
     public static void waitForInventoryToContain(Building building, Material material, int amount) throws InvalidUserActionException {
         var map = building.getMap();
 
-        for (int i = 0; i < 2000; i++) {
+        for (int i = 0; i < 2_000; i++) {
             if (building.getAmount(material) == amount) {
                 break;
             }
@@ -3063,37 +3117,37 @@ public class Utils {
         assertEquals(building.getAmount(material), amount);
     }
 
-    public static void waitForFishermanToStartFishing(Fisherman fisherman, GameMap map) throws InvalidUserActionException {
-        for (int i = 0; i < 2000; i++) {
+    public static void waitForFishermanToStartFishing(Fisherman fisherman) throws InvalidUserActionException {
+        for (int i = 0; i < 2_000; i++) {
             if (fisherman.isFishing()) {
                 break;
             }
 
-            map.stepTime();
+            fisherman.getPlayer().getMap().stepTime();
         }
 
         assertTrue(fisherman.isFishing());
     }
 
-    public static void waitForMillerToStopProducingFlour(Miller miller, GameMap map) throws InvalidUserActionException {
+    public static void waitForMillerToStopProducingFlour(Miller miller) throws InvalidUserActionException {
         for (int i = 0; i < 2_000; i++) {
             if (!miller.isWorking()) {
                 break;
             }
 
-            map.stepTime();
+            miller.getPlayer().getMap().stepTime();
         }
 
         assertFalse(miller.isWorking());
     }
 
-    public static void waitForFarmerToStartHarvesting(GameMap map, Farmer farmer) throws InvalidUserActionException {
-        for (int i = 0; i < 2000; i++) {
+    public static void waitForFarmerToStartHarvesting(Farmer farmer) throws InvalidUserActionException {
+        for (int i = 0; i < 2_000; i++) {
             if (farmer.isHarvesting()) {
                 break;
             }
 
-            map.stepTime();
+            farmer.getPlayer().getMap().stepTime();
         }
 
         assertTrue(farmer.isHarvesting());
@@ -3128,37 +3182,38 @@ public class Utils {
         assertNotNull(map.getCropAtPoint(point));
     }
 
-    public static void waitForCarpenterToBeSawing(Carpenter carpenter, GameMap map) throws InvalidUserActionException {
+    public static void waitForCarpenterToBeSawing(Carpenter carpenter) throws InvalidUserActionException {
         for (int i = 0; i < 2_000; i++) {
             if (carpenter.isWorking()) {
                 break;
             }
 
-            map.stepTime();
+            carpenter.getPlayer().getMap().stepTime();
         }
 
         assertTrue(carpenter.isWorking());
     }
 
-    public static void waitForCarpenterToStopSawing(Carpenter carpenter, GameMap map) throws InvalidUserActionException {
+    public static void waitForCarpenterToStopSawing(Carpenter carpenter) throws InvalidUserActionException {
         for (int i = 0; i < 2_000; i++) {
             if (!carpenter.isWorking()) {
                 break;
             }
 
-            map.stepTime();
+            carpenter.getPlayer().getMap().stepTime();
+
         }
 
         assertFalse(carpenter.isWorking());
     }
 
-    public static void waitForButcherToWork(Butcher butcher, GameMap map) throws InvalidUserActionException {
+    public static void waitForButcherToWork(Butcher butcher) throws InvalidUserActionException {
         for (int i = 0; i < 2_000; i++) {
             if (butcher.isWorking()) {
                 break;
             }
 
-            map.stepTime();
+            butcher.getPlayer().getMap().stepTime();
         }
 
         assertTrue(butcher.isWorking());
@@ -3176,25 +3231,25 @@ public class Utils {
         assertFalse(building.isWorking());
     }
 
-    public static void waitForPigBreederToBeFeedingPigs(PigBreeder pigBreeder, GameMap map) throws InvalidUserActionException {
+    public static void waitForPigBreederToBeFeedingPigs(PigBreeder pigBreeder) throws InvalidUserActionException {
         for (int i = 0; i < 2_000; i++) {
             if (pigBreeder.isFeeding()) {
                 break;
             }
 
-            map.stepTime();
+            pigBreeder.getPlayer().getMap().stepTime();
         }
 
         assertTrue(pigBreeder.isFeeding());
     }
 
-    public static void waitForPigBreederToNotBeFeedingPigs(PigBreeder pigBreeder, GameMap map) throws InvalidUserActionException {
+    public static void waitForPigBreederToNotBeFeedingPigs(PigBreeder pigBreeder) throws InvalidUserActionException {
         for (int i = 0; i < 2_000; i++) {
             if (!pigBreeder.isFeeding()) {
                 break;
             }
 
-            map.stepTime();
+            pigBreeder.getPlayer().getMap().stepTime();
         }
 
         assertFalse(pigBreeder.isFeeding());
@@ -3224,7 +3279,9 @@ public class Utils {
         assertTrue(map.getWorkers().stream().noneMatch(worker -> worker.isSoldier() && !worker.isInsideBuilding()));
     }
 
-    public static void waitForRoadToGetPromoted(Road road, GameMap map) throws InvalidUserActionException {
+    public static void waitForRoadToGetPromoted(Road road) throws InvalidUserActionException {
+        var map = road.getPlayer().getMap();
+
         for (int i = 0; i < 200_000; i++) {
             if (road.isMainRoad()) {
                 break;
@@ -3238,25 +3295,27 @@ public class Utils {
         assertTrue(road.isMainRoad());
     }
 
-    public static <T extends Worker> void waitForWorkerToStopWalking(T worker, GameMap map) throws InvalidUserActionException {
+    public static <T extends Worker> void waitForWorkerToStopWalking(T worker) throws InvalidUserActionException {
         for (int i = 0; i < 2_000; i++) {
             if (!worker.isTraveling()) {
                 break;
             }
 
-            map.stepTime();
+            worker.getPlayer().getMap().stepTime();
         }
 
         assertFalse(worker.isTraveling());
     }
 
-    public static <T extends Worker> void waitForWorkersToStopWalking(List<T> workers, GameMap map) throws InvalidUserActionException {
+    public static <T extends Worker> void waitForWorkersToStopWalking(List<T> workers) throws InvalidUserActionException {
+        assertNotEquals(0, workers.size());
+
         for (int i = 0; i < 2_000; i++) {
             if (workers.stream().noneMatch(Worker::isTraveling)) {
                 break;
             }
 
-            map.stepTime();
+            workers.getFirst().getPlayer().getMap().stepTime();
         }
 
         verifyWorkersAreNotTraveling(workers);
@@ -3347,7 +3406,7 @@ public class Utils {
         return opponent;
     }
 
-    public static <T extends Worker> void waitForWorkersToDie(List<T> workers, GameMap map2) throws InvalidUserActionException {
+    public static <T extends Worker> void waitForWorkersToDie(List<T> workers) throws InvalidUserActionException {
         var map = workers.getFirst().getPlayer().getMap();
         fastForwardUntil(map, () -> workers.stream().allMatch(Worker::isDead));
     }
@@ -3376,7 +3435,7 @@ public class Utils {
         headquarter.setReservedSoldiers(GENERAL_RANK, generals);
     }
 
-    public static List<Soldier> waitForRemoteDefender(Building building) throws InvalidUserActionException {
+    public static List<Soldier> waitForRemoteDefenders(Building building) throws InvalidUserActionException {
         for (int i = 0; i < 20_000; i++) {
             var remoteDefenders = building.getMap().getWorkers().stream()
                     .filter(Worker::isSoldier)
@@ -3400,7 +3459,33 @@ public class Utils {
         return Collections.emptyList();
     }
 
-    public static void waitForSoldierToWalkToFixedPoint(Soldier soldier, GameMap map2) throws InvalidUserActionException {
+    public static List<Soldier> waitForRemoteDefenders(Building building, int amount) throws InvalidUserActionException {
+        for (int i = 0; i < 20_000; i++) {
+            var remoteDefenders = building.getMap().getWorkers().stream()
+                    .filter(Worker::isSoldier)
+                    .filter(worker -> !worker.isDead())
+                    .filter(worker -> worker.getPlayer().equals(building.getPlayer()))
+                    .filter(worker -> !worker.isInsideBuilding())
+                    .filter(worker -> !Objects.equals(worker.getHome(), building))
+                    .filter(worker -> !Objects.equals(worker.getTarget(), building.getPosition()))
+                    .filter(worker -> Math.abs(worker.getPosition().x - building.getFlag().getPosition().x) <= 4 &&
+                            Math.abs(worker.getPosition().y - building.getFlag().getPosition().y) < 4)
+                    .map(worker -> (Soldier) worker)
+                    .toList();
+
+            if (remoteDefenders.size() == amount) {
+                return remoteDefenders;
+            }
+
+            building.getMap().stepTime();
+        }
+
+        fail();
+
+        return Collections.emptyList();
+    }
+
+    public static void waitForSoldierToWalkToFixedPoint(Soldier soldier) throws InvalidUserActionException {
         var map = soldier.getPlayer().getMap();
         fastForwardUntil(map, () -> !soldier.isTraveling());
     }
@@ -3652,7 +3737,9 @@ public class Utils {
             }
         }
 
-        public void assertMonitoredAvailableConstructionMatchesWithMap(GameMap map, Player player0) {
+        public void assertMonitoredAvailableConstructionMatchesWithMap(Player player0) {
+            var map = player0.getMap();
+
             var availableBuildingsOnMap = map.getAvailableHousePoints(player0);
             var availableFlagsOnMap = map.getAvailableFlagPoints(player0);
             var availableMinesOnMap = map.getAvailableMinePoints(player0);
@@ -3907,7 +3994,7 @@ public class Utils {
         var found = (T) null;
 
         var buildingsBefore = new HashSet<>(player.getBuildings());
-        for (int i = 0; i < 10000; i++) {
+        for (int i = 0; i < 10_000; i++) {
             for (var building : player.getBuildings()) {
                 if (building.getClass().equals(aClass) && !buildingsBefore.contains(building)) {
                     found = (T)building;
@@ -3960,7 +4047,7 @@ public class Utils {
     public static void waitForBuildingToGetOccupied(ComputerPlayer computerPlayer, Building building) throws Exception {
         var map = computerPlayer.getControlledPlayer().getMap();
 
-        for (int i = 0; i < 10000; i++) {
+        for (int i = 0; i < 10_000; i++) {
             if (building.isOccupied()) {
                 break;
             }

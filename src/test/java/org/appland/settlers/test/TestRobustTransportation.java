@@ -70,18 +70,18 @@ public class TestRobustTransportation {
         assertEquals(secondShortestRoute.get(1), flag0.getPosition().upRight());
 
         // Wait for the roads to get assigned couriers and for the couriers to be idle
-        var couriers = Utils.waitForRoadsToGetAssignedCouriers(map, road0, road1, road2, road3);
+        var couriers = Utils.waitForRoadsToGetAssignedCouriers(road0, road1, road2, road3);
 
         Utils.waitForCouriersToBeIdle(couriers);
 
         // Place a cargo for the courier on the fastest route to pick up
-        var cargo0 = Utils.placeCargo(map, GOLD, headquarter.getFlag(), woodcutter);
+        var cargo0 = Utils.placeCargo(GOLD, headquarter.getFlag(), woodcutter);
 
         // Wait for the courier of the short route to pick up the cargo
         Utils.fastForwardUntilWorkerCarriesCargo(road0.getCourier(), cargo0);
 
         // Place a second cargo that the courier for the first road of the longer route will pick up
-        var cargo1 = Utils.placeCargo(map, STONE, headquarter.getFlag(), woodcutter);
+        var cargo1 = Utils.placeCargo(STONE, headquarter.getFlag(), woodcutter);
 
         // Wait for the first courier of the longer route to pick up the cargo
         Utils.fastForwardUntilWorkerCarriesCargo(road1.getCourier(), cargo1);

@@ -23,4 +23,9 @@ public class LookoutTower extends Building {
     public void resumeProduction() throws InvalidUserActionException {
         throw new InvalidUserActionException("Cannot resume production in barracks.");
     }
+
+    @Override
+    public void evacuate() throws InvalidUserActionException {
+        throw new InvalidUserActionException("Can't evacuate lookout tower.");
+    }
 }

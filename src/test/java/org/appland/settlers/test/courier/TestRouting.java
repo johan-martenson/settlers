@@ -55,7 +55,7 @@ public class TestRouting {
         var courier0 = Utils.waitForRoadToGetAssignedCourier(road0);
 
         // Place a cargo at the flag and wait for the courier to pick it up
-        var cargo = Utils.placeCargo(map, PLANK, headquarter0.getFlag(), sawmill);
+        var cargo = Utils.placeCargo(PLANK, headquarter0.getFlag(), sawmill);
 
         Utils.fastForwardUntilWorkerCarriesCargo(courier0, cargo);
 
@@ -129,7 +129,7 @@ public class TestRouting {
         var courier0 = Utils.waitForRoadToGetAssignedCourier(road0);
 
         // Place a cargo at the flag and wait for the courier to pick it up
-        var cargo = Utils.placeCargo(map, PLANK, flag0, sawmill);
+        var cargo = Utils.placeCargo(PLANK, flag0, sawmill);
 
         Utils.fastForwardUntilWorkerCarriesCargo(courier0, cargo);
 
@@ -196,7 +196,7 @@ public class TestRouting {
         var courier0 = Utils.waitForRoadToGetAssignedCourier(road1);
 
         // Place a cargo at the flag and wait for the courier to pick it up
-        var cargo = Utils.placeCargo(map, PLANK, flag0, sawmill);
+        var cargo = Utils.placeCargo(PLANK, flag0, sawmill);
 
         Utils.fastForwardUntilWorkerCarriesCargo(courier0, cargo);
 
@@ -261,7 +261,7 @@ public class TestRouting {
         var courier0 = Utils.waitForRoadToGetAssignedCourier(road1);
 
         // Place a cargo at the flag and wait for the courier to pick it up
-        var cargo = Utils.placeCargo(map, PLANK, flag0, sawmill);
+        var cargo = Utils.placeCargo(PLANK, flag0, sawmill);
 
         Utils.fastForwardUntilWorkerCarriesCargo(courier0, cargo);
 
@@ -335,7 +335,7 @@ public class TestRouting {
         var courier0 = Utils.waitForRoadToGetAssignedCourier(road1);
 
         // Place a cargo at the flag and wait for the courier to pick it up
-        var cargo = Utils.placeCargo(map, PLANK, flag0, sawmill);
+        var cargo = Utils.placeCargo(PLANK, flag0, sawmill);
 
         Utils.fastForwardUntilWorkerCarriesCargo(courier0, cargo);
 

@@ -119,7 +119,7 @@ public class TestMonitoringWhenBuildingsDoWork {
         // Verify that a monitoring event is sent when the miller stops producing flour
         monitor.clearEvents();
 
-        Utils.waitForMillerToStopProducingFlour(miller, map);
+        Utils.waitForMillerToStopProducingFlour(miller);
 
         assertNotNull(miller.getCargo());
         assertEquals(miller.getCargo().getMaterial(), FLOUR);
@@ -202,7 +202,7 @@ public class TestMonitoringWhenBuildingsDoWork {
         // Verify that an event is sent when the sawmill stops cutting the tree
         monitor.clearEvents();
 
-        Utils.waitForCarpenterToStopSawing(sawmillWorker0, map);
+        Utils.waitForCarpenterToStopSawing(sawmillWorker0);
 
         assertNotNull(sawmillWorker0.getCargo());
         assertEquals(sawmillWorker0.getCargo().getMaterial(), PLANK);
@@ -897,10 +897,10 @@ public class TestMonitoringWhenBuildingsDoWork {
         assertTrue(monitor.getEvents().size() == 0 || !monitor.getLastEvent().changedBuildings().contains(pigBreeder));
 
         // Wait for the pig breeder to start feeding the pigs
-        Utils.waitForPigBreederToBeFeedingPigs(pigBreeder, map);
+        Utils.waitForPigBreederToBeFeedingPigs(pigBreeder);
 
         // Wait for the pig breeder to stop feeding the pigs
-        Utils.waitForPigBreederToNotBeFeedingPigs(pigBreeder, map);
+        Utils.waitForPigBreederToNotBeFeedingPigs(pigBreeder);
 
         assertTrue(pigBreeder.isTraveling());
 
@@ -912,7 +912,7 @@ public class TestMonitoringWhenBuildingsDoWork {
         // Verify that an event is sent when the pig breeder is done preparing and delivers to the flag
         monitor.clearEvents();
 
-        Utils.waitForWorkerToBeOutside(pigBreeder, map);
+        Utils.waitForWorkerToBeOutside(pigBreeder);
 
         assertFalse(pigBreeder.isInsideBuilding());
         assertTrue(monitor.getEvents().size() > 0);
@@ -1067,11 +1067,11 @@ public class TestMonitoringWhenBuildingsDoWork {
         assertTrue(monitor.getEvents().size() == 0 || !monitor.getLastEvent().changedBuildings().contains(foresterHut));
 
         // Let the forester reach the point and plant
-        Utils.waitForForesterToBePlantingTree(forester, map);
+        Utils.waitForForesterToBePlantingTree(forester);
 
         assertTrue(forester.isPlanting());
 
-        Utils.waitForForesterToStopPlantingTree(forester, map);
+        Utils.waitForForesterToStopPlantingTree(forester);
 
         assertEquals(forester.getTarget(), foresterHut.getPosition());
         assertTrue(foresterHut.isWorking());

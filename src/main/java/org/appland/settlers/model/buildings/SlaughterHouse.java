@@ -6,6 +6,7 @@
 
 package org.appland.settlers.model.buildings;
 
+import org.appland.settlers.model.InvalidUserActionException;
 import org.appland.settlers.model.Player;
 
 import static org.appland.settlers.model.Material.BUTCHER;
@@ -26,5 +27,10 @@ public class SlaughterHouse extends Building {
 
     public SlaughterHouse(Player player0) {
         super(player0);
+    }
+
+    @Override
+    public void evacuate() throws InvalidUserActionException {
+        throw new InvalidUserActionException("Can't evacuate slaugher house.");
     }
 }

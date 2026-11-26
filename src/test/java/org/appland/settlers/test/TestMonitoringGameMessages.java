@@ -747,7 +747,7 @@ public class TestMonitoringGameMessages {
         // Wait for the fisherman to finish fishing
         assertFalse(fishery.isOutOfNaturalResources());
 
-        Utils.waitForFishermanToStopFishing(fisherman, map);
+        Utils.waitForFishermanToStopFishing(fisherman);
 
         // Let the fisherman go back to the fishery
         assertEquals(fisherman.getTarget(), fishery.getPosition());
@@ -860,7 +860,7 @@ public class TestMonitoringGameMessages {
         // Wait for the fisherman to finish fishing
         assertFalse(fishery.isOutOfNaturalResources());
 
-        Utils.waitForFishermanToStopFishing(fisherman, map);
+        Utils.waitForFishermanToStopFishing(fisherman);
 
         // Let the fisherman go back to the fishery
         assertEquals(fisherman.getTarget(), fishery.getPosition());
@@ -980,7 +980,7 @@ public class TestMonitoringGameMessages {
         // Wait for the fisherman to finish fishing
         assertFalse(fishery.isOutOfNaturalResources());
 
-        Utils.waitForFishermanToStopFishing(fisherman, map);
+        Utils.waitForFishermanToStopFishing(fisherman);
 
         // Let the fisherman go back to the fishery
         assertEquals(fisherman.getTarget(), fishery.getPosition());
@@ -1558,7 +1558,7 @@ public class TestMonitoringGameMessages {
         assertEquals(defender.getPosition(), attacker.getPosition());
 
         // Wait for the general to beat the private
-        Utils.waitForFightToStart(map, attacker, defender);
+        Utils.waitForFightToStart(attacker, defender);
 
         Utils.waitForSoldierToWinFight(attacker);
 
@@ -1675,7 +1675,7 @@ public class TestMonitoringGameMessages {
         assertEquals(defender.getPosition(), attacker.getPosition());
 
         // Wait for the general to beat the private
-        Utils.waitForFightToStart(map, attacker, defender);
+        Utils.waitForFightToStart(attacker, defender);
 
         Utils.waitForSoldierToWinFight(attacker);
 
@@ -1801,7 +1801,7 @@ public class TestMonitoringGameMessages {
         assertEquals(defender.getPosition(), attacker.getPosition());
 
         // Wait for the general to beat the private
-        Utils.waitForFightToStart(map, attacker, defender);
+        Utils.waitForFightToStart(attacker, defender);
 
         Utils.waitForSoldierToWinFight(attacker);
 

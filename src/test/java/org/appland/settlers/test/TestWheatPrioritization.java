@@ -941,7 +941,7 @@ public class TestWheatPrioritization {
             farm.resumeProduction();
 
             // Wait for the farmer to place one wheat cargo on its flag
-            Utils.waitForFlagToHaveCargoWaiting(map, farm.getFlag(), WHEAT);
+            Utils.waitForFlagToHaveCargoWaiting(farm.getFlag(), WHEAT);
 
             assertEquals(farm.getFlag().getStackedCargo().size(), 1);
             assertEquals(farm.getFlag().getStackedCargo().getFirst().getMaterial(), WHEAT);
@@ -953,7 +953,6 @@ public class TestWheatPrioritization {
 
             // Wait for the storage worker to pick up a wheat cargo
             Worker carrier = Utils.fastForwardUntilOneOfWorkersCarriesCargo(
-                    map,
                     farm.getFlag().getStackedCargo().getFirst(),
                     road1.getCourier(),
                     road2.getCourier(),
@@ -1093,14 +1092,13 @@ public class TestWheatPrioritization {
             farm.resumeProduction();
 
             // Wait for the farm to produce another wheat and place it at its flag
-            var cargo = Utils.waitForFlagToHaveCargoWaiting(map, farm.getFlag(), WHEAT);
+            var cargo = Utils.waitForFlagToHaveCargoWaiting(farm.getFlag(), WHEAT);
 
             // Stop production
             farm.stopProduction();
 
             // Wait for a courier worker to pick up a wheat cargo
             Worker carrier = Utils.fastForwardUntilOneOfWorkersCarriesCargo(
-                    map,
                     farm.getFlag().getStackedCargo().getFirst(),
                     road1.getCourier(),
                     road2.getCourier(),
@@ -1235,7 +1233,7 @@ public class TestWheatPrioritization {
             farm.resumeProduction();
 
             // Wait for the farmer to place one wheat cargo on its flag
-            Utils.waitForFlagToHaveCargoWaiting(map, farm.getFlag(), WHEAT);
+            Utils.waitForFlagToHaveCargoWaiting(farm.getFlag(), WHEAT);
 
             assertEquals(farm.getFlag().getStackedCargo().size(), 1);
             assertEquals(farm.getFlag().getStackedCargo().getFirst().getMaterial(), WHEAT);
@@ -1247,7 +1245,6 @@ public class TestWheatPrioritization {
 
             // Wait for the storage worker to pick up a wheat cargo
             Worker carrier = Utils.fastForwardUntilOneOfWorkersCarriesCargo(
-                    map,
                     farm.getFlag().getStackedCargo().getFirst(),
                     road1.getCourier(),
                     road2.getCourier(),
@@ -1384,7 +1381,7 @@ public class TestWheatPrioritization {
             farm.resumeProduction();
 
             // Wait for the farmer to place one wheat cargo on its flag
-            Utils.waitForFlagToHaveCargoWaiting(map, farm.getFlag(), WHEAT);
+            Utils.waitForFlagToHaveCargoWaiting(farm.getFlag(), WHEAT);
 
             assertEquals(farm.getFlag().getStackedCargo().size(), 1);
             assertEquals(farm.getFlag().getStackedCargo().getFirst().getMaterial(), WHEAT);
@@ -1396,7 +1393,6 @@ public class TestWheatPrioritization {
 
             // Wait for the storage worker to pick up a wheat cargo
             Worker carrier = Utils.fastForwardUntilOneOfWorkersCarriesCargo(
-                    map,
                     farm.getFlag().getStackedCargo().getFirst(),
                     road1.getCourier(),
                     road2.getCourier(),
@@ -1534,7 +1530,7 @@ public class TestWheatPrioritization {
             farm.resumeProduction();
 
             // Wait for the farmer to place one wheat cargo on its flag
-            Utils.waitForFlagToHaveCargoWaiting(map, farm.getFlag(), WHEAT);
+            Utils.waitForFlagToHaveCargoWaiting(farm.getFlag(), WHEAT);
 
             assertEquals(farm.getFlag().getStackedCargo().size(), 1);
             assertEquals(farm.getFlag().getStackedCargo().getFirst().getMaterial(), WHEAT);
@@ -1557,7 +1553,6 @@ public class TestWheatPrioritization {
             assertTrue(farm.getFlag().getStackedCargo().contains(cargo));
 
             Worker carrier = Utils.fastForwardUntilOneOfWorkersCarriesCargo(
-                    map,
                     cargo,
                     road1.getCourier(),
                     road2.getCourier(),
@@ -1701,7 +1696,7 @@ public class TestWheatPrioritization {
             farm.resumeProduction();
 
             // Wait for the farmer to place one wheat cargo on its flag
-            Utils.waitForFlagToHaveCargoWaiting(map, farm.getFlag(), WHEAT);
+            Utils.waitForFlagToHaveCargoWaiting(farm.getFlag(), WHEAT);
 
             assertEquals(farm.getFlag().getStackedCargo().size(), 1);
             assertEquals(farm.getFlag().getStackedCargo().getFirst().getMaterial(), WHEAT);
@@ -1714,7 +1709,7 @@ public class TestWheatPrioritization {
             // Wait for the storage worker to pick up a wheat cargo
             assertNotEquals(farm.getFlag().getStackedCargo().size(), 0);
 
-            var carrier = Utils.fastForwardUntilOneOfWorkersCarriesCargo(map, cargo, road1.getCourier(), road2.getCourier(), road3.getCourier(), road4.getCourier(), road6.getCourier());
+            var carrier = Utils.fastForwardUntilOneOfWorkersCarriesCargo(cargo, road1.getCourier(), road2.getCourier(), road3.getCourier(), road4.getCourier(), road6.getCourier());
 
             assertTrue(farm.getFlag().getStackedCargo().isEmpty());
             assertNotNull(carrier);
@@ -1825,7 +1820,7 @@ public class TestWheatPrioritization {
             }
 
             // Wait for the farm's flag to have a wheat cargo
-            var cargo = Utils.waitForFlagToHaveCargoWaiting(map, farm.getFlag(), WHEAT);
+            var cargo = Utils.waitForFlagToHaveCargoWaiting(farm.getFlag(), WHEAT);
 
 
             // Keep track of where the wheat cargos end up

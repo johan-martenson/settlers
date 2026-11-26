@@ -274,7 +274,7 @@ public class TestGoodsStatistics {
         assertTrue(sawmill.needsMaterial(Material.WOOD));
         assertEquals(headquarters0.getAmount(Material.WOOD), 1);
 
-        Utils.waitForFlagToHaveCargoWaiting(map, flag0, Material.WOOD);
+        Utils.waitForFlagToHaveCargoWaiting(flag0, Material.WOOD);
 
         var statisticsManager = map.getStatisticsManager();
         var goodsStatistics = statisticsManager.getPlayerStatistics(player0).goods();
@@ -317,7 +317,7 @@ public class TestGoodsStatistics {
         var stonemason = (Stonemason) Utils.waitForNonMilitaryBuildingToGetPopulated(quarry);
 
         // Wait for the stonemason to start cutting a stone
-        Utils.waitForStonemasonToStartGettingStone(map, stonemason);
+        Utils.waitForStonemasonToStartGettingStone(stonemason);
 
         // Verify that the good statistics is updated when a stone is produced
         var statisticsManager = map.getStatisticsManager();
@@ -529,7 +529,7 @@ public class TestGoodsStatistics {
         var fisherman = (Fisherman) Utils.waitForNonMilitaryBuildingToGetPopulated(fishery);
 
         // Wait for the fisherman to start fishing
-        Utils.waitForFishermanToStartFishing(fisherman, map);
+        Utils.waitForFishermanToStartFishing(fisherman);
 
         // Verify that the goods statistics are updated when a fish is caught
         var statisticsManager = map.getStatisticsManager();
@@ -590,7 +590,7 @@ public class TestGoodsStatistics {
         var farmer = (Farmer) Utils.waitForNonMilitaryBuildingToGetPopulated(farm);
 
         // Wait for the farmer to start harvesting
-        Utils.waitForFarmerToStartHarvesting(map, farmer);
+        Utils.waitForFarmerToStartHarvesting(farmer);
 
         // Verify that the goods statistics are updated when wheat is harvested
         var statisticsManager = map.getStatisticsManager();
@@ -2786,7 +2786,7 @@ public class TestGoodsStatistics {
         assertEquals(defender.getPosition(), attacker.getPosition());
 
         // Wait for the attacking general to beat the defending private
-        Utils.waitForSoldierToBeDying(defender, map);
+        Utils.waitForSoldierToBeDying(defender);
 
         Utils.waitForSoldierToWinFight(attacker);
 
@@ -2911,7 +2911,7 @@ public class TestGoodsStatistics {
         assertEquals(defender.getPosition(), attacker.getPosition());
 
         // Wait for the attacking general to beat the defending private
-        Utils.waitForSoldierToBeDying(defender, map);
+        Utils.waitForSoldierToBeDying(defender);
 
         Utils.waitForSoldierToWinFight(attacker);
 

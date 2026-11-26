@@ -2064,7 +2064,7 @@ public class TestGameMonitoring {
         }
 
         // Wait for the forester to plant a tree
-        Utils.waitForForesterToStopPlantingTree(forester, map);
+        Utils.waitForForesterToStopPlantingTree(forester);
 
         assertFalse(forester.isPlanting());
         assertTrue(map.isTreeAtPoint(point));
@@ -2144,7 +2144,7 @@ public class TestGameMonitoring {
         }
 
         // Wait for the forester to plant the tree
-        Utils.waitForForesterToStopPlantingTree(forester, map);
+        Utils.waitForForesterToStopPlantingTree(forester);
 
         assertFalse(forester.isPlanting());
         assertTrue(map.isTreeAtPoint(point));
@@ -2203,7 +2203,7 @@ public class TestGameMonitoring {
         assertTrue(forester.isPlanting());
 
         // Wait for the forester to finish planting the tree
-        Utils.waitForForesterToStopPlantingTree(forester, map);
+        Utils.waitForForesterToStopPlantingTree(forester);
 
         assertFalse(forester.isPlanting());
         assertTrue(map.isTreeAtPoint(point));
@@ -2656,7 +2656,7 @@ public class TestGameMonitoring {
         // Let the stonemason remove the final part of the stone and verify that an event is sent
         var stonemason = Utils.waitForWorkersOutsideBuilding(Stonemason.class, 1, player0).getFirst();
 
-        Utils.waitForStonemasonToStartGettingStone(map, stonemason);
+        Utils.waitForStonemasonToStartGettingStone(stonemason);
 
         // Set up monitoring subscription for the player
         var monitor = new Utils.GameViewMonitor();
@@ -2664,7 +2664,7 @@ public class TestGameMonitoring {
 
         assertEquals(monitor.getEvents().size(), 0);
 
-        Utils.waitForStonemasonToFinishGettingStone(map, stonemason);
+        Utils.waitForStonemasonToFinishGettingStone(stonemason);
 
         assertFalse(map.isStoneAtPoint(point1));
 
@@ -2724,7 +2724,7 @@ public class TestGameMonitoring {
         // Let the stonemason remove the final part of the stone and verify that an event is sent
         var stonemason = Utils.waitForWorkersOutsideBuilding(Stonemason.class, 1, player0).getFirst();
 
-        Utils.waitForStonemasonToStartGettingStone(map, stonemason);
+        Utils.waitForStonemasonToStartGettingStone(stonemason);
 
         // Set up monitoring subscription for the player
         var monitor = new Utils.GameViewMonitor();
@@ -2732,7 +2732,7 @@ public class TestGameMonitoring {
 
         assertEquals(monitor.getEvents().size(), 0);
 
-        Utils.waitForStonemasonToFinishGettingStone(map, stonemason);
+        Utils.waitForStonemasonToFinishGettingStone(stonemason);
 
         assertFalse(map.isStoneAtPoint(point1));
 
@@ -2798,7 +2798,7 @@ public class TestGameMonitoring {
         // Let the stonemason remove the final part of the stone and verify that an event is sent
         var stonemason = Utils.waitForWorkersOutsideBuilding(Stonemason.class, 1, player0).getFirst();
 
-        Utils.waitForStonemasonToStartGettingStone(map, stonemason);
+        Utils.waitForStonemasonToStartGettingStone(stonemason);
 
         // Set up monitoring subscription for player 1
         var monitor = new Utils.GameViewMonitor();
@@ -2807,7 +2807,7 @@ public class TestGameMonitoring {
         assertEquals(monitor.getEvents().size(), 0);
 
         // Verify that no message is sent to player 1 when the stone is gone
-        Utils.waitForStonemasonToFinishGettingStone(map, stonemason);
+        Utils.waitForStonemasonToFinishGettingStone(stonemason);
 
         assertFalse(map.isStoneAtPoint(point1));
 
@@ -3372,7 +3372,7 @@ public class TestGameMonitoring {
         assertEquals(monitor.getEvents().size(), 0);
 
         // Verify that an event is sent when the crop has been planted
-        Utils.waitForFarmerToPlantCrop(map, farmer);
+        Utils.waitForFarmerToPlantCrop(farmer);
 
         // Verify that the farmer stopped planting and there is a crop
         assertFalse(farmer.isPlanting());
@@ -3449,7 +3449,7 @@ public class TestGameMonitoring {
         assertTrue(farmer.isPlanting());
 
         // Wait for the farmer to plant a crop
-        Utils.waitForFarmerToPlantCrop(map, farmer);
+        Utils.waitForFarmerToPlantCrop(farmer);
 
         assertTrue(map.isCropAtPoint(farmer.getPosition()));
 
@@ -3459,7 +3459,7 @@ public class TestGameMonitoring {
         Utils.waitForCropToGetReady(map, crop);
 
         // Wait for the farmer to walk to the crop
-        Utils.waitForWorkerToGoToPoint(map, farmer, crop.getPosition());
+        Utils.waitForWorkerToGoToPoint(farmer, crop.getPosition());
 
         // Set up monitoring subscription for the player
         var monitor = new Utils.GameViewMonitor();
@@ -3469,7 +3469,7 @@ public class TestGameMonitoring {
         assertTrue(farmer.isHarvesting());
 
         // Verify that an event is sent when the farmer harvests the crop
-        Utils.waitForFarmerToHarvestCrop(map, farmer, crop);
+        Utils.waitForFarmerToHarvestCrop(farmer, crop);
 
         assertFalse(farmer.isHarvesting());
         assertNotNull(farmer.getCargo());
@@ -3544,7 +3544,7 @@ public class TestGameMonitoring {
         assertTrue(farmer.isPlanting());
 
         // Wait for the farmer to plant a crop
-        Utils.waitForFarmerToPlantCrop(map, farmer);
+        Utils.waitForFarmerToPlantCrop(farmer);
 
         assertTrue(map.isCropAtPoint(farmer.getPosition()));
 
@@ -3554,7 +3554,7 @@ public class TestGameMonitoring {
         Utils.waitForCropToGetReady(map, crop);
 
         // Wait for the farmer to walk to the crop
-        Utils.waitForWorkerToGoToPoint(map, farmer, crop.getPosition());
+        Utils.waitForWorkerToGoToPoint(farmer, crop.getPosition());
 
         // Set up monitoring subscription for the player
         var monitor = new Utils.GameViewMonitor();
@@ -3564,7 +3564,7 @@ public class TestGameMonitoring {
         assertTrue(farmer.isHarvesting());
 
         // An event is sent when the farmer harvests the crop
-        Utils.waitForFarmerToHarvestCrop(map, farmer, crop);
+        Utils.waitForFarmerToHarvestCrop(farmer, crop);
 
         assertFalse(farmer.isHarvesting());
         assertNotNull(farmer.getCargo());
@@ -3663,7 +3663,7 @@ public class TestGameMonitoring {
         assertEquals(monitor.getEvents().size(), 0);
 
         // Verify that an event is sent when the crop has been planted
-        Utils.waitForFarmerToPlantCrop(map, farmer);
+        Utils.waitForFarmerToPlantCrop(farmer);
 
         // Verify that the farmer stopped planting and there is a crop
         assertFalse(farmer.isPlanting());
@@ -3755,7 +3755,7 @@ public class TestGameMonitoring {
         assertEquals(monitor.getEvents().size(), 0);
 
         // Verify that an event is sent when the crop has been planted
-        Utils.waitForFarmerToPlantCrop(map, farmer);
+        Utils.waitForFarmerToPlantCrop(farmer);
 
         // Verify that the farmer stopped planting and there is a crop
         map.stepTime();
@@ -3792,7 +3792,7 @@ public class TestGameMonitoring {
         assertTrue(farmer.isInsideBuilding());
 
         // Wait for the farmer to place a crop
-        var crop0 = Utils.waitForFarmerToPlantCrop(map, farmer);
+        var crop0 = Utils.waitForFarmerToPlantCrop(farmer);
 
         // Wait for the crop to grow
         Utils.waitForCropToGetReady(map, crop0);
@@ -3805,7 +3805,7 @@ public class TestGameMonitoring {
         map.stepTime();
 
         // Wait for the farmer to harvest the crop
-        Utils.waitForFarmerToHarvestCrop(map, farmer, crop0);
+        Utils.waitForFarmerToHarvestCrop(farmer, crop0);
 
         // Stop production in the farm
         farm.stopProduction();
@@ -3868,7 +3868,7 @@ public class TestGameMonitoring {
         assertTrue(farmer.isInsideBuilding());
 
         // Wait for the farmer to place a crop
-        var crop0 = Utils.waitForFarmerToPlantCrop(map, farmer);
+        var crop0 = Utils.waitForFarmerToPlantCrop(farmer);
 
         // Wait for the crop to grow
         Utils.waitForCropToGetReady(map, crop0);
@@ -3881,7 +3881,7 @@ public class TestGameMonitoring {
         map.stepTime();
 
         // Wait for the farmer to harvest the crop
-        Utils.waitForFarmerToHarvestCrop(map, farmer, crop0);
+        Utils.waitForFarmerToHarvestCrop(farmer, crop0);
 
         // Stop production in the farm
         farm.stopProduction();
@@ -3947,7 +3947,7 @@ public class TestGameMonitoring {
         assertTrue(farmer.isInsideBuilding());
 
         // Wait for the farmer to place a crop
-        var crop0 = Utils.waitForFarmerToPlantCrop(map, farmer);
+        var crop0 = Utils.waitForFarmerToPlantCrop(farmer);
 
         // Wait for the crop to grow
         Utils.waitForCropToGetReady(map, crop0);
@@ -3960,7 +3960,7 @@ public class TestGameMonitoring {
         map.stepTime();
 
         // Wait for the farmer to harvest the crop
-        Utils.waitForFarmerToHarvestCrop(map, farmer, crop0);
+        Utils.waitForFarmerToHarvestCrop(farmer, crop0);
 
         // Stop production in the farm
         farm.stopProduction();
@@ -5181,7 +5181,7 @@ public class TestGameMonitoring {
 
         // Deliver 99 cargo - the road does not become a main road
         for (int i = 0; i < 99; i++) {
-            var cargo = Utils.placeCargo(map, COIN, flag0, headquarter0);
+            var cargo = Utils.placeCargo(COIN, flag0, headquarter0);
 
             // Wait for the courier to pick up the cargo
             assertNull(courier.getCargo());
@@ -5198,7 +5198,7 @@ public class TestGameMonitoring {
         }
 
         // Deliver one more cargo and make it a main road
-        var cargo = Utils.placeCargo(map, COIN, flag0, headquarter0);
+        var cargo = Utils.placeCargo(COIN, flag0, headquarter0);
 
         // Wait for the courier to pick up the cargo
         assertNull(courier.getCargo());
@@ -5246,7 +5246,7 @@ public class TestGameMonitoring {
 
         // Deliver 99 cargo - the road does not become a main road
         for (int i = 0; i < 99; i++) {
-            var cargo = Utils.placeCargo(map, COIN, flag0, headquarter0);
+            var cargo = Utils.placeCargo(COIN, flag0, headquarter0);
 
             // Wait for the courier to pick up the cargo
             assertNull(courier.getCargo());
@@ -5263,7 +5263,7 @@ public class TestGameMonitoring {
         }
 
         // Deliver one more cargo and make it a main road
-        var cargo = Utils.placeCargo(map, COIN, flag0, headquarter0);
+        var cargo = Utils.placeCargo(COIN, flag0, headquarter0);
 
         // Wait for the courier to pick up the cargo
         assertNull(courier.getCargo());
@@ -5569,7 +5569,7 @@ public class TestGameMonitoring {
         var road1 = map.placeAutoSelectedRoad(player0, flag1, headquarter0.getFlag());
 
         // Wait for both roads to get their couriers assigned and standing idle
-        var couriers = Utils.waitForRoadsToGetAssignedCouriers(map, road0, road1);
+        var couriers = Utils.waitForRoadsToGetAssignedCouriers(road0, road1);
 
         Utils.waitForCouriersToBeIdle(couriers);
 
@@ -5577,7 +5577,7 @@ public class TestGameMonitoring {
         Utils.placeCargos(WATER, 8, flag1, headquarter0);
 
         // Place two cargos on the other flag
-        Utils.placeCargo(map, IRON, flag0, headquarter0);
+        Utils.placeCargo(IRON, flag0, headquarter0);
 
         map.stepTime();
 

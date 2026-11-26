@@ -1507,7 +1507,7 @@ public class TestSawmill {
         Utils.constructHouse(storehouse0);
 
         // Destroy the sawmill
-        Utils.waitForWorkerToBeInside(carpenter, map);
+        Utils.waitForWorkerToBeInside(carpenter);
 
         assertTrue(carpenter.isInsideBuilding());
         assertEquals(carpenter.getPosition(), sawmill0.getPosition());
@@ -1561,7 +1561,7 @@ public class TestSawmill {
         // Destroy the sawmill with the carpenter inside
         var carpenter = sawmill0.getWorker();
 
-        Utils.waitForWorkerToBeInside(carpenter, map);
+        Utils.waitForWorkerToBeInside(carpenter);
 
         assertTrue(carpenter.isInsideBuilding());
         assertEquals(carpenter.getPosition(), sawmill0.getPosition());
@@ -1615,7 +1615,7 @@ public class TestSawmill {
         Utils.waitForBuildingToBurnDown(storehouse0);
 
         // Destroy the sawmill
-        Utils.waitForWorkerToBeInside(carpenter, map);
+        Utils.waitForWorkerToBeInside(carpenter);
 
         assertTrue(carpenter.isInsideBuilding());
         assertEquals(carpenter.getPosition(), sawmill0.getPosition());
@@ -2247,7 +2247,7 @@ public class TestSawmill {
 
         assertEquals(carpenter0.getTarget(), storehouse.getPosition());
 
-        Utils.verifyWorkerWalksToTargetOnRoads(map, carpenter0, storehouse.getPosition());
+        Utils.verifyWorkerWalksToTargetOnRoads(carpenter0, storehouse.getPosition());
 
         assertFalse(map.getWorkers().contains(carpenter0));
     }
@@ -2513,5 +2513,43 @@ public class TestSawmill {
         Utils.fastForwardUntilWorkerReachesPoint(carpenter, carpenter.getTarget());
 
         assertTrue(carpenter.isDead());
+    }
+
+    @Test
+    public void testCannotEvacuateSawmill() throws Exception {
+
+        // Create single player game
+        var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
+        var map = new GameMap(List.of(player0), 20, 21);
+
+        // Place headquarters
+        var point3 = new Point(6, 4);
+        var headquarter = map.placeBuilding(new Headquarter(player0), point3);
+
+        // Place flag
+        var point2 = new Point(11, 3);
+        var flag = map.placeFlag(player0, point2);
+
+        // Place road between the headquarters and the flag
+        var road1 = map.placeAutoSelectedRoad(player0, flag, headquarter.getFlag());
+
+        // Place the sawmill
+        var point1 = new Point(14, 4);
+        var sawmill = map.placeBuilding(new Sawmill(player0), point1);
+
+        // Connect the sawmill with the flag
+        var road0 = map.placeAutoSelectedRoad(player0, sawmill.getFlag(), flag);
+
+        // Wait for the sawmill to get constructed and occupied
+        Utils.waitForBuildingToBeConstructed(sawmill);
+
+        Utils.waitForNonMilitaryBuildingToGetPopulated(sawmill);
+
+        // Verify that the sawmill can't be evacuated
+        try {
+            sawmill.evacuate();
+
+            fail();
+        } catch (InvalidUserActionException e) { }
     }
 }

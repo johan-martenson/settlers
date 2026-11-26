@@ -2283,7 +2283,7 @@ public class TestBakery {
 
         assertEquals(baker0.getTarget(), storehouse.getPosition());
 
-        Utils.verifyWorkerWalksToTargetOnRoads(map, baker0, storehouse.getPosition());
+        Utils.verifyWorkerWalksToTargetOnRoads(baker0, storehouse.getPosition());
 
         assertFalse(map.getWorkers().contains(baker0));
     }
@@ -2549,5 +2549,34 @@ public class TestBakery {
         Utils.fastForwardUntilWorkerReachesPoint(baker, baker.getTarget());
 
         assertTrue(baker.isDead());
+    }
+
+
+    @Test
+    public void testCannotEvacuateBakery() throws Exception {
+
+        // Create single player game
+        var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
+        var map = new GameMap(List.of(player0), 20, 21);
+
+        // Place headquarters
+        var point3 = new Point(6, 4);
+        var headquarter = map.placeBuilding(new Headquarter(player0), point3);
+
+        // Place bakery, connect it to the headquarters, and wait for it to get constructed and occupied
+        var point1 = new Point(10, 6);
+        var bakery0 = map.placeBuilding(new Bakery(player0), point1);
+        var road0 = map.placeAutoSelectedRoad(player0, bakery0.getFlag(), headquarter.getFlag());
+
+        Utils.waitForBuildingToBeConstructed(bakery0);
+
+        Utils.waitForNonMilitaryBuildingToGetPopulated(bakery0);
+
+        // Verify that the bakery can't be evacuated
+        try {
+            bakery0.evacuate();
+
+            fail();
+        } catch (InvalidUserActionException e) { }
     }
 }

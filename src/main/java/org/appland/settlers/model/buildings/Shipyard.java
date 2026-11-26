@@ -1,5 +1,6 @@
 package org.appland.settlers.model.buildings;
 
+import org.appland.settlers.model.InvalidUserActionException;
 import org.appland.settlers.model.Player;
 
 import static org.appland.settlers.model.Material.BOAT;
@@ -36,5 +37,10 @@ public class Shipyard extends Building {
 
     public boolean isProducingBoats() {
         return !produceShips;
+    }
+
+    @Override
+    public void evacuate() throws InvalidUserActionException {
+        throw new InvalidUserActionException("Can't evacuate shipyard.");
     }
 }

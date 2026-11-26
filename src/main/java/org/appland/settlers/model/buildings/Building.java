@@ -798,7 +798,7 @@ public class Building implements EndPoint {
         player.reportEnabledPromotions(this);
     }
 
-    public void evacuate() {
+    public void evacuate() throws InvalidUserActionException {
 
         // Soldiers update the hostedSoldiers list when they leave so iterate over a copy of the list to prevent
         // concurrent modification.

@@ -18,8 +18,7 @@ import org.appland.settlers.model.buildings.Headquarter;
 import org.appland.settlers.model.buildings.Storehouse;
 import org.junit.Test;
 
-import java.util.ArrayList;
-import java.util.LinkedList;
+import java.util.List;
 
 import static org.appland.settlers.model.Material.*;
 import static org.appland.settlers.model.actors.Rank.PRIVATE_RANK;
@@ -37,10 +36,9 @@ public class TestDonkeyFarm {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
 
@@ -77,8 +75,8 @@ public class TestDonkeyFarm {
         for (int i = 0; i < 2000; i++) {
             assertFalse(donkeyFarm0.needsMaterial(WHEAT));
             assertFalse(donkeyFarm0.needsMaterial(WATER));
-            assertEquals(donkeyFarm0.getAmount(WHEAT), 6);
-            assertEquals(donkeyFarm0.getAmount(WATER), 6);
+            assertEquals(6, donkeyFarm0.getAmount(WHEAT));
+            assertEquals(6, donkeyFarm0.getAmount(WATER));
 
             map.stepTime();
         }
@@ -89,10 +87,9 @@ public class TestDonkeyFarm {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point21 = new Point(5, 5);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point21);
 
@@ -129,10 +126,9 @@ public class TestDonkeyFarm {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point21 = new Point(5, 5);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point21);
 
@@ -168,10 +164,9 @@ public class TestDonkeyFarm {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point21 = new Point(5, 5);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point21);
 
@@ -207,10 +202,9 @@ public class TestDonkeyFarm {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(15, 15);
         map.placeBuilding(new Headquarter(player0), point0);
 
@@ -230,10 +224,9 @@ public class TestDonkeyFarm {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(15, 15);
         map.placeBuilding(new Headquarter(player0), point0);
 
@@ -252,10 +245,9 @@ public class TestDonkeyFarm {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
         var headquarter = map.placeBuilding(new Headquarter(player0), point0);
 
@@ -269,7 +261,7 @@ public class TestDonkeyFarm {
         // Finish the donkey farm
         Utils.constructHouse(farm);
 
-        // Fast forward so the headquarter dispatches a courier and a donkey breeder
+        // Fast forward so the headquarters dispatches a courier and a donkey breeder
         Utils.fastForward(20, map);
 
         // Verify that there was a donkey breeder added
@@ -281,10 +273,9 @@ public class TestDonkeyFarm {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
         var headquarter = map.placeBuilding(new Headquarter(player0), point0);
 
@@ -310,10 +301,9 @@ public class TestDonkeyFarm {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
         var headquarter = map.placeBuilding(new Headquarter(player0), point0);
 
@@ -361,10 +351,9 @@ public class TestDonkeyFarm {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
         var headquarter = map.placeBuilding(new Headquarter(player0), point0);
 
@@ -434,10 +423,9 @@ public class TestDonkeyFarm {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
         var headquarter = map.placeBuilding(new Headquarter(player0), point0);
 
@@ -510,10 +498,9 @@ public class TestDonkeyFarm {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
         var headquarter = map.placeBuilding(new Headquarter(player0), point0);
 
@@ -603,7 +590,7 @@ public class TestDonkeyFarm {
         assertNotNull(donkey);
         assertEquals(donkey.getTarget(), headquarter.getPosition());
 
-        // Verify that the donkey walks to the headquarter
+        // Verify that the donkey walks to the headquarters
         Utils.fastForwardUntilWorkerReachesPoint(donkey, headquarter.getPosition());
 
         assertEquals(donkey.getPosition(), headquarter.getPosition());
@@ -614,10 +601,9 @@ public class TestDonkeyFarm {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point3 = new Point(6, 4);
         var headquarter = map.placeBuilding(new Headquarter(player0), point3);
 
@@ -640,7 +626,7 @@ public class TestDonkeyFarm {
             }
 
             if (donkeyFarm.getFlag().getStackedCargo().isEmpty()) {
-                Utils.placeCargo(map, PLANK, donkeyFarm.getFlag(), headquarter);
+                Utils.placeCargo(PLANK, donkeyFarm.getFlag(), headquarter);
             }
 
             map.stepTime();
@@ -680,10 +666,9 @@ public class TestDonkeyFarm {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
         var headquarter = map.placeBuilding(new Headquarter(player0), point0);
 
@@ -723,10 +708,9 @@ public class TestDonkeyFarm {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(5, 5);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
 
@@ -780,10 +764,9 @@ public class TestDonkeyFarm {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(5, 5);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
 
@@ -805,7 +788,7 @@ public class TestDonkeyFarm {
 
         donkeyFarm0.tearDown();
 
-        // Verify that the worker leaves the building and goes back to the headquarter
+        // Verify that the worker leaves the building and goes back to the headquarters
         assertFalse(worker.isInsideBuilding());
         assertEquals(worker.getTarget(), headquarter0.getPosition());
 
@@ -813,7 +796,7 @@ public class TestDonkeyFarm {
 
         Utils.fastForwardUntilWorkerReachesPoint(worker, headquarter0.getPosition());
 
-        // Verify that the donkey breeder is stored correctly in the headquarter
+        // Verify that the donkey breeder is stored correctly in the headquarters
         assertEquals(headquarter0.getAmount(DONKEY_BREEDER), amount + 1);
     }
 
@@ -822,10 +805,9 @@ public class TestDonkeyFarm {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(5, 5);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
 
@@ -833,7 +815,7 @@ public class TestDonkeyFarm {
         var point26 = new Point(8, 8);
         var donkeyFarm0 = map.placeBuilding(new DonkeyFarm(player0), point26);
 
-        // Connect the donkey farm with the headquarter
+        // Connect the donkey farm with the headquarters
         map.placeAutoSelectedRoad(player0, donkeyFarm0.getFlag(), headquarter0.getFlag());
 
         // Finish construction of the donkey farm
@@ -850,7 +832,7 @@ public class TestDonkeyFarm {
 
         donkeyFarm0.tearDown();
 
-        // Verify that the worker leaves the building and goes back to the headquarter
+        // Verify that the worker leaves the building and goes back to the headquarters
         assertFalse(worker.isInsideBuilding());
         assertEquals(worker.getTarget(), headquarter0.getPosition());
 
@@ -871,10 +853,9 @@ public class TestDonkeyFarm {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
         var headquarter = map.placeBuilding(new Headquarter(player0), point0);
 
@@ -909,10 +890,9 @@ public class TestDonkeyFarm {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
         var headquarter = map.placeBuilding(new Headquarter(player0), point0);
 
@@ -948,10 +928,9 @@ public class TestDonkeyFarm {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
         var headquarter = map.placeBuilding(new Headquarter(player0), point0);
 
@@ -1017,10 +996,9 @@ public class TestDonkeyFarm {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(5, 5);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
 
@@ -1028,7 +1006,7 @@ public class TestDonkeyFarm {
         var point26 = new Point(8, 8);
         var donkeyFarm0 = map.placeBuilding(new DonkeyFarm(player0), point26);
 
-        // Connect the donkey farm with the headquarter
+        // Connect the donkey farm with the headquarters
         map.placeAutoSelectedRoad(player0, donkeyFarm0.getFlag(), headquarter0.getFlag());
 
         // Finish construction of the donkey farm
@@ -1061,10 +1039,9 @@ public class TestDonkeyFarm {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(5, 5);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
 
@@ -1088,10 +1065,9 @@ public class TestDonkeyFarm {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(5, 5);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
 
@@ -1115,10 +1091,9 @@ public class TestDonkeyFarm {
 
         // Create game map
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
         var headquarter = map.placeBuilding(new Headquarter(player0), point0);
 
@@ -1126,7 +1101,7 @@ public class TestDonkeyFarm {
         var point1 = new Point(12, 8);
         var donkeyFarm0 = map.placeBuilding(new DonkeyFarm(player0), point1);
 
-        // Connect the donkey farm and the headquarter
+        // Connect the donkey farm and the headquarters
         var road0 = map.placeAutoSelectedRoad(player0, donkeyFarm0.getFlag(), headquarter.getFlag());
 
         // Finish the donkey farm
@@ -1203,10 +1178,9 @@ public class TestDonkeyFarm {
 
         // Create game map
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
         var headquarter = map.placeBuilding(new Headquarter(player0), point0);
 
@@ -1214,7 +1188,7 @@ public class TestDonkeyFarm {
         var point1 = new Point(12, 8);
         var donkeyFarm0 = map.placeBuilding(new DonkeyFarm(player0), point1);
 
-        // Connect the donkey farm and the headquarter
+        // Connect the donkey farm and the headquarters
         var road0 = map.placeAutoSelectedRoad(player0, donkeyFarm0.getFlag(), headquarter.getFlag());
 
         // Finish the donkey farm
@@ -1315,10 +1289,9 @@ public class TestDonkeyFarm {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
         var headquarter = map.placeBuilding(new Headquarter(player0), point0);
 
@@ -1358,10 +1331,9 @@ public class TestDonkeyFarm {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
         var headquarter = map.placeBuilding(new Headquarter(player0), point0);
 
@@ -1435,10 +1407,9 @@ public class TestDonkeyFarm {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
         var headquarter = map.placeBuilding(new Headquarter(player0), point0);
 
@@ -1499,14 +1470,11 @@ public class TestDonkeyFarm {
     @Test
     public void testAssignedDonkeyBreederHasCorrectlySetPlayer() throws Exception {
 
-        // Create players
+        // Create game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
+        var map = new GameMap(List.of(player0), 50, 51);
 
-        // Create game map
-        var map = new GameMap(players, 50, 51);
-
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(15, 15);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
 
@@ -1517,14 +1485,14 @@ public class TestDonkeyFarm {
         // Finish construction of the donkey farm
         Utils.constructHouse(donkeyFarm0);
 
-        // Connect the donkey farm with the headquarter
+        // Connect the donkey farm with the headquarters
         var road0 = map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), donkeyFarm0.getFlag());
 
-        // Wait for donkey breeder to get assigned and leave the headquarter
+        // Wait for donkey breeder to get assigned and leave the headquarters
         var workers = Utils.waitForWorkersOutsideBuilding(DonkeyBreeder.class, 1, player0);
 
         assertNotNull(workers);
-        assertEquals(workers.size(), 1);
+        assertEquals(1, workers.size());
 
         // Verify that the player is set correctly in the worker
         var worker = workers.getFirst();
@@ -1535,28 +1503,21 @@ public class TestDonkeyFarm {
     @Test
     public void testWorkerGoesBackToOwnStorageEvenWithoutRoadsAndEnemiesStorageIsCloser() throws Exception {
 
-        // Create player list with two players
+        // Create game with several players
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
         var player1 = new Player("Player 1", PlayerColor.GREEN, Nation.ROMANS, PlayerType.HUMAN);
         var player2 = new Player("Player 2", PlayerColor.RED, Nation.ROMANS, PlayerType.HUMAN);
+        var map = new GameMap(List.of(player0, player1, player2), 100, 101);
 
-        var players = new LinkedList<Player>();
-        players.add(player0);
-        players.add(player1);
-        players.add(player2);
-
-        // Create game map choosing two players
-        var map = new GameMap(players, 100, 101);
-
-        // Place player 2's headquarter
+        // Place player 2's headquarters
         var point10 = new Point(70, 70);
         var headquarter2 = map.placeBuilding(new Headquarter(player2), point10);
 
-        // Place player 0's headquarter
+        // Place player 0's headquarters
         var point0 = new Point(9, 5);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
 
-        // Place player 1's headquarter
+        // Place player 1's headquarters
         var point1 = new Point(45, 5);
         var headquarter1 = map.placeBuilding(new Headquarter(player1), point1);
 
@@ -1591,10 +1552,9 @@ public class TestDonkeyFarm {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
 
@@ -1606,7 +1566,7 @@ public class TestDonkeyFarm {
         var point2 = new Point(14, 4);
         var donkeyFarm0 = map.placeBuilding(new DonkeyFarm(player0), point2.upLeft());
 
-        // Connect headquarter and first flag
+        // Connect headquarters and first flag
         var road0 = map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), flag0);
 
         // Connect the first flag with the second flag
@@ -1641,7 +1601,7 @@ public class TestDonkeyFarm {
 
         assertEquals(donkeyBreeder.getPosition(), flag0.getPosition());
 
-        // Verify that the donkey breeder returns to the headquarter when it reaches the flag
+        // Verify that the donkey breeder returns to the headquarters when it reaches the flag
         assertEquals(donkeyBreeder.getTarget(), headquarter0.getPosition());
 
         Utils.fastForwardUntilWorkerReachesPoint(donkeyBreeder, headquarter0.getPosition());
@@ -1652,10 +1612,9 @@ public class TestDonkeyFarm {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
 
@@ -1667,7 +1626,7 @@ public class TestDonkeyFarm {
         var point2 = new Point(14, 4);
         var donkeyFarm0 = map.placeBuilding(new DonkeyFarm(player0), point2.upLeft());
 
-        // Connect headquarter and first flag
+        // Connect headquarters and first flag
         var road0 = map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), flag0);
 
         // Connect the first flag with the second flag
@@ -1716,10 +1675,9 @@ public class TestDonkeyFarm {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
 
@@ -1731,7 +1689,7 @@ public class TestDonkeyFarm {
         var point2 = new Point(14, 4);
         var donkeyFarm0 = map.placeBuilding(new DonkeyFarm(player0), point2.upLeft());
 
-        // Connect headquarter and first flag
+        // Connect headquarters and first flag
         var road0 = map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), flag0);
 
         // Connect the first flag with the second flag
@@ -1776,10 +1734,9 @@ public class TestDonkeyFarm {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(9, 9);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
 
@@ -1808,7 +1765,7 @@ public class TestDonkeyFarm {
 
         donkeyFarm0.tearDown();
 
-        // Verify that the worker leaves the building and goes back to the headquarter
+        // Verify that the worker leaves the building and goes back to the headquarters
         assertFalse(donkeyBreeder.isInsideBuilding());
         assertEquals(donkeyBreeder.getTarget(), storehouse0.getPosition());
 
@@ -1816,7 +1773,7 @@ public class TestDonkeyFarm {
 
         Utils.fastForwardUntilWorkerReachesPoint(donkeyBreeder, storehouse0.getPosition());
 
-        // Verify that the donkey breeder is stored correctly in the headquarter
+        // Verify that the donkey breeder is stored correctly in the headquarters
         assertEquals(storehouse0.getAmount(DONKEY_BREEDER), amount + 1);
     }
 
@@ -1825,10 +1782,9 @@ public class TestDonkeyFarm {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(9, 9);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
 
@@ -1860,7 +1816,7 @@ public class TestDonkeyFarm {
 
         donkeyFarm0.tearDown();
 
-        // Verify that the worker leaves the building and goes back to the headquarter
+        // Verify that the worker leaves the building and goes back to the headquarters
         assertFalse(donkeyBreeder.isInsideBuilding());
         assertEquals(donkeyBreeder.getTarget(), headquarter0.getPosition());
 
@@ -1868,7 +1824,7 @@ public class TestDonkeyFarm {
 
         Utils.fastForwardUntilWorkerReachesPoint(donkeyBreeder, headquarter0.getPosition());
 
-        // Verify that the donkey breeder is stored correctly in the headquarter
+        // Verify that the donkey breeder is stored correctly in the headquarters
         assertEquals(headquarter0.getAmount(DONKEY_BREEDER), amount + 1);
     }
 
@@ -1877,10 +1833,9 @@ public class TestDonkeyFarm {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(9, 9);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
 
@@ -1915,7 +1870,7 @@ public class TestDonkeyFarm {
 
         donkeyFarm0.tearDown();
 
-        // Verify that the worker leaves the building and goes back to the headquarter
+        // Verify that the worker leaves the building and goes back to the headquarters
         assertFalse(donkeyBreeder.isInsideBuilding());
         assertEquals(donkeyBreeder.getTarget(), headquarter0.getPosition());
 
@@ -1923,7 +1878,7 @@ public class TestDonkeyFarm {
 
         Utils.fastForwardUntilWorkerReachesPoint(donkeyBreeder, headquarter0.getPosition());
 
-        // Verify that the donkey breeder is stored correctly in the headquarter
+        // Verify that the donkey breeder is stored correctly in the headquarters
         assertEquals(headquarter0.getAmount(DONKEY_BREEDER), amount + 1);
     }
 
@@ -1932,10 +1887,9 @@ public class TestDonkeyFarm {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(9, 9);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
 
@@ -1961,7 +1915,7 @@ public class TestDonkeyFarm {
 
         donkeyFarm0.tearDown();
 
-        // Verify that the worker leaves the building and goes back to the headquarter
+        // Verify that the worker leaves the building and goes back to the headquarters
         assertFalse(donkeyBreeder.isInsideBuilding());
         assertEquals(donkeyBreeder.getTarget(), headquarter0.getPosition());
 
@@ -1969,7 +1923,7 @@ public class TestDonkeyFarm {
 
         Utils.fastForwardUntilWorkerReachesPoint(donkeyBreeder, headquarter0.getPosition());
 
-        // Verify that the donkey breeder is stored correctly in the headquarter
+        // Verify that the donkey breeder is stored correctly in the headquarters
         assertEquals(headquarter0.getAmount(DONKEY_BREEDER), amount + 1);
     }
 
@@ -1978,10 +1932,9 @@ public class TestDonkeyFarm {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(9, 9);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
 
@@ -1989,7 +1942,7 @@ public class TestDonkeyFarm {
         var point26 = new Point(17, 17);
         var donkeyFarm0 = map.placeBuilding(new DonkeyFarm(player0), point26);
 
-        // Place road to connect the headquarter and the donkey farm
+        // Place road to connect the headquarters and the donkey farm
         var road0 = map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), donkeyFarm0.getFlag());
 
         // Finish construction of the donkey farm
@@ -2004,7 +1957,7 @@ public class TestDonkeyFarm {
         // Tear down the building
         donkeyFarm0.tearDown();
 
-        // Verify that the worker goes to the building and then returns to the headquarter instead of entering
+        // Verify that the worker goes to the building and then returns to the headquarters instead of entering
         assertEquals(worker.getTarget(), donkeyFarm0.getPosition());
 
         Utils.fastForwardUntilWorkerReachesPoint(worker, donkeyFarm0.getPosition());
@@ -2019,10 +1972,9 @@ public class TestDonkeyFarm {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
 
@@ -2055,10 +2007,9 @@ public class TestDonkeyFarm {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
 
@@ -2076,7 +2027,7 @@ public class TestDonkeyFarm {
         assertEquals(donkeyBreeder0.getHome(), donkeyFarm);
         assertEquals(donkeyFarm.getWorker(), donkeyBreeder0);
 
-        // Connect the donkey farm with the headquarter
+        // Connect the donkey farm with the headquarters
         map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), donkeyFarm.getFlag());
 
         // Make the donkey farm create some donkeys with full resources available
@@ -2093,7 +2044,7 @@ public class TestDonkeyFarm {
         });
 
         // Verify that the productivity is 100% and stays there
-        assertEquals(donkeyFarm.getProductivity(), 100);
+        assertEquals(100, donkeyFarm.getProductivity());
 
         for (int i = 0; i < 1000; i++) {
             map.stepTime();
@@ -2106,7 +2057,7 @@ public class TestDonkeyFarm {
                 donkeyFarm.putCargo(new Cargo(WHEAT, map));
             }
 
-            assertEquals(donkeyFarm.getProductivity(), 100);
+            assertEquals(100, donkeyFarm.getProductivity());
         }
     }
 
@@ -2115,10 +2066,9 @@ public class TestDonkeyFarm {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
 
@@ -2153,11 +2103,11 @@ public class TestDonkeyFarm {
         });
 
         // Verify that the productivity goes down when resources run out
-        assertEquals(donkeyFarm.getProductivity(), 100);
+        assertEquals(100, donkeyFarm.getProductivity());
 
         Utils.fastForwardUntil(map, () -> donkeyFarm.getProductivity() == 0);
 
-        assertEquals(donkeyFarm.getProductivity(), 0);
+        assertEquals(0, donkeyFarm.getProductivity());
     }
 
     @Test
@@ -2165,10 +2115,9 @@ public class TestDonkeyFarm {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
 
@@ -2181,7 +2130,7 @@ public class TestDonkeyFarm {
 
         // Verify that the unoccupied donkey farm is unproductive
         for (int i = 0; i < 1000; i++) {
-            assertEquals(donkeyFarm.getProductivity(), 0);
+            assertEquals(0, donkeyFarm.getProductivity());
 
             map.stepTime();
         }
@@ -2192,10 +2141,9 @@ public class TestDonkeyFarm {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
 
@@ -2218,10 +2166,9 @@ public class TestDonkeyFarm {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
 
@@ -2233,8 +2180,8 @@ public class TestDonkeyFarm {
         Utils.constructHouse(donkeyFarm0);
 
         // Verify that the reported output is correct
-        assertEquals(donkeyFarm0.getProducedMaterial().length, 1);
-        assertEquals(donkeyFarm0.getProducedMaterial()[0], DONKEY);
+        assertEquals(1, donkeyFarm0.getProducedMaterial().length);
+        assertEquals(DONKEY, donkeyFarm0.getProducedMaterial()[0]);
     }
 
     @Test
@@ -2242,10 +2189,9 @@ public class TestDonkeyFarm {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
 
@@ -2254,18 +2200,18 @@ public class TestDonkeyFarm {
         var donkeyFarm0 = map.placeBuilding(new DonkeyFarm(player0), point1);
 
         // Verify that the reported needed construction material is correct
-        assertEquals(donkeyFarm0.getTypesOfMaterialNeeded().size(), 2);
+        assertEquals(2, donkeyFarm0.getTypesOfMaterialNeeded().size());
         assertTrue(donkeyFarm0.getTypesOfMaterialNeeded().contains(PLANK));
         assertTrue(donkeyFarm0.getTypesOfMaterialNeeded().contains(STONE));
-        assertEquals(donkeyFarm0.getCanHoldAmount(PLANK), 3);
-        assertEquals(donkeyFarm0.getCanHoldAmount(STONE), 3);
+        assertEquals(3, donkeyFarm0.getCanHoldAmount(PLANK));
+        assertEquals(3, donkeyFarm0.getCanHoldAmount(STONE));
 
         for (var material : Material.values()) {
             if (material == PLANK || material == STONE) {
                 continue;
             }
 
-            assertEquals(donkeyFarm0.getCanHoldAmount(material), 0);
+            assertEquals(0, donkeyFarm0.getCanHoldAmount(material));
         }
     }
 
@@ -2274,10 +2220,9 @@ public class TestDonkeyFarm {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
 
@@ -2309,10 +2254,9 @@ public class TestDonkeyFarm {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
 
@@ -2320,7 +2264,7 @@ public class TestDonkeyFarm {
         var point1 = new Point(7, 9);
         var donkeyFarm0 = map.placeBuilding(new DonkeyFarm(player0), point1);
 
-        // Place road to connect the donkey farm with the headquarter
+        // Place road to connect the donkey farm with the headquarters
         var road0 = map.placeAutoSelectedRoad(player0, donkeyFarm0.getFlag(), headquarter0.getFlag());
 
         // Wait for the donkey farm to get constructed and occupied
@@ -2335,7 +2279,7 @@ public class TestDonkeyFarm {
         assertEquals(donkeyBreeder0.getHome(), donkeyFarm0);
         assertEquals(donkeyFarm0.getWorker(), donkeyBreeder0);
 
-        // Add a lot of material to the headquarter for the donkey farm to consume
+        // Add a lot of material to the headquarters for the donkey farm to consume
         Utils.adjustInventoryTo(headquarter0, WATER, 40);
         Utils.adjustInventoryTo(headquarter0, WHEAT, 40);
 
@@ -2357,10 +2301,9 @@ public class TestDonkeyFarm {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(12, 6);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
 
@@ -2372,20 +2315,20 @@ public class TestDonkeyFarm {
         var point2 = new Point(18, 6);
         var donkeyFarm0 = map.placeBuilding(new DonkeyFarm(player0), point2);
 
-        // Place road to connect the storehouse with the headquarter
+        // Place road to connect the storehouse with the headquarters
         var road0 = map.placeAutoSelectedRoad(player0, storehouse.getFlag(), headquarter0.getFlag());
 
-        // Place road to connect the headquarter with the donkey farm
+        // Place road to connect the headquarters with the donkey farm
         var road1 = map.placeAutoSelectedRoad(player0, donkeyFarm0.getFlag(), headquarter0.getFlag());
 
-        // Add a lot of planks and stones to the headquarter
+        // Add a lot of planks and stones to the headquarters
         Utils.adjustInventoryTo(headquarter0, PLANK, 30);
         Utils.adjustInventoryTo(headquarter0, STONE, 30);
 
         // Wait for the donkey farm and the storehouse to get constructed
         Utils.waitForBuildingsToBeConstructed(storehouse, donkeyFarm0);
 
-        // Add a lot of material to the headquarter for the donkey farm to consume
+        // Add a lot of material to the headquarters for the donkey farm to consume
         Utils.adjustInventoryTo(headquarter0, WATER, 40);
         Utils.adjustInventoryTo(headquarter0, WHEAT, 40);
 
@@ -2411,7 +2354,7 @@ public class TestDonkeyFarm {
 
         assertEquals(donkeyBreeder0.getTarget(), storehouse.getPosition());
 
-        Utils.verifyWorkerWalksToTargetOnRoads(map, donkeyBreeder0, storehouse.getPosition());
+        Utils.verifyWorkerWalksToTargetOnRoads(donkeyBreeder0, storehouse.getPosition());
 
         assertFalse(map.getWorkers().contains(donkeyBreeder0));
     }
@@ -2421,10 +2364,9 @@ public class TestDonkeyFarm {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(12, 6);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
 
@@ -2436,20 +2378,20 @@ public class TestDonkeyFarm {
         var point2 = new Point(18, 6);
         var donkeyFarm0 = map.placeBuilding(new DonkeyFarm(player0), point2);
 
-        // Place road to connect the storehouse with the headquarter
+        // Place road to connect the storehouse with the headquarters
         var road0 = map.placeAutoSelectedRoad(player0, storehouse.getFlag(), headquarter0.getFlag());
 
-        // Place road to connect the headquarter with the donkey farm
+        // Place road to connect the headquarters with the donkey farm
         var road1 = map.placeAutoSelectedRoad(player0, donkeyFarm0.getFlag(), headquarter0.getFlag());
 
-        // Add a lot of planks and stones to the headquarter
+        // Add a lot of planks and stones to the headquarters
         Utils.adjustInventoryTo(headquarter0, PLANK, 30);
         Utils.adjustInventoryTo(headquarter0, STONE, 30);
 
         // Wait for the donkey farm and the storehouse to get constructed
         Utils.waitForBuildingsToBeConstructed(storehouse, donkeyFarm0);
 
-        // Add a lot of material to the headquarter for the donkey farm to consume
+        // Add a lot of material to the headquarters for the donkey farm to consume
         Utils.adjustInventoryTo(headquarter0, WATER, 40);
         Utils.adjustInventoryTo(headquarter0, WHEAT, 40);
 
@@ -2487,10 +2429,9 @@ public class TestDonkeyFarm {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(12, 6);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
 
@@ -2524,10 +2465,9 @@ public class TestDonkeyFarm {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(12, 6);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
 
@@ -2559,10 +2499,9 @@ public class TestDonkeyFarm {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(12, 6);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
 
@@ -2570,7 +2509,7 @@ public class TestDonkeyFarm {
         var point1 = new Point(7, 9);
         var donkeyFarm0 = map.placeBuilding(new DonkeyFarm(player0), point1);
 
-        // Place road to connect the donkey farm with the headquarter
+        // Place road to connect the donkey farm with the headquarters
         var road0 = map.placeAutoSelectedRoad(player0, donkeyFarm0.getFlag(), headquarter0.getFlag());
 
         Utils.adjustInventoryTo(headquarter0, PLANK, 30);
@@ -2581,7 +2520,7 @@ public class TestDonkeyFarm {
         Utils.waitForNonMilitaryBuildingToGetPopulated(donkeyFarm0);
 
         /* Verify that worker goes out and then walks away and dies when the building is torn down because delivery is
-           blocked in the headquarter */
+           blocked in the headquarters */
        
         headquarter0.blockDeliveryOfMaterial(DONKEY_BREEDER);
 
@@ -2637,10 +2576,9 @@ public class TestDonkeyFarm {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(12, 6);
         var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
 
@@ -2648,7 +2586,7 @@ public class TestDonkeyFarm {
         var point1 = new Point(7, 9);
         var donkeyFarm0 = map.placeBuilding(new DonkeyFarm(player0), point1);
 
-        // Place road to connect the donkey farm with the headquarter
+        // Place road to connect the donkey farm with the headquarters
         var road0 = map.placeAutoSelectedRoad(player0, donkeyFarm0.getFlag(), headquarter0.getFlag());
 
         Utils.adjustInventoryTo(headquarter0, PLANK, 30);
@@ -2660,7 +2598,7 @@ public class TestDonkeyFarm {
         // Wait for a donkey breeder to start walking to the donkey farm
         var donkeyBreeder = Utils.waitForWorkerOutsideBuilding(DonkeyBreeder.class, player0);
 
-        // Wait for the donkey breeder to go past the headquarter's flag
+        // Wait for the donkey breeder to go past the headquarters's flag
         Utils.fastForwardUntilWorkerReachesPoint(donkeyBreeder, headquarter0.getFlag().getPosition());
 
         map.stepTime();
@@ -2683,5 +2621,44 @@ public class TestDonkeyFarm {
         Utils.fastForwardUntilWorkerReachesPoint(donkeyBreeder, donkeyBreeder.getTarget());
 
         assertTrue(donkeyBreeder.isDead());
+    }
+
+
+    @Test
+    public void testCannotEvacuateDonkeyFarm() throws InvalidUserActionException {
+
+        // Starting new game
+        var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
+        var map = new GameMap(List.of(player0), 40, 41);
+
+        // Place headquarters
+        var point0 = new Point(5, 5);
+        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+
+        // Place donkey farm
+        var point1 = new Point(6, 12);
+        var donkeyFarm0 = map.placeBuilding(new DonkeyFarm(player0), point1);
+
+        // Connect the donkey farm with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, donkeyFarm0.getFlag(), headquarter0.getFlag());
+
+        // Make sure the headquarters has enough resources
+        Utils.adjustInventoryTo(headquarter0, PLANK, 20);
+        Utils.adjustInventoryTo(headquarter0, STONE, 20);
+        Utils.adjustInventoryTo(headquarter0, WHEAT, 20);
+        Utils.adjustInventoryTo(headquarter0, WATER, 20);
+        Utils.adjustInventoryTo(headquarter0, BREWER, 20);
+
+        // Wait for the donkey farm to get constructed and occupied
+        Utils.waitForBuildingToBeConstructed(donkeyFarm0);
+
+        Utils.waitForNonMilitaryBuildingToGetPopulated(donkeyFarm0);
+
+        // Verify that the donkey farm can't be evacuated
+        try {
+            donkeyFarm0.evacuate();
+
+            fail();
+        } catch (InvalidUserActionException e) { }
     }
 }

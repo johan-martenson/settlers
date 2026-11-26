@@ -2492,7 +2492,7 @@ public class TestIronMine {
 
         assertEquals(miner0.getTarget(), storehouse.getPosition());
 
-        Utils.verifyWorkerWalksToTargetOnRoads(map, miner0, storehouse.getPosition());
+        Utils.verifyWorkerWalksToTargetOnRoads(miner0, storehouse.getPosition());
 
         assertFalse(map.getWorkers().contains(miner0));
     }
@@ -2772,5 +2772,47 @@ public class TestIronMine {
         Utils.fastForwardUntilWorkerReachesPoint(miner, miner.getTarget());
 
         assertTrue(miner.isDead());
+    }
+
+
+    @Test
+    public void testCannotEvacuateIronMine() throws InvalidUserActionException {
+
+        // Starting new game
+        var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
+        var map = new GameMap(List.of(player0), 40, 41);
+
+        // Place headquarter
+        var point0 = new Point(5, 5);
+        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+
+        // Place mountain
+        var point1 = new Point(6, 12);
+        Utils.surroundPointWithMinableMountain(point1, map);
+
+        // Place iron mine
+        var ironMine = map.placeBuilding(new IronMine(player0), point1);
+
+        // Connect the iron mine with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, ironMine.getFlag(), headquarter0.getFlag());
+
+        // Make sure the headquarters has enough resources
+        Utils.adjustInventoryTo(headquarter0, PLANK, 20);
+        Utils.adjustInventoryTo(headquarter0, STONE, 20);
+        Utils.adjustInventoryTo(headquarter0, FISH, 20);
+        Utils.adjustInventoryTo(headquarter0, MEAT, 20);
+        Utils.adjustInventoryTo(headquarter0, BREAD, 20);
+
+        // Wait for the iron mine to get constructed and occupied
+        Utils.waitForBuildingToBeConstructed(ironMine);
+
+        Utils.waitForNonMilitaryBuildingToGetPopulated(ironMine);
+
+        // Verify that the iron mine can't be evacuated
+        try {
+            ironMine.evacuate();
+
+            fail();
+        } catch (InvalidUserActionException e) { }
     }
 }

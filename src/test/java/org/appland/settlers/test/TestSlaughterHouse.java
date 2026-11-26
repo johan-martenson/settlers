@@ -2240,7 +2240,7 @@ public class TestSlaughterHouse {
 
         assertEquals(butcher0.getTarget(), storehouse.getPosition());
 
-        Utils.verifyWorkerWalksToTargetOnRoads(map, butcher0, storehouse.getPosition());
+        Utils.verifyWorkerWalksToTargetOnRoads(butcher0, storehouse.getPosition());
 
         assertFalse(map.getWorkers().contains(butcher0));
     }
@@ -2507,5 +2507,53 @@ public class TestSlaughterHouse {
         Utils.fastForwardUntilWorkerReachesPoint(butcher, butcher.getTarget());
 
         assertTrue(butcher.isDead());
+    }
+
+
+    @Test
+    public void testCannotEvacuateSlaughterHouse() throws InvalidUserActionException {
+
+        // Create single player game
+        var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
+        var map = new GameMap(List.of(player0), 20, 21);
+
+        // Place headquarters
+        var point3 = new Point(6, 4);
+        var headquarter = map.placeBuilding(new Headquarter(player0), point3);
+
+        // Adjust the inventory so that there are stones, planks, or meat
+        Utils.adjustInventoryTo(headquarter, PLANK, 0);
+        Utils.adjustInventoryTo(headquarter, STONE, 0);
+        Utils.adjustInventoryTo(headquarter, MEAT, 0);
+
+        // Place storehouse
+        var point4 = new Point(10, 4);
+        var storehouse = map.placeBuilding(new Storehouse(player0), point4);
+
+        // Connect the storehouse to the headquarters
+        var road2 = map.placeAutoSelectedRoad(player0, storehouse.getFlag(), headquarter.getFlag());
+
+        // Place the slaughterhouse
+        var point1 = new Point(14, 4);
+        var slaughterHouse = map.placeBuilding(new SlaughterHouse(player0), point1);
+
+        // Connect the slaughterhouse with the storehouse
+        var road0 = map.placeAutoSelectedRoad(player0, slaughterHouse.getFlag(), storehouse.getFlag());
+
+        // Deliver the needed planks to the slaughterhouse
+        Utils.deliverCargos(slaughterHouse, PLANK, 2);
+        Utils.deliverCargos(slaughterHouse, STONE, 2);
+
+        // Wait for the slaughterhouse to get constructed and occupied
+        Utils.waitForBuildingToBeConstructed(slaughterHouse);
+
+        Utils.waitForNonMilitaryBuildingToGetPopulated(slaughterHouse);
+
+        // Verify that the slaughter house can't be evacuated
+        try {
+            slaughterHouse.evacuate();
+
+            fail();
+        } catch (InvalidUserActionException e) { }
     }
 }

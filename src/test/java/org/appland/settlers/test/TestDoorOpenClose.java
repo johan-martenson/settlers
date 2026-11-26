@@ -245,7 +245,7 @@ public class TestDoorOpenClose {
         var courier = Utils.waitForRoadToGetAssignedCourier(road0);
 
         // Place a cargo to be delivered to the headquarters
-        var cargo = Utils.placeCargo(map, COIN, flag0, headquarter0);
+        var cargo = Utils.placeCargo(COIN, flag0, headquarter0);
 
         // Wait for the courier to pick up the cargo
         Utils.fastForwardUntilWorkerCarriesCargo(courier, cargo);

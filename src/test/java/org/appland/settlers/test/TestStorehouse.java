@@ -2252,4 +2252,31 @@ public class TestStorehouse {
         assertNull(storehouseWorker.getCargo());
         assertEquals(headquarter0.getAmount(PLANK), 20);
     }
+
+
+    @Test
+    public void testCannotEvacuateStorehouse() throws Exception {
+
+        // Create a single player game
+        var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
+        var map = new GameMap(List.of(player0), 40, 41);
+
+        // Place headquarters
+        var point0 = new Point(5, 5);
+        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+
+        // Place storehouse and wait for it to get constructed and occupied
+        var point3 = new Point(7, 9);
+        var storehouse = map.placeBuilding(new Storehouse(player0), point3);
+        var road0 = map.placeAutoSelectedRoad(player0, storehouse.getFlag(), headquarter.getFlag());
+
+        var storehouseWorker = Utils.waitForNonMilitaryBuildingToGetPopulated(storehouse);
+
+        // Verify that the storehouse can't be evacuated
+        try {
+            storehouse.evacuate();
+
+            fail();
+        } catch (InvalidUserActionException e) { }
+    }
 }

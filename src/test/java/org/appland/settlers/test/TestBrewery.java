@@ -2065,7 +2065,7 @@ public class TestBrewery {
 
         assertEquals(brewer0.getTarget(), storehouse.getPosition());
 
-        Utils.verifyWorkerWalksToTargetOnRoads(map, brewer0, storehouse.getPosition());
+        Utils.verifyWorkerWalksToTargetOnRoads(brewer0, storehouse.getPosition());
 
         assertFalse(map.getWorkers().contains(brewer0));
     }
@@ -2332,5 +2332,44 @@ public class TestBrewery {
         Utils.fastForwardUntilWorkerReachesPoint(brewer, brewer.getTarget());
 
         assertTrue(brewer.isDead());
+    }
+
+
+    @Test
+    public void testCannotEvacuateBrewery() throws InvalidUserActionException {
+
+        // Starting new game
+        var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
+        var map = new GameMap(List.of(player0), 40, 41);
+
+        // Place headquarters
+        var point0 = new Point(5, 5);
+        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+
+        // Place brewery
+        var point1 = new Point(6, 12);
+        var brewery0 = map.placeBuilding(new Brewery(player0), point1);
+
+        // Connect the brewery with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, brewery0.getFlag(), headquarter0.getFlag());
+
+        // Make sure the headquarters has enough resources
+        Utils.adjustInventoryTo(headquarter0, PLANK, 20);
+        Utils.adjustInventoryTo(headquarter0, STONE, 20);
+        Utils.adjustInventoryTo(headquarter0, WHEAT, 20);
+        Utils.adjustInventoryTo(headquarter0, WATER, 20);
+        Utils.adjustInventoryTo(headquarter0, BREWER, 20);
+
+        // Wait for the brewery to get constructed and occupied
+        Utils.waitForBuildingToBeConstructed(brewery0);
+
+        Utils.waitForNonMilitaryBuildingToGetPopulated(brewery0);
+
+        // Verify that the brewery can't be evacuated
+        try {
+            brewery0.evacuate();
+
+            fail();
+        } catch (InvalidUserActionException e) { }
     }
 }

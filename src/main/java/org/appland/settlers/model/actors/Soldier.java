@@ -31,6 +31,8 @@ public class Soldier extends Worker {
     private static final Random random = new Random(1);
     private static final int TIME_FOR_HIT = 10;
     private static final int TIME_TO_DIE = 10;
+    private static final Random RANDOM = new Random(0);
+
     public int id = random.nextInt();
 
     private int countdown;
@@ -68,6 +70,7 @@ public class Soldier extends Worker {
         WALKING_TO_FIXED_POINT_AFTER_ATTACK,
         WALKING_TO_FIXED_POINT_AFTER_DEFENSE,
         WALKING_TO_DEFEND,
+        WALKING_AROUND_AIMLESSLY_WAITING_FOR_STOREHOUSE,
         DEAD
     }
 
@@ -338,6 +341,7 @@ public class Soldier extends Worker {
     protected void onArrival() throws InvalidUserActionException {
         switch (state) {
             case WALKING_TO_TARGET -> {
+
                 // Deploy military in building
                 var building = map.getBuildingAtPoint(position);
                 enterBuilding(building);
@@ -471,6 +475,23 @@ public class Soldier extends Worker {
             }
 
             case WALKING_TO_DEFEND -> state = WAITING_TO_DEFEND;
+
+            case WALKING_AROUND_AIMLESSLY_WAITING_FOR_STOREHOUSE -> {
+                var storage = GameUtils.getClosestStorageOffroadWhereDeliveryIsPossible(
+                        position,
+                        null,
+                        player,
+                        rank.toMaterial()
+                );
+
+                if (storage != null) {
+                    state = RETURNING_TO_STORAGE;
+                    setOffroadTarget(storage.getPosition());
+                } else {
+                    var offroadConnections = map.getPossibleAdjacentOffRoadConnections(position);
+                    setOffroadTarget(offroadConnections.get(Math.abs(RANDOM.nextInt()) % offroadConnections.size()));
+                }
+            }
         }
     }
 
@@ -486,16 +507,38 @@ public class Soldier extends Worker {
 
     @Override
     protected void onReturnToStorage() {
-        var storage = player.getClosestStorage(position, home);
+        var connectedStorage = GameUtils.getClosestStorageConnectedByRoadsWhereDeliveryIsPossible(
+                position,
+                null,
+                map,
+                rank.toMaterial()
+        );
+        //var storage = player.getClosestStorage(position, home);
 
-        state = RETURNING_TO_STORAGE;
+        if (connectedStorage != null) {
+            state = RETURNING_TO_STORAGE;
+            setTarget(connectedStorage.getPosition());
 
-        if (storage != null) {
-            setTarget(storage.getPosition());
-        } else {
-            storage = GameUtils.getClosestStorageOffroad(player, position);
-            setOffroadTarget(storage.getPosition());
+            return;
         }
+
+        var offroadStorage = GameUtils.getClosestStorageOffroadWhereDeliveryIsPossible(
+                position,
+                null,
+                player,
+                rank.toMaterial()
+        );
+
+        if (offroadStorage != null) {
+            state = RETURNING_TO_STORAGE;
+            setOffroadTarget(offroadStorage.getPosition());
+
+            return;
+        }
+
+        state = WALKING_AROUND_AIMLESSLY_WAITING_FOR_STOREHOUSE;
+        var offroadConnections = map.getPossibleAdjacentOffRoadConnections(position);
+        setOffroadTarget(offroadConnections.get(Math.abs(RANDOM.nextInt()) % offroadConnections.size()));
     }
 
     private Material rankToMaterial(Rank rank) {

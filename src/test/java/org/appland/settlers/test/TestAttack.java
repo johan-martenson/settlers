@@ -461,7 +461,7 @@ public class TestAttack {
         assertTrue(defenders0.size() > 1);
 
         // Wait for both attackers to get beaten
-        Utils.waitForWorkersToDie(attackers0, map);
+        Utils.waitForWorkersToDie(attackers0);
 
         // Wait for the defenders to go back inside
         Utils.waitForNoWorkerOutsideBuilding(Soldier.class, player1);
@@ -533,7 +533,7 @@ public class TestAttack {
         assertTrue(primaryAttacker1.isDying());
         assertEquals(Utils.findSoldiersOutsideBuilding(player2).size(), 1);
 
-        Utils.waitForWorkerToDie(map, primaryAttacker1);
+        Utils.waitForWorkerToDie(primaryAttacker1);
 
         // Verify that the remote defender goes back home
         assertEquals(barracks3.getPosition(), remoteDefender1.getTarget());
@@ -1185,7 +1185,7 @@ public class TestAttack {
         assertTrue(barracks1.isUnderAttack());
 
         // Verify that the general beats the private
-        Utils.waitForFightToStart(map, attacker, defender);
+        Utils.waitForFightToStart(attacker, defender);
 
         Utils.waitForSoldierToWinFight(attacker);
 
@@ -1268,7 +1268,7 @@ public class TestAttack {
         assertEquals(defender.getPosition(), attacker.getPosition());
 
         // Wait for the attacking general to beat the defending private
-        Utils.waitForSoldierToBeDying(defender, map);
+        Utils.waitForSoldierToBeDying(defender);
 
         Utils.waitForSoldierToWinFight(attacker);
 
@@ -1364,7 +1364,7 @@ public class TestAttack {
         assertEquals(defender.getPosition(), attacker.getPosition());
 
         // Wait for the general to beat the private
-        Utils.waitForFightToStart(map, attacker, defender);
+        Utils.waitForFightToStart(attacker, defender);
 
         Utils.waitForSoldierToWinFight(attacker);
 
@@ -1469,7 +1469,7 @@ public class TestAttack {
         assertEquals(defender.getPlayer(), player1);
         assertEquals(attacker.getPlayer(), player0);
 
-        Utils.waitForFightToStart(map, attacker, defender);
+        Utils.waitForFightToStart(attacker, defender);
 
         Utils.waitForSoldierToWinFight(attacker);
 
@@ -1570,7 +1570,7 @@ public class TestAttack {
         assertEquals(defender.getPosition(), attacker.getPosition());
 
         // Wait for the defender's general to beat the attacker's private
-        Utils.waitForFightToStart(map, attacker, defender);
+        Utils.waitForFightToStart(attacker, defender);
 
         Utils.waitForSoldierToWinFight(defender);
 
@@ -1670,10 +1670,10 @@ public class TestAttack {
         assertEquals(defender.getPosition(), attacker.getPosition());
 
         // Wait for the attacker's general to beat the defender's private
-        Utils.waitForSoldierToBeDying(defender, map);
+        Utils.waitForSoldierToBeDying(defender);
 
         // Verify that the attacker goes back to its building if the defender destroys the attacked building
-        Utils.waitForWorkerToHaveTarget(map, attacker, barracks1.getPosition());
+        Utils.waitForWorkerToHaveTarget(attacker, barracks1.getPosition());
 
         map.stepTime();
 
@@ -1766,7 +1766,7 @@ public class TestAttack {
         assertEquals(defender.getPosition(), attacker.getPosition());
 
         // Wait for the soldiers to start fighting
-        Utils.waitForFightToStart(map, attacker, defender);
+        Utils.waitForFightToStart(attacker, defender);
 
         // Burn down the building after the soldiers have started to fight
         barracks1.tearDown();
@@ -1909,7 +1909,7 @@ public class TestAttack {
         // Verify that the new defender starts fighting with the attacker
         assertEquals(nextDefender.getTarget(), barracks1.getFlag().getPosition());
 
-        Utils.waitForFightToStart(map, attacker, nextDefender);
+        Utils.waitForFightToStart(attacker, nextDefender);
     }
 
     @Ignore
@@ -1992,7 +1992,7 @@ public class TestAttack {
             assertEquals(defender.getPosition(), attacker.getPosition());
 
             // Wait for the attacker to win the fight
-            Utils.waitForSoldierToBeDying(defender, map);
+            Utils.waitForSoldierToBeDying(defender);
 
             // Verify that the attacker is still alive
             assertTrue(map.getWorkers().contains(attacker));
@@ -2005,7 +2005,7 @@ public class TestAttack {
         assertNotEquals(attacker, nextDefender);
 
         // Wait for the fight to start
-        Utils.waitForFightToStart(map, attacker, nextDefender);
+        Utils.waitForFightToStart(attacker, nextDefender);
 
         // Verify that the defender beats the attacker
         Utils.waitForSoldierToWinFight(nextDefender);
@@ -2113,7 +2113,7 @@ public class TestAttack {
         assertNotEquals(attacker, nextDefender);
 
         // Wait for the fight to start
-        Utils.waitForFightToStart(map, attacker, nextDefender);
+        Utils.waitForFightToStart(attacker, nextDefender);
 
         // Verify that the defender beats the attacker
         Utils.waitForWorkerToDisappear(attacker);
@@ -2221,7 +2221,7 @@ public class TestAttack {
         assertNotEquals(attacker, nextDefender);
 
         // Wait for the fight to start
-        Utils.waitForFightToStart(map, attacker, nextDefender);
+        Utils.waitForFightToStart(attacker, nextDefender);
 
         // Verify that the defender beats the attacker
         Utils.waitForWorkerToDisappear(attacker);
@@ -2329,7 +2329,7 @@ public class TestAttack {
         assertNotEquals(attacker, nextDefender);
 
         // Wait for the fight to start
-        Utils.waitForFightToStart(map, attacker, nextDefender);
+        Utils.waitForFightToStart(attacker, nextDefender);
 
         // Verify that the defender beats the attacker
         Utils.waitForWorkerToDisappear(attacker);
@@ -2556,7 +2556,7 @@ public class TestAttack {
         assertFalse(waitingAttacker.isTraveling());
 
         // Wait for the fight to start
-        Utils.waitForFightToStart(map, firstAttacker, defender);
+        Utils.waitForFightToStart(firstAttacker, defender);
 
 
 
@@ -2564,12 +2564,12 @@ public class TestAttack {
         assertEquals(Utils.findWorkersOfTypeOutsideForPlayer(Soldier.class, player0).size(), 2);
 
         // Wait for the fight to end and verify that the waiting attacker doesn't move
-        Utils.waitForSoldierToBeDying(defender, map);
+        Utils.waitForSoldierToBeDying(defender);
 
         assertTrue(defender.isDying());
 
         // Wait for the fighting attacker to go back to the flag
-        Utils.waitForWorkerToHaveTarget(map, firstAttacker, barracks1.getFlag().getPosition());
+        Utils.waitForWorkerToHaveTarget(firstAttacker, barracks1.getFlag().getPosition());
 
         assertEquals(firstAttacker.getTarget(), barracks1.getFlag().getPosition());
 
@@ -2778,7 +2778,7 @@ public class TestAttack {
         // Wait for the fight to start
         assertEquals(defender.getTarget(), firstAttacker.getPosition());
 
-        Utils.waitForFightToStart(map, firstAttacker, defender);
+        Utils.waitForFightToStart(firstAttacker, defender);
 
         // Wait for the fight to end
         Utils.waitForSoldierToWinFight(firstAttacker);
@@ -3139,9 +3139,9 @@ public class TestAttack {
         assertNotNull(defender);
 
         // Wait for the fight to start and for the defender to be close to dying
-        Utils.waitForFightToStart(map, attacker, defender);
+        Utils.waitForFightToStart(attacker, defender);
 
-        Utils.waitForSoldierToBeDying(defender, map);
+        Utils.waitForSoldierToBeDying(defender);
 
         Utils.waitForSoldierToWinFight(attacker);
 
@@ -3162,7 +3162,7 @@ public class TestAttack {
         map.stepTime();
 
         // Wait for the attacker to take over the barracks
-        Utils.waitForWorkerToHaveTarget(map, attacker, barracks1.getPosition());
+        Utils.waitForWorkerToHaveTarget(attacker, barracks1.getPosition());
 
         Utils.fastForwardUntilWorkerReachesPoint(attacker, barracks1.getPosition());
 
@@ -3267,7 +3267,7 @@ public class TestAttack {
         assertNotNull(defender);
 
         // Wait for the fight to start 
-        Utils.waitForFightToStart(map, attacker, defender);
+        Utils.waitForFightToStart(attacker, defender);
 
         // Send a reinforcement to the attacked building
         var reinforcement = new Soldier(player1, PRIVATE_RANK, map);
@@ -3494,7 +3494,7 @@ public class TestAttack {
         assertNotNull(defender);
 
         // Wait for the fight to start
-        Utils.waitForFightToStart(map, fightingAttacker, defender);
+        Utils.waitForFightToStart(fightingAttacker, defender);
 
         assertTrue(fightingAttacker.isFighting());
         assertTrue(defender.isFighting());
@@ -3611,7 +3611,7 @@ public class TestAttack {
         assertNotNull(defender);
 
         // Wait for the fight to be over
-        Utils.waitForFightToStart(map, attacker, defender);
+        Utils.waitForFightToStart(attacker, defender);
 
         Utils.waitForSoldierToWinFight(attacker);
 
@@ -3739,12 +3739,12 @@ public class TestAttack {
         assertEquals(Utils.findWorkersOfTypeOutsideForPlayer(Soldier.class, player0).size(), 2);
 
         // Wait for the fight to start
-        Utils.waitForFightToStart(map, firstAttacker, defender);
+        Utils.waitForFightToStart(firstAttacker, defender);
 
         // Wait for the defender to be close to dying
         assertEquals(barracks1.getHostedSoldiers().size(), 0);
 
-        Utils.waitForSoldierToBeDying(defender, map);
+        Utils.waitForSoldierToBeDying(defender);
 
         // Send two reinforcements from far away
         var reinforcement1 = new Soldier(player1, GENERAL_RANK, map);
@@ -4177,7 +4177,7 @@ public class TestAttack {
         assertEquals(defender.getPosition(), attacker.getPosition());
 
         // Wait for the general to beat the private
-        Utils.waitForFightToStart(map, attacker, defender);
+        Utils.waitForFightToStart(attacker, defender);
 
         Utils.waitForSoldierToWinFight(attacker);
 
@@ -4298,7 +4298,7 @@ public class TestAttack {
         assertEquals(defender.getPosition(), attacker.getPosition());
 
         // Wait for the general to beat the private
-        Utils.waitForFightToStart(map, attacker, defender);
+        Utils.waitForFightToStart(attacker, defender);
 
         Utils.waitForSoldierToWinFight(attacker);
 
@@ -4433,7 +4433,7 @@ public class TestAttack {
         assertEquals(defender.getPosition(), attacker.getPosition());
 
         // Wait for the defender's general to beat the attacker's private
-        Utils.waitForFightToStart(map, defender, attacker);
+        Utils.waitForFightToStart(defender, attacker);
 
         Utils.waitForSoldierToWinFight(defender);
 
@@ -4647,12 +4647,12 @@ public class TestAttack {
         var defender = Utils.waitForSoldierNotDyingOutsideBuilding(player1);
 
         // Wait for the attacker to beat the defender
-        Utils.waitForFightToStart(map, attacker, defender);
+        Utils.waitForFightToStart(attacker, defender);
 
         Utils.waitForSoldierToWinFight(attacker);
 
         // Wait for the attacker to take over the building
-        Utils.waitForWorkerToHaveTarget(map, attacker, barracks1.getPosition());
+        Utils.waitForWorkerToHaveTarget(attacker, barracks1.getPosition());
 
         assertEquals(barracks1.getNumberOfHostedSoldiers(), 0);
         assertEquals(barracks1.getPlayer(), player1);
@@ -4758,20 +4758,20 @@ public class TestAttack {
         assertEquals(defender.getPosition(), attacker.getPosition());
 
         // Wait for the attacker to beat the first defender
-        Utils.waitForSoldierToStartFighting(map, defender);
+        Utils.waitForSoldierToStartFighting(defender);
 
         assertEquals(guardHouse0.getHostedSoldiers().size(), 2);
 
-        Utils.waitForSoldierToBeDying(defender, map);
+        Utils.waitForSoldierToBeDying(defender);
 
         // Wait for the second defender to come out
         var defender2 = Utils.waitForSoldierNotDyingOutsideBuilding(player1);
 
         assertEquals(guardHouse0.getHostedSoldiers().size(), 1);
 
-        Utils.waitForSoldierToStartFighting(map, defender2);
+        Utils.waitForSoldierToStartFighting(defender2);
 
-        Utils.waitForSoldierToBeDying(defender2, map);
+        Utils.waitForSoldierToBeDying(defender2);
 
         assertTrue(defender2.isDying());
 
@@ -4780,14 +4780,14 @@ public class TestAttack {
 
         assertEquals(guardHouse0.getHostedSoldiers().size(), 0);
 
-        Utils.waitForSoldierToStartFighting(map, defender3);
+        Utils.waitForSoldierToStartFighting(defender3);
 
-        Utils.waitForSoldierToBeDying(defender3, map);
+        Utils.waitForSoldierToBeDying(defender3);
 
         assertTrue(defender3.isDying());
 
         // Verify that the attacker takes over the building when all defenders are gone
-        Utils.waitForWorkerToBeExactlyOnPoint(attacker, map);
+        Utils.waitForWorkerToBeExactlyOnPoint(attacker);
 
         assertEquals(attacker.getTarget(), guardHouse0.getPosition());
         assertEquals(guardHouse0.getPlayer(), player1);
@@ -4856,7 +4856,7 @@ public class TestAttack {
         assertEquals(firstAttacker.getPosition(), headquarter1.getFlag().getPosition());
         assertEquals(defender.getTarget(), headquarter1.getFlag().getPosition());
 
-        Utils.waitForFightToStart(map, firstAttacker, defender);
+        Utils.waitForFightToStart(firstAttacker, defender);
     }
 
     @Test
@@ -5116,7 +5116,7 @@ public class TestAttack {
 
         var defender = homeDefender.getFirst();
 
-        Utils.waitForSoldiersToReachTargets(map, defenders);
+        Utils.waitForSoldiersToReachTargets(defenders);
 
         var defenderPositions = new HashSet<Point>();
 
@@ -5240,7 +5240,7 @@ public class TestAttack {
 
         var defender = homeDefender.getFirst();
 
-        Utils.waitForSoldiersToReachTargets(map, defenders);
+        Utils.waitForSoldiersToReachTargets(defenders);
 
         var defenderPositions = new HashSet<Point>();
 
@@ -5353,7 +5353,7 @@ public class TestAttack {
 
         //var defender = homeDefender.getFirst();
 
-        Utils.waitForSoldiersToReachTargets(map, defenders);
+        Utils.waitForSoldiersToReachTargets(defenders);
 
         var optionalDefender = defenders.stream()
                 .filter(soldier -> soldier.getPosition().equals(barracks1.getFlag().getPosition()))
@@ -5502,7 +5502,7 @@ public class TestAttack {
 
         assertEquals(remoteDefenders.size(), 8);
 
-        Utils.waitForSoldiersToReachTargets(map, remoteDefenders);
+        Utils.waitForSoldiersToReachTargets(remoteDefenders);
 
         var defenderPositions = new HashSet<Point>();
 
@@ -5602,7 +5602,7 @@ public class TestAttack {
         // Verify that the defenders go to the right places to wait to fight
         assertEquals(attackers.size(), 8);
 
-        Utils.waitForSoldiersToReachTargets(map, attackers);
+        Utils.waitForSoldiersToReachTargets(attackers);
 
         var attackerPositions = new HashSet<Point>();
 
@@ -5683,7 +5683,7 @@ public class TestAttack {
         // Verify that the defenders go to the right places to wait to fight
         assertEquals(attackers.size(), 8);
 
-        Utils.waitForSoldiersToReachTargets(map, attackers);
+        Utils.waitForSoldiersToReachTargets(attackers);
 
         attackers.forEach(attacker -> assertFalse(attacker.isDead()));
 
@@ -5777,10 +5777,10 @@ public class TestAttack {
 
         assertEquals(defender0.getTarget(), barracks0.getFlag().getPosition());
 
-        Utils.waitForFightToStart(map, mainAttacker, defender0);
+        Utils.waitForFightToStart(mainAttacker, defender0);
 
         // Wait for the fight to end and verify that a new defender comes out and starts to fight with the main attacker
-        Utils.waitForSoldierToBeDying(defender0, map);
+        Utils.waitForSoldierToBeDying(defender0);
 
         for (int i = 0; i < 30; i++) {
             var defenders = Utils.findSoldiersOutsideBuilding(player0).stream()
@@ -5805,7 +5805,7 @@ public class TestAttack {
 
         Utils.fastForwardUntilWorkerReachesPoint(defender1, barracks0.getFlag().getPosition());
 
-        Utils.waitForFightToStart(map, mainAttacker, defender1);
+        Utils.waitForFightToStart(mainAttacker, defender1);
     }
 
     @Test
@@ -5883,10 +5883,10 @@ public class TestAttack {
 
         assertEquals(defender.getTarget(), barracks0.getFlag().getPosition());
 
-        Utils.waitForFightToStart(map, mainAttacker0, defender);
+        Utils.waitForFightToStart(mainAttacker0, defender);
 
         // Wait for the fight to end and verify a waiting attacker goes to the flag and continues the fight
-        Utils.waitForSoldierToBeDying(mainAttacker0, map);
+        Utils.waitForSoldierToBeDying(mainAttacker0);
 
         var mainAttacker1 = (Soldier) null;
 
@@ -5913,7 +5913,7 @@ public class TestAttack {
 
         assertEquals(defender.getPosition(), barracks0.getFlag().getPosition());
 
-        Utils.waitForFightToStart(map, mainAttacker1, defender);
+        Utils.waitForFightToStart(mainAttacker1, defender);
     }
 
     @Test
@@ -5995,10 +5995,10 @@ public class TestAttack {
         assertEquals(Utils.findSoldiersOutsideBuilding(player0).size(), 1);
         assertEquals(headquarter0.getNumberOfHostedSoldiers(), 1);
 
-        Utils.waitForFightToStart(map, mainAttacker, defender0);
+        Utils.waitForFightToStart(mainAttacker, defender0);
 
         // Wait for the fight to end and verify that a new defender comes out and starts to fight with the main attacker
-        Utils.waitForSoldierToBeDying(defender0, map);
+        Utils.waitForSoldierToBeDying(defender0);
 
         for (int i = 0; i < 30; i++) {
             var defenders = Utils.findSoldiersOutsideBuilding(player0).stream()
@@ -6025,7 +6025,7 @@ public class TestAttack {
 
         Utils.fastForwardUntilWorkerReachesPoint(defender1, headquarter0.getFlag().getPosition());
 
-        Utils.waitForFightToStart(map, mainAttacker, defender1);
+        Utils.waitForFightToStart(mainAttacker, defender1);
     }
 
     @Test
@@ -6100,10 +6100,10 @@ public class TestAttack {
         assertNotNull(defender);
         assertEquals(defender.getTarget(), headquarter0.getFlag().getPosition());
 
-        Utils.waitForFightToStart(map, mainAttacker0, defender);
+        Utils.waitForFightToStart(mainAttacker0, defender);
 
         // Wait for the fight to end and verify a waiting attacker goes to the flag and continues the fight
-        Utils.waitForSoldierToBeDying(mainAttacker0, map);
+        Utils.waitForSoldierToBeDying(mainAttacker0);
 
         var mainAttacker1 = (Soldier) null;
 
@@ -6130,7 +6130,7 @@ public class TestAttack {
 
         assertEquals(defender.getPosition(), headquarter0.getFlag().getPosition());
 
-        Utils.waitForFightToStart(map, mainAttacker1, defender);
+        Utils.waitForFightToStart(mainAttacker1, defender);
     }
 
     @Test
@@ -6195,7 +6195,7 @@ public class TestAttack {
         assertEquals(9, attackers.size());
         assertEquals(9, defenders.size());
 
-        for (int i = 0; i < 200_000; i++) {
+        for (int i = 0; i < 2_000_000; i++) {
             if (attackers.stream().allMatch(Worker::isDead) || defenders.stream().allMatch(Worker::isDead)) {
                 break;
             }
@@ -6397,11 +6397,11 @@ public class TestAttack {
         Utils.waitForSoldierToBeFighting(attacker);
 
         // Verify that nothing is transported from the barracks' flag and that nothing is transported to it
-        var cargo0 = Utils.placeCargo(map, PLANK, barracks1.getFlag(), headquarter1);
+        var cargo0 = Utils.placeCargo(PLANK, barracks1.getFlag(), headquarter1);
 
         assertTrue(barracks1.getFlag().getStackedCargo().contains(cargo0));
 
-        var cargo1 = Utils.placeCargo(map, STONE, flag, headquarter1);
+        var cargo1 = Utils.placeCargo(STONE, flag, headquarter1);
 
         for (int i = 0; i < 5000; i++) {
             if (attacker.isDying() || attacker.getOpponent().isDying()) {
@@ -6564,7 +6564,7 @@ public class TestAttack {
         assertEquals(defender.getPosition(), attacker.getPosition());
 
         // Wait for the general to beat the private
-        Utils.waitForSoldierToBeDying(defender, map);
+        Utils.waitForSoldierToBeDying(defender);
 
         Utils.waitForSoldierToWinFight(attacker);
 
@@ -6675,7 +6675,7 @@ public class TestAttack {
         assertTrue(defenders0.size() > 1);
 
         // Kill attackers quickly so not all defenders get matched
-        Utils.waitForWorkersToDie(attackers0, map);
+        Utils.waitForWorkersToDie(attackers0);
 
         // IMPORTANT: do NOT wait too long here — leave defenders mid-state
         //Utils.fastForward(5, map);

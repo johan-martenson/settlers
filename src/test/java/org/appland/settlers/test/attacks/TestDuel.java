@@ -348,12 +348,11 @@ public class TestDuel {
 
         // Run the test for every rank
         for (var rank : Rank.values()) {
-
             var hits = 0;
             var blockedHits = 0;
 
             // Run many fights
-            for (var i = 0; i < 500; i++) {
+            for (var i = 0; i < 1_000; i++) {
 
                 // Create player list with two players
                 var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.VIKINGS, PlayerType.HUMAN);

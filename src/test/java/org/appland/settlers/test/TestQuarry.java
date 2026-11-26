@@ -1980,7 +1980,7 @@ public class TestQuarry {
                 stonemason0.getTarget().equals(quarry0.getFlag().getPosition()) &&
                 stonemason1.getTarget().equals(quarry1.getPosition()));
 
-        Utils.waitForWorkersToBeInside(map, stonemason0, stonemason1);
+        Utils.waitForWorkersToBeInside(stonemason0, stonemason1);
 
         assertTrue(stonemason0.isInsideBuilding());
         assertTrue(stonemason1.isInsideBuilding());
@@ -2515,7 +2515,7 @@ public class TestQuarry {
         var stonemason = (Stonemason) Utils.waitForNonMilitaryBuildingToGetPopulated(quarry);
 
         // Wait for the stonemason to leave the quarry to get stone
-        Utils.waitForWorkerToBeOutside(stonemason, map);
+        Utils.waitForWorkerToBeOutside(stonemason);
 
         // Fill the flag with cargos
         Utils.placeCargos(FLOUR, 8, quarry.getFlag(), headquarter);
@@ -2531,7 +2531,7 @@ public class TestQuarry {
         // Verify that the stonemason goes close to the flag and then waits
         assertEquals(stonemason.getTarget(), quarry.getFlag().getPosition());
 
-        Utils.waitForWorkerToStopWalking(stonemason, map);
+        Utils.waitForWorkerToStopWalking(stonemason);
 
         assertFalse(Objects.equals(stonemason.getPosition(), quarry.getFlag().getPosition()));
         assertTrue(Math.abs(stonemason.getPosition().x - quarry.getFlag().getPosition().x) < 3);
@@ -2596,7 +2596,7 @@ public class TestQuarry {
         var stonemason = (Stonemason) Utils.waitForNonMilitaryBuildingToGetPopulated(quarry);
 
         // Wait for the stonemason to leave the quarry to get stone
-        Utils.waitForWorkerToBeOutside(stonemason, map);
+        Utils.waitForWorkerToBeOutside(stonemason);
 
         // Fill the flag with cargos
         Utils.placeCargos(FLOUR, 8, quarry.getFlag(), headquarter);
@@ -2755,7 +2755,7 @@ public class TestQuarry {
 
         assertEquals(stonemason0.getTarget(), storehouse.getPosition());
 
-        Utils.verifyWorkerWalksToTargetOnRoads(map, stonemason0, storehouse.getPosition());
+        Utils.verifyWorkerWalksToTargetOnRoads(stonemason0, storehouse.getPosition());
 
         assertFalse(map.getWorkers().contains(stonemason0));
     }
@@ -3177,4 +3177,40 @@ public class TestQuarry {
 
     // TODO: test stonemason goes out to cut stone and when it reaches the stone someone else already removed it.
     // - can be empty, flag, house, crop, road instead
+
+
+    @Test
+    public void testCannotEvacuateQuarry() throws Exception {
+
+        // Create single player game
+        var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
+        var map = new GameMap(List.of(player0), 20, 21);
+
+        // Place headquarters
+        var point1 = new Point(5, 5);
+        var headquarter = map.placeBuilding(new Headquarter(player0), point1);
+
+        // Place quarry
+        var point2 = new Point(10, 4);
+        var quarry = map.placeBuilding(new Quarry(player0), point2);
+
+        // Connect the quarry with the headquarters
+        map.placeAutoSelectedRoad(player0, headquarter.getFlag(), quarry.getFlag());
+
+        // Place stone
+        var point3 = new Point(13, 5);
+        var stone = map.placeStone(point3, STONE_1, 7);
+
+        // Wait for the quarry to get constructed and occupied
+        Utils.waitForBuildingToBeConstructed(quarry);
+
+        var stonemason = (Stonemason) Utils.waitForNonMilitaryBuildingToGetPopulated(quarry);
+
+        // Verify that the quarry can't be evacuated
+        try {
+            quarry.evacuate();
+
+            fail();
+        } catch (InvalidUserActionException e) { }
+    }
 }

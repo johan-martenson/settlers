@@ -433,6 +433,11 @@ public class Headquarter extends Storehouse {
         return true;
     }
 
+    @Override
+    protected boolean canSendMilitaryToBuildings() {
+        return !isUnderAttack();
+    }
+
     public void setReservedSoldiers(Rank rank, int amount) {
         var reservedAmountBefore = wantedReservedSoldiers.get(rank);
 
@@ -595,5 +600,10 @@ public class Headquarter extends Storehouse {
     @Override
     public String toString() {
         return "Headquarter %s (%s)".formatted(position, state);
+    }
+
+    @Override
+    public void evacuate() throws InvalidUserActionException {
+        throw new InvalidUserActionException("Can't evacuate headquarters.");
     }
 }

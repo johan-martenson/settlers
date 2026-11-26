@@ -264,7 +264,7 @@ public class TestDecorations {
             // Wait for the forester to go out to plant
             assertTrue(forester.isInsideBuilding());
 
-            Utils.waitForWorkerToBeOutside(forester, map);
+            Utils.waitForWorkerToBeOutside(forester);
 
             // Wait for the forester to reach the point to plant
             assertNotNull(forester.getTarget());
@@ -277,7 +277,7 @@ public class TestDecorations {
             assertFalse(map.isTreeAtPoint(point3));
             assertTrue(map.isDecoratedAtPoint(point3));
 
-            Utils.waitForForesterToStopPlantingTree(forester, map);
+            Utils.waitForForesterToStopPlantingTree(forester);
 
             assertTrue(map.isTreeAtPoint(point3));
             assertFalse(map.isDecoratedAtPoint(point3));
@@ -357,17 +357,17 @@ public class TestDecorations {
         assertNotNull(defender);
 
         // Wait for the fight to start
-        Utils.waitForFightToStart(map, attacker, defender);
+        Utils.waitForFightToStart(attacker, defender);
 
         // Wait for the fight to end and the defender to be dying
-        Utils.waitForSoldierToBeDying(defender, map);
+        Utils.waitForSoldierToBeDying(defender);
 
         // Verify that a skeleton is placed when the defender dies
         assertFalse(map.isDecoratedAtPoint(defender.getPosition()));
         assertNotEquals(map.getDecorations().get(defender.getPosition()), HUMAN_SKELETON_FRESH);
         assertNotEquals(map.getDecorationAtPoint(defender.getPosition()), HUMAN_SKELETON_FRESH);
 
-        Utils.waitForWorkerToDie(map, defender);
+        Utils.waitForWorkerToDie(defender);
 
         assertFalse(map.getWorkers().contains(defender));
         assertTrue(map.isDecoratedAtPoint(defender.getPosition()));

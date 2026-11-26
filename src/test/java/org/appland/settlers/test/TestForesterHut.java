@@ -44,7 +44,6 @@ public class TestForesterHut {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
         var map = new GameMap(List.of(player0), 40, 41);
 
         // Place headquarters
@@ -79,7 +78,6 @@ public class TestForesterHut {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
         var map = new GameMap(List.of(player0), 40, 41);
 
         // Place headquarters
@@ -113,7 +111,6 @@ public class TestForesterHut {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
         var map = new GameMap(List.of(player0), 40, 41);
 
         // Place headquarters
@@ -179,7 +176,6 @@ public class TestForesterHut {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
         var map = new GameMap(List.of(player0), 40, 41);
 
         // Place headquarters
@@ -206,7 +202,6 @@ public class TestForesterHut {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
         var map = new GameMap(List.of(player0), 40, 41);
 
         // Place headquarters
@@ -233,7 +228,6 @@ public class TestForesterHut {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
         var map = new GameMap(List.of(player0), 40, 41);
 
         // Place headquarters
@@ -270,7 +264,6 @@ public class TestForesterHut {
 
         // Create players
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
 
         // Create single player game
         var map = new GameMap(List.of(player0), 20, 21);
@@ -300,7 +293,6 @@ public class TestForesterHut {
 
         // Create players
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
 
         // Create single player game
         var map = new GameMap(List.of(player0), 20, 21);
@@ -331,7 +323,6 @@ public class TestForesterHut {
 
         // Create players
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
 
         // Create single player game
         var map = new GameMap(List.of(player0), 20, 21);
@@ -365,7 +356,6 @@ public class TestForesterHut {
 
         // Create players
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
 
         // Create single player game
         var map = new GameMap(List.of(player0), 20, 21);
@@ -400,7 +390,6 @@ public class TestForesterHut {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
         var map = new GameMap(List.of(player0), 20, 21);
 
         // Place headquarters
@@ -445,7 +434,6 @@ public class TestForesterHut {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
         var map = new GameMap(List.of(player0), 20, 21);
 
         // Place headquarters
@@ -494,7 +482,6 @@ public class TestForesterHut {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
         var map = new GameMap(List.of(player0), 20, 21);
 
         // Place headquarters
@@ -542,7 +529,6 @@ public class TestForesterHut {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
         var map = new GameMap(List.of(player0), 20, 21);
 
         // Place headquarters
@@ -585,7 +571,7 @@ public class TestForesterHut {
         assertTrue(foresterHut.isWorking());
 
         // Verify that the forester plants a tree
-        Utils.waitForForesterToStopPlantingTree(forester, map);
+        Utils.waitForForesterToStopPlantingTree(forester);
 
         assertFalse(forester.isPlanting());
         assertTrue(map.isTreeAtPoint(point));
@@ -598,7 +584,6 @@ public class TestForesterHut {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
         var map = new GameMap(List.of(player0), 40, 41);
 
         // Place headquarters
@@ -624,20 +609,20 @@ public class TestForesterHut {
         for (int i = 0; i < 10; i++) {
 
             // Wait for the forester to leave the house
-            Utils.waitForWorkerToBeOutside(forester, map);
+            Utils.waitForWorkerToBeOutside(forester);
 
             // Wait for the forester to start planting a tree
-            Utils.waitForForesterToBePlantingTree(forester, map);
+            Utils.waitForForesterToBePlantingTree(forester);
 
             treeLocations.add(forester.getPosition());
 
             // Verify that the forester plants a tree
-            Utils.waitForForesterToStopPlantingTree(forester, map);
+            Utils.waitForForesterToStopPlantingTree(forester);
 
             // Wait for the forester to go back home
             assertEquals(forester.getTarget(), foresterHut.getPosition());
 
-            Utils.waitForWorkerToGoToPoint(map, forester, foresterHut.getPosition());
+            Utils.waitForWorkerToGoToPoint(forester, foresterHut.getPosition());
 
             assertTrue(forester.isInsideBuilding());
         }
@@ -663,7 +648,6 @@ public class TestForesterHut {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
         var map = new GameMap(List.of(player0), 20, 21);
 
         // Place headquarters
@@ -703,7 +687,6 @@ public class TestForesterHut {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
         var map = new GameMap(List.of(player0), 20, 21);
 
         // Place headquarters
@@ -744,7 +727,7 @@ public class TestForesterHut {
         assertTrue(forester.isPlanting());
 
         // Wait for the forester to plant the tree
-        Utils.waitForForesterToStopPlantingTree(forester, map);
+        Utils.waitForForesterToStopPlantingTree(forester);
 
         // Verify that the forester goes back home
         assertFalse(forester.isPlanting());
@@ -765,7 +748,6 @@ public class TestForesterHut {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
         var map = new GameMap(List.of(player0), 20, 21);
 
         // Place headquarters
@@ -865,7 +847,6 @@ public class TestForesterHut {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
         var map = new GameMap(List.of(player0), 20, 21);
 
         // Place headquarters
@@ -891,13 +872,13 @@ public class TestForesterHut {
         var treeTypeCount = new HashMap<Tree.TreeType, Integer>();
 
         for (int i = 0; i < 200; i++) {
-            Utils.waitForWorkerToBeOutside(forester, map);
+            Utils.waitForWorkerToBeOutside(forester);
 
-            Utils.waitForForesterToBePlantingTree(forester, map);
+            Utils.waitForForesterToBePlantingTree(forester);
 
             var point2 = forester.getPosition();
 
-            Utils.waitForForesterToStopPlantingTree(forester, map);
+            Utils.waitForForesterToStopPlantingTree(forester);
 
             var tree = map.getTreeAtPoint(point2);
 
@@ -905,7 +886,7 @@ public class TestForesterHut {
 
             treeTypeCount.put(tree.getTreeType(), currentAmount + 1);
 
-            Utils.waitForWorkerToBeInside(forester, map);
+            Utils.waitForWorkerToBeInside(forester);
 
             map.removeTree(tree.getPosition());
         }
@@ -926,7 +907,6 @@ public class TestForesterHut {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
         var map = new GameMap(List.of(player0), 20, 21);
 
         // Place headquarters
@@ -963,7 +943,6 @@ public class TestForesterHut {
 
         // Create a new game map with a single player
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
         var map = new GameMap(List.of(player0), 20, 21);
 
         // Place headquarters
@@ -1014,7 +993,6 @@ public class TestForesterHut {
 
         // Create a new game map with a single player
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
         var map = new GameMap(List.of(player0), 20, 21);
 
         // Place headquarters
@@ -1073,7 +1051,6 @@ public class TestForesterHut {
 
         // Create a new game map with a single player
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
         var map = new GameMap(List.of(player0), 20, 21);
 
         // Place headquarters
@@ -1129,7 +1106,6 @@ public class TestForesterHut {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
         var map = new GameMap(List.of(player0), 20, 21);
 
         // Place headquarters
@@ -1180,7 +1156,6 @@ public class TestForesterHut {
 
         // Create new game map with one player
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
         var map = new GameMap(List.of(player0), 20, 21);
 
         // Create a small mountain
@@ -1243,7 +1218,6 @@ public class TestForesterHut {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
         var map = new GameMap(List.of(player0), 40, 41);
 
         // Place headquarters
@@ -1286,7 +1260,6 @@ public class TestForesterHut {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
         var map = new GameMap(List.of(player0), 40, 41);
 
         // Place headquarters
@@ -1336,7 +1309,6 @@ public class TestForesterHut {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
         var map = new GameMap(List.of(player0), 20, 21);
 
         // Place headquarters
@@ -1403,7 +1375,6 @@ public class TestForesterHut {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
         var map = new GameMap(List.of(player0), 20, 21);
 
         // Place headquarters
@@ -1483,7 +1454,6 @@ public class TestForesterHut {
 
         // Create players
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
 
         // Create single player game
         var map = new GameMap(List.of(player0), 50, 51);
@@ -1852,7 +1822,7 @@ public class TestForesterHut {
         constructHouse(storehouse0);
 
         // Wait for the forester to be inside the house
-        Utils.waitForWorkerToBeInside(foresterHut0.getWorker(), map);
+        Utils.waitForWorkerToBeInside(foresterHut0.getWorker());
 
         // Destroy the forester hut
         assertTrue(forester.isInsideBuilding());
@@ -1904,7 +1874,7 @@ public class TestForesterHut {
         constructHouse(storehouse0);
 
         // Wait for the forester to be inside the house
-        Utils.waitForWorkerToBeInside(foresterHut0.getWorker(), map);
+        Utils.waitForWorkerToBeInside(foresterHut0.getWorker());
 
         // Destroy the storage
         storehouse0.tearDown();
@@ -1959,7 +1929,7 @@ public class TestForesterHut {
         constructHouse(storehouse0);
 
         // Wait for the forester to be inside the house
-        Utils.waitForWorkerToBeInside(foresterHut0.getWorker(), map);
+        Utils.waitForWorkerToBeInside(foresterHut0.getWorker());
 
         // Destroy the storage
         storehouse0.tearDown();
@@ -2280,7 +2250,7 @@ public class TestForesterHut {
         // Verify that the worker goes to the storage when the forester hut is torn down
         headquarter0.blockDeliveryOfMaterial(FORESTER);
 
-        Utils.waitForWorkerToBeInside(forester0, map);
+        Utils.waitForWorkerToBeInside(forester0);
 
         foresterHut0.tearDown();
 
@@ -2292,7 +2262,7 @@ public class TestForesterHut {
 
         assertEquals(forester0.getTarget(), storehouse.getPosition());
 
-        Utils.verifyWorkerWalksToTargetOnRoads(map, forester0, storehouse.getPosition());
+        Utils.verifyWorkerWalksToTargetOnRoads(forester0, storehouse.getPosition());
 
         assertFalse(map.getWorkers().contains(forester0));
     }
@@ -2340,7 +2310,7 @@ public class TestForesterHut {
         // Verify that the worker goes to the storage off-road when the forester hut is torn down
         headquarter0.blockDeliveryOfMaterial(FORESTER);
 
-        Utils.waitForWorkerToBeInside(forester0, map);
+        Utils.waitForWorkerToBeInside(forester0);
 
         map.removeRoad(road0);
 
@@ -3140,7 +3110,7 @@ public class TestForesterHut {
         // Wait for the forester to reach the target and start planting
         var forester = (Forester) foresterHut.getWorker();
 
-        Utils.waitForWorkerToBeOutside(forester, map);
+        Utils.waitForWorkerToBeOutside(forester);
 
         Utils.fastForwardUntilWorkerReachesPoint(forester, forester.getTarget());
 
@@ -3203,7 +3173,7 @@ public class TestForesterHut {
         // Wait for the forester to start planting at a point where a road can be placed
         var forester = (Forester) foresterHut.getWorker();
 
-        Utils.waitForWorkerToBeOutside(forester, map);
+        Utils.waitForWorkerToBeOutside(forester);
 
         Utils.fastForwardUntilWorkerReachesPoint(forester, forester.getTarget());
 
@@ -3250,5 +3220,38 @@ public class TestForesterHut {
 
         assertTrue(forester.isInsideBuilding());
         assertFalse(forester.isPlanting());
+    }
+
+
+    @Test
+    public void testCannotEvacuateForesterHut() throws Exception {
+
+        // Create single player game
+        var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
+        var map = new GameMap(List.of(player0), 20, 21);
+
+        // Place headquarters
+        var point0 = new Point(15, 9);
+        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+
+        // Place forester hut
+        var point1 = new Point(10, 4);
+        var foresterHut = map.placeBuilding(new ForesterHut(player0), point1);
+
+        // Connect the forester hut with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, foresterHut.getFlag(), headquarter.getFlag());
+
+        // Wait for the forester hut to get constructed
+        Utils.waitForBuildingToBeConstructed(foresterHut);
+
+        // Wait for the forester hut to get occupied
+        var forester = (Forester) Utils.waitForNonMilitaryBuildingToGetPopulated(foresterHut);
+
+        // Verify that the forester hut can't be evacuated
+        try {
+            foresterHut.evacuate();
+
+            fail();
+        } catch (InvalidUserActionException e) { }
     }
 }

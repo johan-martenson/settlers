@@ -19,8 +19,6 @@ import org.appland.settlers.model.buildings.Mill;
 import org.appland.settlers.model.buildings.Storehouse;
 import org.junit.Test;
 
-import java.util.ArrayList;
-import java.util.LinkedList;
 import java.util.List;
 
 import static org.appland.settlers.model.Material.*;
@@ -38,26 +36,25 @@ public class TestMill {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mill
         var point1 = new Point(6, 12);
         var mill0 = map.placeBuilding(new Mill(player0), point1);
 
         // Connect the mill with the headquarters
-        var road0 = map.placeAutoSelectedRoad(player0, mill0.getFlag(), headquarter0.getFlag());
+        var road0 = map.placeAutoSelectedRoad(player0, mill0.getFlag(), headquarters0.getFlag());
 
         // Make sure the headquarters has enough resources
-        Utils.adjustInventoryTo(headquarter0, PLANK, 20);
-        Utils.adjustInventoryTo(headquarter0, STONE, 20);
-        Utils.adjustInventoryTo(headquarter0, WHEAT, 20);
-        Utils.adjustInventoryTo(headquarter0, WATER, 20);
-        Utils.adjustInventoryTo(headquarter0, BREWER, 20);
+        Utils.adjustInventoryTo(headquarters0, PLANK, 20);
+        Utils.adjustInventoryTo(headquarters0, STONE, 20);
+        Utils.adjustInventoryTo(headquarters0, WHEAT, 20);
+        Utils.adjustInventoryTo(headquarters0, WATER, 20);
+        Utils.adjustInventoryTo(headquarters0, BREWER, 20);
 
         // Wait for the mill to get constructed and occupied
         Utils.waitForBuildingToBeConstructed(mill0);
@@ -86,12 +83,11 @@ public class TestMill {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point21 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point21);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point21);
 
         // Place mill
         var point22 = new Point(6, 12);
@@ -124,12 +120,11 @@ public class TestMill {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point21 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point21);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point21);
 
         // Place mill
         var point22 = new Point(6, 12);
@@ -161,12 +156,11 @@ public class TestMill {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point21 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point21);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point21);
 
         // Place mill
         var point22 = new Point(6, 12);
@@ -198,10 +192,9 @@ public class TestMill {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(10, 10);
         map.placeBuilding(new Headquarter(player0), point0);
 
@@ -224,16 +217,16 @@ public class TestMill {
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
         var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mill
         var point1 = new Point(12, 8);
         var mill = map.placeBuilding(new Mill(player0), point1);
 
-        // Connect the mill with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, mill.getFlag(), headquarter.getFlag());
+        // Connect the mill with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, mill.getFlag(), headquarters.getFlag());
 
         // Wait for the mill to get constructed
         Utils.waitForBuildingToBeConstructed(mill);
@@ -251,19 +244,18 @@ public class TestMill {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mill
         var point1 = new Point(12, 8);
         var mill = map.placeBuilding(new Mill(player0), point1);
 
-        // Connect the mill with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, mill.getFlag(), headquarter.getFlag());
+        // Connect the mill with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, mill.getFlag(), headquarters.getFlag());
 
         // Finish the mill
         Utils.constructHouse(mill);
@@ -282,19 +274,18 @@ public class TestMill {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mill
         var point1 = new Point(12, 8);
         var mill = map.placeBuilding(new Mill(player0), point1);
 
-        // Connect the mill with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, mill.getFlag(), headquarter.getFlag());
+        // Connect the mill with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, mill.getFlag(), headquarters.getFlag());
 
         // Finish the mill
         Utils.constructHouse(mill);
@@ -310,23 +301,22 @@ public class TestMill {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mill
         var point1 = new Point(12, 8);
         var mill = map.placeBuilding(new Mill(player0), point1);
 
-        // Connect the mill with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, mill.getFlag(), headquarter.getFlag());
+        // Connect the mill with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, mill.getFlag(), headquarters.getFlag());
 
         // Place a courier
         var courier = new Courier(player0, map);
-        map.placeWorker(courier, headquarter.getFlag());
+        map.placeWorker(courier, headquarters.getFlag());
         courier.assignToRoad(road0);
 
         // Finish the mill
@@ -357,23 +347,22 @@ public class TestMill {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mill
         var point1 = new Point(12, 8);
         var mill = map.placeBuilding(new Mill(player0), point1);
 
-        // Connect the mill with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, mill.getFlag(), headquarter.getFlag());
+        // Connect the mill with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, mill.getFlag(), headquarters.getFlag());
 
         // Place a courier
         var courier = new Courier(player0, map);
-        map.placeWorker(courier, headquarter.getFlag());
+        map.placeWorker(courier, headquarters.getFlag());
         courier.assignToRoad(road0);
 
         // Finish the mill
@@ -398,23 +387,22 @@ public class TestMill {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mill
         var point1 = new Point(12, 8);
         var mill = map.placeBuilding(new Mill(player0), point1);
 
-        // Connect the mill with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, mill.getFlag(), headquarter.getFlag());
+        // Connect the mill with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, mill.getFlag(), headquarters.getFlag());
 
         // Place a courier
         var courier = new Courier(player0, map);
-        map.placeWorker(courier, headquarter.getFlag());
+        map.placeWorker(courier, headquarters.getFlag());
         courier.assignToRoad(road0);
 
         // Finish the mill
@@ -444,20 +432,20 @@ public class TestMill {
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
         var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mill
         var point1 = new Point(12, 8);
         var mill = map.placeBuilding(new Mill(player0), point1);
 
-        // Connect the mill with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, mill.getFlag(), headquarter.getFlag());
+        // Connect the mill with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, mill.getFlag(), headquarters.getFlag());
 
         // Place courier
         var courier = new Courier(player0, map);
-        map.placeWorker(courier, headquarter.getFlag());
+        map.placeWorker(courier, headquarters.getFlag());
         courier.assignToRoad(road0);
 
         // Finish the mill
@@ -501,23 +489,22 @@ public class TestMill {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mill
         var point1 = new Point(12, 8);
         var mill = map.placeBuilding(new Mill(player0), point1);
 
-        // Connect the mill with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, mill.getFlag(), headquarter.getFlag());
+        // Connect the mill with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, mill.getFlag(), headquarters.getFlag());
 
         // Place a courier on the road
         var courier = new Courier(player0, map);
-        map.placeWorker(courier, headquarter.getFlag());
+        map.placeWorker(courier, headquarters.getFlag());
         courier.assignToRoad(road0);
 
         // Finish the mill
@@ -564,22 +551,21 @@ public class TestMill {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point3 = new Point(6, 4);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point3);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point3);
 
         // Remove all flour from the headquarters
-        Utils.adjustInventoryTo(headquarter, FLOUR, 0);
+        Utils.adjustInventoryTo(headquarters, FLOUR, 0);
 
         // Place bakery
         var point4 = new Point(10, 4);
         var bakery = map.placeBuilding(new Bakery(player0), point4);
 
         // Connect the bakery to the headquarters
-        var road2 = map.placeAutoSelectedRoad(player0, bakery.getFlag(), headquarter.getFlag());
+        var road2 = map.placeAutoSelectedRoad(player0, bakery.getFlag(), headquarters.getFlag());
 
         // Place the mill
         var point1 = new Point(14, 4);
@@ -616,22 +602,21 @@ public class TestMill {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point3 = new Point(6, 4);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point3);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point3);
 
         // Adjust the inventory so that there are no stones, planks, or wood
-        Utils.clearInventory(headquarter, PLANK, STONE, FLOUR, WHEAT);
+        Utils.clearInventory(headquarters, PLANK, STONE, FLOUR, WHEAT);
 
         // Place storehouse
         var point4 = new Point(10, 4);
         var storehouse = map.placeBuilding(new Storehouse(player0), point4);
 
         // Connect the storehouse to the headquarters
-        var road2 = map.placeAutoSelectedRoad(player0, storehouse.getFlag(), headquarter.getFlag());
+        var road2 = map.placeAutoSelectedRoad(player0, storehouse.getFlag(), headquarters.getFlag());
 
         // Place the mill
         var point1 = new Point(14, 4);
@@ -660,7 +645,7 @@ public class TestMill {
         Utils.fastForwardUntilWorkerCarriesCargo(road0.getCourier());
 
         // Verify that the courier delivers the cargo to the storehouse's flag so that it can continue to the headquarters
-        assertEquals(headquarter.getAmount(FLOUR), 0);
+        assertEquals(headquarters.getAmount(FLOUR), 0);
         assertEquals(mill.getAmount(FLOUR), 0);
         assertFalse(storehouse.needsMaterial(FLOUR));
         assertTrue(storehouse.isUnderConstruction());
@@ -677,15 +662,14 @@ public class TestMill {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point3 = new Point(6, 4);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point3);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point3);
 
         // Adjust the inventory so that there are no planks, stones, flour, or wheat
-        Utils.clearInventory(headquarter, PLANK, STONE, FLOUR, WHEAT);
+        Utils.clearInventory(headquarters, PLANK, STONE, FLOUR, WHEAT);
 
         // Place bakery
         var point4 = new Point(10, 4);
@@ -695,7 +679,7 @@ public class TestMill {
         Utils.constructHouse(bakery);
 
         // Connect the bakery to the headquarters
-        var road2 = map.placeAutoSelectedRoad(player0, bakery.getFlag(), headquarter.getFlag());
+        var road2 = map.placeAutoSelectedRoad(player0, bakery.getFlag(), headquarters.getFlag());
 
         // Place the mill
         var point1 = new Point(14, 4);
@@ -730,18 +714,18 @@ public class TestMill {
         Utils.fastForwardUntilWorkerCarriesCargo(road0.getCourier());
 
         // Verify that no flour is delivered from the headquarters
-        Utils.adjustInventoryTo(headquarter, FLOUR, 1);
+        Utils.adjustInventoryTo(headquarters, FLOUR, 1);
 
         assertEquals(bakery.getCanHoldAmount(FLOUR) - bakery.getAmount(FLOUR), 1);
         assertFalse(bakery.needsMaterial(FLOUR));
 
         for (int i = 0; i < 200; i++) {
-            assertNull(headquarter.getWorker().getCargo());
+            assertNull(headquarters.getWorker().getCargo());
 
             map.stepTime();
         }
 
-        assertEquals(headquarter.getAmount(FLOUR), 1);
+        assertEquals(headquarters.getAmount(FLOUR), 1);
     }
 
     @Test
@@ -749,12 +733,11 @@ public class TestMill {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place mill
         var point26 = new Point(8, 8);
@@ -815,12 +798,11 @@ public class TestMill {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place mill
         var point26 = new Point(8, 8);
@@ -864,16 +846,16 @@ public class TestMill {
 
         assertEquals(cargo.getPosition(), mill0.getFlag().getPosition());
 
-        // Connect the mill with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), mill0.getFlag());
+        // Connect the mill with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, headquarters0.getFlag(), mill0.getFlag());
 
         // Assign a courier to the road
         var courier = new Courier(player0, map);
-        map.placeWorker(courier, headquarter0.getFlag());
+        map.placeWorker(courier, headquarters0.getFlag());
         courier.assignToRoad(road0);
 
         // Wait for the courier to reach the idle point of the road
-        assertNotEquals(courier.getTarget(), headquarter0.getFlag().getPosition());
+        assertNotEquals(courier.getTarget(), headquarters0.getFlag().getPosition());
         assertNotEquals(courier.getTarget(), mill0.getFlag().getPosition());
         assertTrue(road0.getWayPoints().contains(courier.getTarget()));
 
@@ -890,16 +872,16 @@ public class TestMill {
         assertNotNull(courier.getCargo());
         assertEquals(courier.getCargo(), cargo);
 
-        // Verify that the courier delivers the cargo to the headquarter
-        assertEquals(courier.getTarget(), headquarter0.getPosition());
+        // Verify that the courier delivers the cargo to the headquarters
+        assertEquals(courier.getTarget(), headquarters0.getPosition());
 
-        var amount = headquarter0.getAmount(FLOUR);
+        var amount = headquarters0.getAmount(FLOUR);
 
-        Utils.fastForwardUntilWorkerReachesPoint(courier, headquarter0.getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(courier, headquarters0.getPosition());
 
-        // Verify that the courier has delivered the cargo to the headquarter
+        // Verify that the courier has delivered the cargo to the headquarters
         assertNull(courier.getCargo());
-        assertEquals(headquarter0.getAmount(FLOUR), amount + 1);
+        assertEquals(headquarters0.getAmount(FLOUR), amount + 1);
     }
 
     @Test
@@ -907,12 +889,11 @@ public class TestMill {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place mill
         var point26 = new Point(8, 8);
@@ -927,12 +908,11 @@ public class TestMill {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place mill
         var point26 = new Point(8, 8);
@@ -952,16 +932,16 @@ public class TestMill {
 
         mill0.tearDown();
 
-        // Verify that the worker leaves the building and goes back to the headquarter
+        // Verify that the worker leaves the building and goes back to the headquarters
         assertFalse(worker.isInsideBuilding());
-        assertEquals(worker.getTarget(), headquarter0.getPosition());
+        assertEquals(worker.getTarget(), headquarters0.getPosition());
 
-        var amount = headquarter0.getAmount(MILLER);
+        var amount = headquarters0.getAmount(MILLER);
 
-        Utils.fastForwardUntilWorkerReachesPoint(worker, headquarter0.getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(worker, headquarters0.getPosition());
 
-        // Verify that the miller is stored correctly in the headquarter
-        assertEquals(headquarter0.getAmount(MILLER), amount + 1);
+        // Verify that the miller is stored correctly in the headquarters
+        assertEquals(headquarters0.getAmount(MILLER), amount + 1);
     }
 
     @Test
@@ -969,19 +949,18 @@ public class TestMill {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place mill
         var point26 = new Point(8, 8);
         var mill0 = map.placeBuilding(new Mill(player0), point26);
 
-        // Connect the mill with the headquarter
-        map.placeAutoSelectedRoad(player0, mill0.getFlag(), headquarter0.getFlag());
+        // Connect the mill with the headquarters
+        map.placeAutoSelectedRoad(player0, mill0.getFlag(), headquarters0.getFlag());
 
         // Finish construction of the mill
         Utils.constructHouse(mill0);
@@ -997,9 +976,9 @@ public class TestMill {
 
         mill0.tearDown();
 
-        // Verify that the worker leaves the building and goes back to the headquarter
+        // Verify that the worker leaves the building and goes back to the headquarters
         assertFalse(worker.isInsideBuilding());
-        assertEquals(worker.getTarget(), headquarter0.getPosition());
+        assertEquals(worker.getTarget(), headquarters0.getPosition());
 
         // Verify that the worker plans to use the roads
         var firstStep = true;
@@ -1018,19 +997,18 @@ public class TestMill {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place mill
         var point26 = new Point(8, 8);
         var mill0 = map.placeBuilding(new Mill(player0), point26);
 
-        // Connect the mill with the headquarter
-        map.placeAutoSelectedRoad(player0, mill0.getFlag(), headquarter0.getFlag());
+        // Connect the mill with the headquarters
+        map.placeAutoSelectedRoad(player0, mill0.getFlag(), headquarters0.getFlag());
 
         // Finish construction of the mill
         Utils.constructHouse(mill0);
@@ -1062,12 +1040,11 @@ public class TestMill {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place mill
         var point26 = new Point(8, 8);
@@ -1089,12 +1066,11 @@ public class TestMill {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place mill
         var point26 = new Point(8, 8);
@@ -1116,19 +1092,18 @@ public class TestMill {
 
         // Create game map
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mill
         var point1 = new Point(12, 8);
         var mill0 = map.placeBuilding(new Mill(player0), point1);
 
-        // Connect the mill and the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, mill0.getFlag(), headquarter.getFlag());
+        // Connect the mill and the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, mill0.getFlag(), headquarters.getFlag());
 
         // Finish the mill
         Utils.constructHouse(mill0);
@@ -1176,19 +1151,18 @@ public class TestMill {
 
         // Create game map
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mill
         var point1 = new Point(12, 8);
         var mill0 = map.placeBuilding(new Mill(player0), point1);
 
-        // Connect the mill and the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, mill0.getFlag(), headquarter.getFlag());
+        // Connect the mill and the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, mill0.getFlag(), headquarters.getFlag());
 
         // Finish the mill
         Utils.constructHouse(mill0);
@@ -1243,14 +1217,13 @@ public class TestMill {
 
         // Create players
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
 
         // Create game map
-        var map = new GameMap(players, 50, 51);
+        var map = new GameMap(List.of(player0), 50, 51);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(15, 15);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mill
         var point1 = new Point(20, 14);
@@ -1259,10 +1232,10 @@ public class TestMill {
         // Finish construction of the mill
         Utils.constructHouse(mill0);
 
-        // Connect the mill with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), mill0.getFlag());
+        // Connect the mill with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, headquarters0.getFlag(), mill0.getFlag());
 
-        // Wait for miller to get assigned and leave the headquarter
+        // Wait for miller to get assigned and leave the headquarters
         var workers = Utils.waitForWorkersOutsideBuilding(Miller.class, 1, player0);
 
         assertNotNull(workers);
@@ -1277,30 +1250,23 @@ public class TestMill {
     @Test
     public void testWorkerGoesBackToOwnStorageEvenWithoutRoadsAndEnemiesStorageIsCloser() throws Exception {
 
-        // Create player list with two players
+        // Create multiplayer game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
         var player1 = new Player("Player 1", PlayerColor.GREEN, Nation.ROMANS, PlayerType.HUMAN);
         var player2 = new Player("Player 2", PlayerColor.RED, Nation.ROMANS, PlayerType.HUMAN);
+        var map = new GameMap(List.of(player0, player1, player2), 100, 101);
 
-        var players = new LinkedList<Player>();
-        players.add(player0);
-        players.add(player1);
-        players.add(player2);
-
-        // Create game map choosing two players
-        var map = new GameMap(players, 100, 101);
-
-        // Place player 2's headquarter
+        // Place player 2's headquarters
         var point10 = new Point(70, 70);
-        var headquarter2 = map.placeBuilding(new Headquarter(player2), point10);
+        var headquarters2 = map.placeBuilding(new Headquarter(player2), point10);
 
-        // Place player 0's headquarter
+        // Place player 0's headquarters
         var point0 = new Point(9, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
-        // Place player 1's headquarter
+        // Place player 1's headquarters
         var point1 = new Point(45, 5);
-        var headquarter1 = map.placeBuilding(new Headquarter(player1), point1);
+        var headquarters1 = map.placeBuilding(new Headquarter(player1), point1);
 
         // Place fortress for player 0
         var point2 = new Point(21, 9);
@@ -1325,7 +1291,7 @@ public class TestMill {
         // Verify that the worker goes back to its own storage when the fortress is torn down
         fortress0.tearDown();
 
-        assertEquals(worker.getTarget(), headquarter0.getPosition());
+        assertEquals(worker.getTarget(), headquarters0.getPosition());
     }
 
     @Test
@@ -1333,12 +1299,11 @@ public class TestMill {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place first flag
         var point1 = new Point(10, 4);
@@ -1348,8 +1313,8 @@ public class TestMill {
         var point2 = new Point(14, 4);
         var mill0 = map.placeBuilding(new Mill(player0), point2.upLeft());
 
-        // Connect headquarter and first flag
-        var road0 = map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), flag0);
+        // Connect headquarters and first flag
+        var road0 = map.placeAutoSelectedRoad(player0, headquarters0.getFlag(), flag0);
 
         // Connect the first flag with the second flag
         var road1 = map.placeAutoSelectedRoad(player0, flag0, mill0.getFlag());
@@ -1368,7 +1333,7 @@ public class TestMill {
         assertNotNull(miller);
         assertEquals(miller.getTarget(), mill0.getPosition());
 
-        Utils.fastForwardUntilWorkerReachesPoint(miller, headquarter0.getFlag().getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(miller, headquarters0.getFlag().getPosition());
 
         map.stepTime();
 
@@ -1383,10 +1348,10 @@ public class TestMill {
 
         assertEquals(miller.getPosition(), flag0.getPosition());
 
-        // Verify that the miller returns to the headquarter when it reaches the flag
-        assertEquals(miller.getTarget(), headquarter0.getPosition());
+        // Verify that the miller returns to the headquarters when it reaches the flag
+        assertEquals(miller.getTarget(), headquarters0.getPosition());
 
-        Utils.fastForwardUntilWorkerReachesPoint(miller, headquarter0.getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(miller, headquarters0.getPosition());
     }
 
     @Test
@@ -1394,12 +1359,11 @@ public class TestMill {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place first flag
         var point1 = new Point(10, 4);
@@ -1409,8 +1373,8 @@ public class TestMill {
         var point2 = new Point(14, 4);
         var mill0 = map.placeBuilding(new Mill(player0), point2.upLeft());
 
-        // Connect headquarter and first flag
-        var road0 = map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), flag0);
+        // Connect headquarters and first flag
+        var road0 = map.placeAutoSelectedRoad(player0, headquarters0.getFlag(), flag0);
 
         // Connect the first flag with the second flag
         var road1 = map.placeAutoSelectedRoad(player0, flag0, mill0.getFlag());
@@ -1429,7 +1393,7 @@ public class TestMill {
         assertNotNull(miller);
         assertEquals(miller.getTarget(), mill0.getPosition());
 
-        Utils.fastForwardUntilWorkerReachesPoint(miller, headquarter0.getFlag().getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(miller, headquarters0.getFlag().getPosition());
 
         map.stepTime();
 
@@ -1450,7 +1414,7 @@ public class TestMill {
         Utils.fastForwardUntilWorkerReachesPoint(miller, mill0.getFlag().getPosition());
 
         // Verify that the miller goes out to miller instead of going directly back
-        assertNotEquals(miller.getTarget(), headquarter0.getPosition());
+        assertNotEquals(miller.getTarget(), headquarters0.getPosition());
     }
 
     @Test
@@ -1458,12 +1422,11 @@ public class TestMill {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place first flag
         var point1 = new Point(10, 4);
@@ -1473,8 +1436,8 @@ public class TestMill {
         var point2 = new Point(14, 4);
         var mill0 = map.placeBuilding(new Mill(player0), point2.upLeft());
 
-        // Connect headquarter and first flag
-        var road0 = map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), flag0);
+        // Connect headquarters and first flag
+        var road0 = map.placeAutoSelectedRoad(player0, headquarters0.getFlag(), flag0);
 
         // Connect the first flag with the second flag
         var road1 = map.placeAutoSelectedRoad(player0, flag0, mill0.getFlag());
@@ -1510,7 +1473,7 @@ public class TestMill {
         assertEquals(miller.getPosition(), mill0.getFlag().getPosition());
 
         // Verify that the miller goes back to storage
-        assertEquals(miller.getTarget(), headquarter0.getPosition());
+        assertEquals(miller.getTarget(), headquarters0.getPosition());
     }
 
     @Test
@@ -1518,12 +1481,11 @@ public class TestMill {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(9, 9);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place mill
         var point26 = new Point(17, 17);
@@ -1550,7 +1512,7 @@ public class TestMill {
 
         mill0.tearDown();
 
-        // Verify that the worker leaves the building and goes back to the headquarter
+        // Verify that the worker leaves the building and goes back to the headquarters
         assertFalse(miller.isInsideBuilding());
         assertEquals(miller.getTarget(), storehouse0.getPosition());
 
@@ -1558,7 +1520,7 @@ public class TestMill {
 
         Utils.fastForwardUntilWorkerReachesPoint(miller, storehouse0.getPosition());
 
-        // Verify that the miller is stored correctly in the headquarter
+        // Verify that the miller is stored correctly in the headquarters
         assertEquals(storehouse0.getAmount(MILLER), amount + 1);
     }
 
@@ -1567,12 +1529,11 @@ public class TestMill {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(9, 9);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place mill
         var point26 = new Point(17, 17);
@@ -1602,16 +1563,16 @@ public class TestMill {
 
         mill0.tearDown();
 
-        // Verify that the worker leaves the building and goes back to the headquarter
+        // Verify that the worker leaves the building and goes back to the headquarters
         assertFalse(miller.isInsideBuilding());
-        assertEquals(miller.getTarget(), headquarter0.getPosition());
+        assertEquals(miller.getTarget(), headquarters0.getPosition());
 
-        var amount = headquarter0.getAmount(MILLER);
+        var amount = headquarters0.getAmount(MILLER);
 
-        Utils.fastForwardUntilWorkerReachesPoint(miller, headquarter0.getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(miller, headquarters0.getPosition());
 
-        // Verify that the miller is stored correctly in the headquarter
-        assertEquals(headquarter0.getAmount(MILLER), amount + 1);
+        // Verify that the miller is stored correctly in the headquarters
+        assertEquals(headquarters0.getAmount(MILLER), amount + 1);
     }
 
     @Test
@@ -1619,12 +1580,11 @@ public class TestMill {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(9, 9);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place mill
         var point26 = new Point(17, 17);
@@ -1657,16 +1617,16 @@ public class TestMill {
 
         mill0.tearDown();
 
-        // Verify that the worker leaves the building and goes back to the headquarter
+        // Verify that the worker leaves the building and goes back to the headquarters
         assertFalse(miller.isInsideBuilding());
-        assertEquals(miller.getTarget(), headquarter0.getPosition());
+        assertEquals(miller.getTarget(), headquarters0.getPosition());
 
-        var amount = headquarter0.getAmount(MILLER);
+        var amount = headquarters0.getAmount(MILLER);
 
-        Utils.fastForwardUntilWorkerReachesPoint(miller, headquarter0.getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(miller, headquarters0.getPosition());
 
-        // Verify that the miller is stored correctly in the headquarter
-        assertEquals(headquarter0.getAmount(MILLER), amount + 1);
+        // Verify that the miller is stored correctly in the headquarters
+        assertEquals(headquarters0.getAmount(MILLER), amount + 1);
     }
 
     @Test
@@ -1674,12 +1634,11 @@ public class TestMill {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(9, 9);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place mill
         var point26 = new Point(17, 17);
@@ -1703,16 +1662,16 @@ public class TestMill {
 
         mill0.tearDown();
 
-        // Verify that the worker leaves the building and goes back to the headquarter
+        // Verify that the worker leaves the building and goes back to the headquarters
         assertFalse(miller.isInsideBuilding());
-        assertEquals(miller.getTarget(), headquarter0.getPosition());
+        assertEquals(miller.getTarget(), headquarters0.getPosition());
 
-        var amount = headquarter0.getAmount(MILLER);
+        var amount = headquarters0.getAmount(MILLER);
 
-        Utils.fastForwardUntilWorkerReachesPoint(miller, headquarter0.getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(miller, headquarters0.getPosition());
 
-        // Verify that the miller is stored correctly in the headquarter
-        assertEquals(headquarter0.getAmount(MILLER), amount + 1);
+        // Verify that the miller is stored correctly in the headquarters
+        assertEquals(headquarters0.getAmount(MILLER), amount + 1);
     }
 
     @Test
@@ -1720,19 +1679,18 @@ public class TestMill {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(9, 9);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place mill
         var point26 = new Point(17, 17);
         var mill0 = map.placeBuilding(new Mill(player0), point26);
 
-        // Place road to connect the headquarter and the mill
-        var road0 = map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), mill0.getFlag());
+        // Place road to connect the headquarters and the mill
+        var road0 = map.placeAutoSelectedRoad(player0, headquarters0.getFlag(), mill0.getFlag());
 
         // Finish construction of the mill
         Utils.constructHouse(mill0);
@@ -1746,14 +1704,14 @@ public class TestMill {
         // Tear down the building
         mill0.tearDown();
 
-        // Verify that the worker goes to the building and then returns to the headquarter instead of entering
+        // Verify that the worker goes to the building and then returns to the headquarters instead of entering
         assertEquals(worker.getTarget(), mill0.getPosition());
 
         Utils.fastForwardUntilWorkerReachesPoint(worker, mill0.getPosition());
 
-        assertEquals(worker.getTarget(), headquarter0.getPosition());
+        assertEquals(worker.getTarget(), headquarters0.getPosition());
 
-        Utils.fastForwardUntilWorkerReachesPoint(worker, headquarter0.getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(worker, headquarters0.getPosition());
     }
 
     @Test
@@ -1761,12 +1719,11 @@ public class TestMill {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mill
         var point1 = new Point(7, 9);
@@ -1796,12 +1753,11 @@ public class TestMill {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mill
         var point1 = new Point(7, 9);
@@ -1817,8 +1773,8 @@ public class TestMill {
         assertEquals(miller0.getHome(), mill);
         assertEquals(mill.getWorker(), miller0);
 
-        // Connect the mill with the headquarter
-        map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), mill.getFlag());
+        // Connect the mill with the headquarters
+        map.placeAutoSelectedRoad(player0, headquarters0.getFlag(), mill.getFlag());
 
         // Make the mill produce some flour with full resources available
         for (int i = 0; i < 1000; i++) {
@@ -1850,12 +1806,11 @@ public class TestMill {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mill
         var point1 = new Point(7, 9);
@@ -1871,8 +1826,8 @@ public class TestMill {
         assertEquals(miller0.getHome(), mill);
         assertEquals(mill.getWorker(), miller0);
 
-        // Connect the mill with the headquarter
-        map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), mill.getFlag());
+        // Connect the mill with the headquarters
+        map.placeAutoSelectedRoad(player0, headquarters0.getFlag(), mill.getFlag());
 
         // Make the mill produce some flour with full resources available
         for (int i = 0; i < 1000; i++) {
@@ -1899,12 +1854,11 @@ public class TestMill {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mill
         var point1 = new Point(7, 9);
@@ -1930,12 +1884,11 @@ public class TestMill {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mill
         var point1 = new Point(10, 10);
@@ -1956,12 +1909,11 @@ public class TestMill {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mill
         var point1 = new Point(6, 12);
@@ -1980,12 +1932,11 @@ public class TestMill {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mill
         var point1 = new Point(6, 12);
@@ -2012,12 +1963,11 @@ public class TestMill {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mill
         var point1 = new Point(6, 12);
@@ -2045,19 +1995,18 @@ public class TestMill {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mill
         var point1 = new Point(16, 6);
         var mill = map.placeBuilding(new Mill(player0), point1);
 
-        // Connect the mill with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, mill.getFlag(), headquarter.getFlag());
+        // Connect the mill with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, mill.getFlag(), headquarters.getFlag());
 
         // Wait for the mill to get constructed and assigned a miller
         Utils.waitForBuildingToBeConstructed(mill);
@@ -2067,7 +2016,7 @@ public class TestMill {
         Utils.deliverCargo(mill, WHEAT);
 
         // Fill the flag with flour cargos
-        Utils.placeCargos(FLOUR, 8, mill.getFlag(), headquarter);
+        Utils.placeCargos(FLOUR, 8, mill.getFlag(), headquarters);
 
         // Remove the road
         map.removeRoad(road0);
@@ -2080,8 +2029,8 @@ public class TestMill {
             map.stepTime();
         }
 
-        // Reconnect the mill with the headquarter
-        var road1 = map.placeAutoSelectedRoad(player0, mill.getFlag(), headquarter.getFlag());
+        // Reconnect the mill with the headquarters
+        var road1 = map.placeAutoSelectedRoad(player0, mill.getFlag(), headquarters.getFlag());
 
         // Wait for the courier to pick up one of the cargos
         var courier = Utils.waitForRoadToGetAssignedCourier(road1);
@@ -2109,19 +2058,18 @@ public class TestMill {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mill
         var point1 = new Point(16, 6);
         var mill = map.placeBuilding(new Mill(player0), point1);
 
-        // Connect the mill with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, mill.getFlag(), headquarter.getFlag());
+        // Connect the mill with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, mill.getFlag(), headquarters.getFlag());
 
         // Wait for the mill to get constructed and assigned a miller
         Utils.waitForBuildingToBeConstructed(mill);
@@ -2132,7 +2080,7 @@ public class TestMill {
         Utils.deliverCargo(mill, WHEAT);
 
         // Fill the flag with flour cargos
-        Utils.placeCargos(FLOUR, 8, mill.getFlag(), headquarter);
+        Utils.placeCargos(FLOUR, 8, mill.getFlag(), headquarters);
 
         // Remove the road
         map.removeRoad(road0);
@@ -2145,8 +2093,8 @@ public class TestMill {
             map.stepTime();
         }
 
-        // Reconnect the mill with the headquarter
-        var road1 = map.placeAutoSelectedRoad(player0, mill.getFlag(), headquarter.getFlag());
+        // Reconnect the mill with the headquarters
+        var road1 = map.placeAutoSelectedRoad(player0, mill.getFlag(), headquarters.getFlag());
 
         // Wait for the courier to pick up one of the cargos
         var courier = Utils.waitForRoadToGetAssignedCourier(road1);
@@ -2192,23 +2140,22 @@ public class TestMill {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place Mill
         var point1 = new Point(7, 9);
         var mill0 = map.placeBuilding(new Mill(player0), point1);
 
-        // Place road to connect the mill with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, mill0.getFlag(), headquarter0.getFlag());
+        // Place road to connect the mill with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, mill0.getFlag(), headquarters0.getFlag());
 
         // Wait for the mill to get constructed and occupied
-        Utils.adjustInventoryTo(headquarter0, PLANK, 30);
-        Utils.adjustInventoryTo(headquarter0, STONE, 30);
+        Utils.adjustInventoryTo(headquarters0, PLANK, 30);
+        Utils.adjustInventoryTo(headquarters0, STONE, 30);
 
         Utils.waitForBuildingToBeConstructed(mill0);
 
@@ -2218,11 +2165,11 @@ public class TestMill {
         assertEquals(miller0.getHome(), mill0);
         assertEquals(mill0.getWorker(), miller0);
 
-        // Add a lot of material to the headquarter for the mill to consume
-        Utils.adjustInventoryTo(headquarter0, WHEAT, 40);
+        // Add a lot of material to the headquarters for the mill to consume
+        Utils.adjustInventoryTo(headquarters0, WHEAT, 40);
 
         // Block storage of flour
-        headquarter0.blockDeliveryOfMaterial(FLOUR);
+        headquarters0.blockDeliveryOfMaterial(FLOUR);
 
         // Verify that the mill puts eight flour bags on the flag and then stops
         Utils.waitForFlagToGetStackedCargo(mill0.getFlag(), 8);
@@ -2246,12 +2193,11 @@ public class TestMill {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(12, 6);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place storehouse
         var point1 = new Point(5, 5);
@@ -2261,21 +2207,21 @@ public class TestMill {
         var point2 = new Point(18, 6);
         var mill0 = map.placeBuilding(new Mill(player0), point2);
 
-        // Place road to connect the storehouse with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, storehouse.getFlag(), headquarter0.getFlag());
+        // Place road to connect the storehouse with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, storehouse.getFlag(), headquarters0.getFlag());
 
-        // Place road to connect the headquarter with the mill
-        var road1 = map.placeAutoSelectedRoad(player0, mill0.getFlag(), headquarter0.getFlag());
+        // Place road to connect the headquarters with the mill
+        var road1 = map.placeAutoSelectedRoad(player0, mill0.getFlag(), headquarters0.getFlag());
 
-        // Add a lot of planks and stones to the headquarter
-        Utils.adjustInventoryTo(headquarter0, PLANK, 30);
-        Utils.adjustInventoryTo(headquarter0, STONE, 30);
+        // Add a lot of planks and stones to the headquarters
+        Utils.adjustInventoryTo(headquarters0, PLANK, 30);
+        Utils.adjustInventoryTo(headquarters0, STONE, 30);
 
         // Wait for the mill and the storehouse to get constructed
         Utils.waitForBuildingsToBeConstructed(storehouse, mill0);
 
-        // Add a lot of material to the headquarter for the mill to consume
-        Utils.adjustInventoryTo(headquarter0, WHEAT, 40);
+        // Add a lot of material to the headquarters for the mill to consume
+        Utils.adjustInventoryTo(headquarters0, WHEAT, 40);
 
         // Wait for the mill and the storage to get occupied
         Utils.waitForNonMilitaryBuildingsToGetPopulated(storehouse, mill0);
@@ -2287,7 +2233,7 @@ public class TestMill {
         assertEquals(mill0.getWorker(), miller0);
 
         // Verify that the worker goes to the storage when the mill is torn down
-        headquarter0.blockDeliveryOfMaterial(MILLER);
+        headquarters0.blockDeliveryOfMaterial(MILLER);
 
         mill0.tearDown();
 
@@ -2299,7 +2245,7 @@ public class TestMill {
 
         assertEquals(miller0.getTarget(), storehouse.getPosition());
 
-        Utils.verifyWorkerWalksToTargetOnRoads(map, miller0, storehouse.getPosition());
+        Utils.verifyWorkerWalksToTargetOnRoads(miller0, storehouse.getPosition());
 
         assertFalse(map.getWorkers().contains(miller0));
     }
@@ -2309,12 +2255,11 @@ public class TestMill {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(12, 6);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place storehouse
         var point1 = new Point(5, 5);
@@ -2324,21 +2269,21 @@ public class TestMill {
         var point2 = new Point(18, 6);
         var mill0 = map.placeBuilding(new Mill(player0), point2);
 
-        // Place road to connect the storehouse with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, storehouse.getFlag(), headquarter0.getFlag());
+        // Place road to connect the storehouse with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, storehouse.getFlag(), headquarters0.getFlag());
 
-        // Place road to connect the headquarter with the mill
-        var road1 = map.placeAutoSelectedRoad(player0, mill0.getFlag(), headquarter0.getFlag());
+        // Place road to connect the headquarters with the mill
+        var road1 = map.placeAutoSelectedRoad(player0, mill0.getFlag(), headquarters0.getFlag());
 
-        // Add a lot of planks and stones to the headquarter
-        Utils.adjustInventoryTo(headquarter0, PLANK, 30);
-        Utils.adjustInventoryTo(headquarter0, STONE, 30);
+        // Add a lot of planks and stones to the headquarters
+        Utils.adjustInventoryTo(headquarters0, PLANK, 30);
+        Utils.adjustInventoryTo(headquarters0, STONE, 30);
 
         // Wait for the mill and the storehouse to get constructed
         Utils.waitForBuildingsToBeConstructed(storehouse, mill0);
 
-        // Add a lot of material to the headquarter for the mill to consume
-        Utils.adjustInventoryTo(headquarter0, WHEAT, 40);
+        // Add a lot of material to the headquarters for the mill to consume
+        Utils.adjustInventoryTo(headquarters0, WHEAT, 40);
 
         // Wait for the mill and the storage to get occupied
         Utils.waitForNonMilitaryBuildingsToGetPopulated(storehouse, mill0);
@@ -2350,7 +2295,7 @@ public class TestMill {
         assertEquals(mill0.getWorker(), miller0);
 
         // Verify that the worker goes to the storage off-road when the mill is torn down
-        headquarter0.blockDeliveryOfMaterial(MILLER);
+        headquarters0.blockDeliveryOfMaterial(MILLER);
 
         mill0.tearDown();
 
@@ -2374,33 +2319,32 @@ public class TestMill {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(12, 6);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Verify that worker goes out and in continuously when sent out without being blocked
-        Utils.adjustInventoryTo(headquarter0, MILLER, 1);
+        Utils.adjustInventoryTo(headquarters0, MILLER, 1);
 
-        assertEquals(headquarter0.getAmount(MILLER), 1);
+        assertEquals(headquarters0.getAmount(MILLER), 1);
 
-        headquarter0.pushOutAll(MILLER);
+        headquarters0.pushOutAll(MILLER);
 
         for (int i = 0; i < 10; i++) {
             var worker = Utils.waitForWorkerOutsideBuilding(Miller.class, player0);
 
-            assertEquals(headquarter0.getAmount(MILLER), 0);
-            assertEquals(worker.getPosition(), headquarter0.getPosition());
-            assertEquals(worker.getTarget(), headquarter0.getFlag().getPosition());
+            assertEquals(headquarters0.getAmount(MILLER), 0);
+            assertEquals(worker.getPosition(), headquarters0.getPosition());
+            assertEquals(worker.getTarget(), headquarters0.getFlag().getPosition());
 
-            Utils.fastForwardUntilWorkerReachesPoint(worker, headquarter0.getFlag().getPosition());
+            Utils.fastForwardUntilWorkerReachesPoint(worker, headquarters0.getFlag().getPosition());
 
-            assertEquals(worker.getPosition(), headquarter0.getFlag().getPosition());
-            assertEquals(worker.getTarget(), headquarter0.getPosition());
+            assertEquals(worker.getPosition(), headquarters0.getFlag().getPosition());
+            assertEquals(worker.getTarget(), headquarters0.getPosition());
 
-            Utils.fastForwardUntilWorkerReachesPoint(worker, headquarter0.getPosition());
+            Utils.fastForwardUntilWorkerReachesPoint(worker, headquarters0.getPosition());
 
             assertFalse(map.getWorkers().contains(worker));
         }
@@ -2411,29 +2355,28 @@ public class TestMill {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(12, 6);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Verify that worker goes out and in continuously when sent out without being blocked
-        Utils.adjustInventoryTo(headquarter0, MILLER, 1);
+        Utils.adjustInventoryTo(headquarters0, MILLER, 1);
 
-        headquarter0.blockDeliveryOfMaterial(MILLER);
-        headquarter0.pushOutAll(MILLER);
+        headquarters0.blockDeliveryOfMaterial(MILLER);
+        headquarters0.pushOutAll(MILLER);
 
         var worker = Utils.waitForWorkerOutsideBuilding(Miller.class, player0);
 
-        assertEquals(worker.getPosition(), headquarter0.getPosition());
-        assertEquals(worker.getTarget(), headquarter0.getFlag().getPosition());
+        assertEquals(worker.getPosition(), headquarters0.getPosition());
+        assertEquals(worker.getTarget(), headquarters0.getFlag().getPosition());
 
-        Utils.fastForwardUntilWorkerReachesPoint(worker, headquarter0.getFlag().getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(worker, headquarters0.getFlag().getPosition());
 
-        assertEquals(worker.getPosition(), headquarter0.getFlag().getPosition());
+        assertEquals(worker.getPosition(), headquarters0.getFlag().getPosition());
         assertNotNull(worker.getTarget());
-        assertNotEquals(worker.getTarget(), headquarter0.getPosition());
+        assertNotEquals(worker.getTarget(), headquarters0.getPosition());
         assertFalse(worker.isDead());
 
         Utils.fastForwardUntilWorkerReachesPoint(worker, worker.getTarget());
@@ -2446,22 +2389,21 @@ public class TestMill {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(12, 6);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mill
         var point1 = new Point(7, 9);
         var mill0 = map.placeBuilding(new Mill(player0), point1);
 
-        // Place road to connect the mill with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, mill0.getFlag(), headquarter0.getFlag());
+        // Place road to connect the mill with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, mill0.getFlag(), headquarters0.getFlag());
 
-        Utils.adjustInventoryTo(headquarter0, PLANK, 30);
-        Utils.adjustInventoryTo(headquarter0, STONE, 30);
+        Utils.adjustInventoryTo(headquarters0, PLANK, 30);
+        Utils.adjustInventoryTo(headquarters0, STONE, 30);
 
         // Wait for the mill to get constructed and occupied
         Utils.waitForBuildingToBeConstructed(mill0);
@@ -2471,7 +2413,7 @@ public class TestMill {
            blocked in the headquarters
            */
        
-        headquarter0.blockDeliveryOfMaterial(MILLER);
+        headquarters0.blockDeliveryOfMaterial(MILLER);
 
         var worker = mill0.getWorker();
 
@@ -2484,7 +2426,7 @@ public class TestMill {
         assertEquals(worker.getPosition(), mill0.getFlag().getPosition());
         assertNotNull(worker.getTarget());
         assertNotEquals(worker.getTarget(), mill0.getPosition());
-        assertNotEquals(worker.getTarget(), headquarter0.getPosition());
+        assertNotEquals(worker.getTarget(), headquarters0.getPosition());
         assertFalse(worker.isDead());
 
         Utils.fastForwardUntilWorkerReachesPoint(worker, worker.getTarget());
@@ -2524,22 +2466,21 @@ public class TestMill {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(12, 6);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mill
         var point1 = new Point(7, 9);
         var mill0 = map.placeBuilding(new Mill(player0), point1);
 
-        // Place road to connect the mill with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, mill0.getFlag(), headquarter0.getFlag());
+        // Place road to connect the mill with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, mill0.getFlag(), headquarters0.getFlag());
 
-        Utils.adjustInventoryTo(headquarter0, PLANK, 30);
-        Utils.adjustInventoryTo(headquarter0, STONE, 30);
+        Utils.adjustInventoryTo(headquarters0, PLANK, 30);
+        Utils.adjustInventoryTo(headquarters0, STONE, 30);
 
         // Wait for the mill to get constructed
         Utils.waitForBuildingToBeConstructed(mill0);
@@ -2547,22 +2488,22 @@ public class TestMill {
         // Wait for a miller to start walking to the mill
         var miller = Utils.waitForWorkerOutsideBuilding(Miller.class, player0);
 
-        // Wait for the miller to go past the headquarter's flag
-        Utils.fastForwardUntilWorkerReachesPoint(miller, headquarter0.getFlag().getPosition());
+        // Wait for the miller to go past the headquarters's flag
+        Utils.fastForwardUntilWorkerReachesPoint(miller, headquarters0.getFlag().getPosition());
 
         map.stepTime();
 
         // Verify that the miller goes away and dies when the house has been torn down and storage is not possible
         assertEquals(miller.getTarget(), mill0.getPosition());
 
-        headquarter0.blockDeliveryOfMaterial(MILLER);
+        headquarters0.blockDeliveryOfMaterial(MILLER);
 
         mill0.tearDown();
 
         Utils.fastForwardUntilWorkerReachesPoint(miller, mill0.getFlag().getPosition());
 
         assertEquals(miller.getPosition(), mill0.getFlag().getPosition());
-        assertNotEquals(miller.getTarget(), headquarter0.getPosition());
+        assertNotEquals(miller.getTarget(), headquarters0.getPosition());
         assertFalse(miller.isInsideBuilding());
         assertNull(mill0.getWorker());
         assertNotNull(miller.getTarget());
@@ -2577,19 +2518,18 @@ public class TestMill {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(12, 6);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place mill
         var point1 = new Point(7, 9);
         var mill0 = map.placeBuilding(new Mill(player0), point1);
 
-        // Place road to connect the mill with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, mill0.getFlag(), headquarter0.getFlag());
+        // Place road to connect the mill with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, mill0.getFlag(), headquarters0.getFlag());
 
         // Wait for the mill to get constructed and populated
         Utils.waitForBuildingToBeConstructed(mill0);
@@ -2597,7 +2537,7 @@ public class TestMill {
         Utils.waitForNonMilitaryBuildingsToGetPopulated(mill0);
 
         // Fill the mill's flag
-        Utils.placeCargos(GOLD, 8, mill0.getFlag(), headquarter0);
+        Utils.placeCargos(GOLD, 8, mill0.getFlag(), headquarters0);
 
         // Remove the road
         map.removeRoad(road0);
@@ -2606,7 +2546,7 @@ public class TestMill {
         Utils.deliverCargo(mill0, WHEAT);
 
         // Wait for the miller to produce flour
-        Utils.verifyWorkerStaysAtHome(mill0.getWorker(), map);
+        Utils.verifyWorkerStaysAtHome(mill0.getWorker());
 
         assertEquals(mill0.getFlag().getStackedCargo().size(), 8);
 
@@ -2633,7 +2573,7 @@ public class TestMill {
         // Make the miller produce one more cargo and check that it can't be delivered
         Utils.deliverCargo(mill0, WHEAT);
 
-        Utils.verifyWorkerStaysAtHome(mill0.getWorker(), map);
+        Utils.verifyWorkerStaysAtHome(mill0.getWorker());
 
         // Verify that the miller can deliver when one of the cargos is removed
         Utils.retrieveOneCargo(mill0.getFlag());
@@ -2651,5 +2591,37 @@ public class TestMill {
         assertEquals(mill0.getFlag().getStackedCargo().size(), 8);
         assertEquals(mill0.getWorker().getTarget(), mill0.getPosition());
         assertNull(mill0.getWorker().getCargo());
+    }
+
+
+    @Test
+    public void testCannotEvacuateMill() throws InvalidUserActionException {
+
+        // Start new game with one player only
+        var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
+        var map = new GameMap(List.of(player0), 40, 41);
+
+        // Place headquarters
+        var point0 = new Point(12, 6);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
+
+        // Place mill
+        var point1 = new Point(7, 9);
+        var mill0 = map.placeBuilding(new Mill(player0), point1);
+
+        // Place road to connect the mill with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, mill0.getFlag(), headquarters0.getFlag());
+
+        // Wait for the mill to get constructed and populated
+        Utils.waitForBuildingToBeConstructed(mill0);
+
+        Utils.waitForNonMilitaryBuildingsToGetPopulated(mill0);
+
+        // Verify that the mill can't be evacuated
+        try {
+            mill0.evacuate();
+
+            fail();
+        } catch (InvalidUserActionException e) { }
     }
 }

@@ -733,7 +733,7 @@ public class TestHeadquarter {
         Utils.waitForRoadToGetAssignedCourier(road0);
 
         // Place a cask of beer to be delivered to the headquarters
-        var beerCargo = Utils.placeCargo(map, BEER, flag0, headquarter0);
+        var beerCargo = Utils.placeCargo(BEER, flag0, headquarter0);
 
         // Wait for the courier to pick up the beer and carry it to the headquarters
         Utils.fastForwardUntilWorkerCarriesCargo(road0.getCourier(), beerCargo);
@@ -786,7 +786,7 @@ public class TestHeadquarter {
         Utils.waitForRoadToGetAssignedCourier(road0);
 
         // Place a cask of beer to be delivered to the headquarters
-        var beerCargo = Utils.placeCargo(map, BEER, flag0, headquarter0);
+        var beerCargo = Utils.placeCargo(BEER, flag0, headquarter0);
 
         // Wait for the courier to pick up the beer and carry it to the headquarters
         Utils.fastForwardUntilWorkerCarriesCargo(road0.getCourier(), beerCargo);
@@ -1805,5 +1805,26 @@ public class TestHeadquarter {
         Utils.fastForward(500, map);
 
         assertFalse(barracks0.isOccupied());
+    }
+
+    @Test
+    public void testCannotEvacuateHeadquarters() throws InvalidUserActionException {
+
+        // Start single player game
+        var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
+        var map = new GameMap(List.of(player0), 15, 15);
+
+        // Place headquarters
+        var point0 = new Point(5, 5);
+        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+
+        // Verify that the headquarters can't be evacuated
+        assertTrue(headquarter0.getAmount(PRIVATE) > 0);
+
+        try {
+            headquarter0.evacuate();
+
+            fail();
+        } catch (InvalidUserActionException e) { }
     }
 }

@@ -192,7 +192,7 @@ public class TestExpedition {
         assertTrue(ship.isUnderConstruction());
 
         // Wait for the ship to get fully constructed
-        Utils.waitForShipToGetBuilt(map, ship);
+        Utils.waitForShipToGetBuilt(ship);
 
         assertTrue(ship.isReady());
         assertFalse(ship.isUnderConstruction());
@@ -225,7 +225,7 @@ public class TestExpedition {
         assertFalse(ship.isReadyToStartExpedition());
 
         // Wait for the ship to get to ready for the expedition
-        Utils.waitForShipToBeReadyForExpedition(ship, map);
+        Utils.waitForShipToBeReadyForExpedition(ship);
 
         // Verify that it's not possible to start an expedition in the wrong direction
         assertTrue(ship.isReadyToStartExpedition());
@@ -308,7 +308,7 @@ public class TestExpedition {
         assertTrue(ship.isUnderConstruction());
 
         // Wait for the ship to get fully constructed
-        Utils.waitForShipToGetBuilt(map, ship);
+        Utils.waitForShipToGetBuilt(ship);
 
         assertTrue(ship.isReady());
         assertFalse(ship.isUnderConstruction());
@@ -390,7 +390,7 @@ public class TestExpedition {
         assertTrue(ship.isUnderConstruction());
 
         // Wait for the ship to get fully constructed
-        Utils.waitForShipToGetBuilt(map, ship);
+        Utils.waitForShipToGetBuilt(ship);
 
         assertTrue(ship.isReady());
         assertFalse(ship.isUnderConstruction());
@@ -497,7 +497,7 @@ public class TestExpedition {
         assertTrue(ship.isUnderConstruction());
 
         // Wait for the ship to get fully constructed
-        Utils.waitForShipToGetBuilt(map, ship);
+        Utils.waitForShipToGetBuilt(ship);
 
         assertTrue(ship.isReady());
         assertFalse(ship.isUnderConstruction());
@@ -606,7 +606,7 @@ public class TestExpedition {
         assertTrue(ship.isUnderConstruction());
 
         // Wait for the ship to get fully constructed
-        Utils.waitForShipToGetBuilt(map, ship);
+        Utils.waitForShipToGetBuilt(ship);
 
         assertTrue(ship.isReady());
         assertFalse(ship.isUnderConstruction());
@@ -709,7 +709,7 @@ public class TestExpedition {
         assertTrue(ship.isUnderConstruction());
 
         // Wait for the ship to get fully constructed
-        Utils.waitForShipToGetBuilt(map, ship);
+        Utils.waitForShipToGetBuilt(ship);
 
         assertTrue(ship.isReady());
         assertFalse(ship.isUnderConstruction());
@@ -812,7 +812,7 @@ public class TestExpedition {
         assertTrue(ship.isUnderConstruction());
 
         // Wait for the ship to get fully constructed
-        Utils.waitForShipToGetBuilt(map, ship);
+        Utils.waitForShipToGetBuilt(ship);
 
         assertTrue(ship.isReady());
         assertFalse(ship.isUnderConstruction());
@@ -915,7 +915,7 @@ public class TestExpedition {
         assertTrue(ship.isUnderConstruction());
 
         // Wait for the ship to get fully constructed
-        Utils.waitForShipToGetBuilt(map, ship);
+        Utils.waitForShipToGetBuilt(ship);
 
         assertTrue(ship.isReady());
         assertFalse(ship.isUnderConstruction());
@@ -1024,7 +1024,7 @@ public class TestExpedition {
         assertTrue(ship.isUnderConstruction());
 
         // Wait for the ship to get fully constructed
-        Utils.waitForShipToGetBuilt(map, ship);
+        Utils.waitForShipToGetBuilt(ship);
 
         assertTrue(ship.isReady());
         assertFalse(ship.isUnderConstruction());
@@ -1133,7 +1133,7 @@ public class TestExpedition {
         assertTrue(ship.isUnderConstruction());
 
         // Wait for the ship to get fully constructed
-        Utils.waitForShipToGetBuilt(map, ship);
+        Utils.waitForShipToGetBuilt(ship);
 
         assertTrue(ship.isReady());
         assertFalse(ship.isUnderConstruction());
@@ -1242,7 +1242,7 @@ public class TestExpedition {
         assertTrue(ship.isUnderConstruction());
 
         // Wait for the ship to get fully constructed
-        Utils.waitForShipToGetBuilt(map, ship);
+        Utils.waitForShipToGetBuilt(ship);
 
         assertTrue(ship.isReady());
         assertFalse(ship.isUnderConstruction());
@@ -1377,7 +1377,7 @@ public class TestExpedition {
         assertTrue(ship.isUnderConstruction());
 
         // Wait for the ship to get fully constructed
-        Utils.waitForShipToGetBuilt(map, ship);
+        Utils.waitForShipToGetBuilt(ship);
 
         assertTrue(ship.isReady());
         assertFalse(ship.isUnderConstruction());
@@ -1490,7 +1490,7 @@ public class TestExpedition {
         assertTrue(ship.isUnderConstruction());
 
         // Wait for the ship to get fully constructed
-        Utils.waitForShipToGetBuilt(map, ship);
+        Utils.waitForShipToGetBuilt(ship);
 
         assertTrue(ship.isReady());
         assertFalse(ship.isUnderConstruction());
@@ -1695,7 +1695,7 @@ public class TestExpedition {
         assertTrue(ship.isUnderConstruction());
 
         // Wait for the ship to get fully constructed
-        Utils.waitForShipToGetBuilt(map, ship);
+        Utils.waitForShipToGetBuilt(ship);
 
         assertTrue(ship.isReady());
         assertFalse(ship.isUnderConstruction());
@@ -1904,13 +1904,13 @@ public class TestExpedition {
         assertTrue(ship.isUnderConstruction());
 
         // Wait for the ship to get fully constructed
-        Utils.waitForShipToGetBuilt(map, ship);
+        Utils.waitForShipToGetBuilt(ship);
 
         assertTrue(ship.isReady());
         assertFalse(ship.isUnderConstruction());
 
         // Let the shipyard build a second ship
-        Utils.waitForNumberItems(map.getShips(), 2, map);
+        Utils.waitForNumberItems(map.getShips(), 2);
 
         // Wait for the second ship to get constructed
         assertTrue(map.getShips().get(0).isReady());
@@ -1918,7 +1918,7 @@ public class TestExpedition {
 
         var ship1 = map.getShips().get(1);
 
-        Utils.waitForShipToGetBuilt(map, ship1);
+        Utils.waitForShipToGetBuilt(ship1);
 
         // Stop production of ships
         shipyard.stopProduction();
@@ -2066,13 +2066,13 @@ public class TestExpedition {
         assertTrue(ship.isUnderConstruction());
 
         // Wait for the ship to get fully constructed
-        Utils.waitForShipToGetBuilt(map, ship);
+        Utils.waitForShipToGetBuilt(ship);
 
         assertTrue(ship.isReady());
         assertFalse(ship.isUnderConstruction());
 
         // Let the shipyard build a second ship
-        Utils.waitForNumberItems(map.getShips(), 2, map);
+        Utils.waitForNumberItems(map.getShips(), 2);
 
         // Wait for the second ship to get constructed
         assertTrue(map.getShips().get(0).isReady());
@@ -2080,7 +2080,7 @@ public class TestExpedition {
 
         var ship1 = map.getShips().get(1);
 
-        Utils.waitForShipToGetBuilt(map, ship1);
+        Utils.waitForShipToGetBuilt(ship1);
 
         // Stop production of ships
         shipyard.stopProduction();

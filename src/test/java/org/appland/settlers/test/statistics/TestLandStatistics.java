@@ -175,7 +175,7 @@ public class TestLandStatistics {
         assertEquals(defender.getPosition(), attacker.getPosition());
 
         // Wait for the general to beat the private
-        Utils.waitForFightToStart(map, attacker, defender);
+        Utils.waitForFightToStart(attacker, defender);
 
         Utils.waitForSoldierToWinFight(attacker);
 
@@ -277,7 +277,7 @@ public class TestLandStatistics {
         assertEquals(defender.getPosition(), attacker.getPosition());
 
         // Wait for the general to beat the private
-        Utils.waitForFightToStart(map, attacker, defender);
+        Utils.waitForFightToStart(attacker, defender);
 
         Utils.waitForSoldierToWinFight(attacker);
 

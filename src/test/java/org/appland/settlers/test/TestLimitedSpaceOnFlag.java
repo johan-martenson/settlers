@@ -90,7 +90,7 @@ public class TestLimitedSpaceOnFlag {
         var road1 = map.placeAutoSelectedRoad(player0, flag1, headquarter0.getFlag());
 
         // Wait for both roads to get their couriers assigned and standing idle
-        var couriers = Utils.waitForRoadsToGetAssignedCouriers(map, road0, road1);
+        var couriers = Utils.waitForRoadsToGetAssignedCouriers(road0, road1);
 
         Utils.waitForCouriersToBeIdle(couriers);
 
@@ -98,7 +98,7 @@ public class TestLimitedSpaceOnFlag {
         Utils.placeCargos(WATER, 8, flag1, headquarter0);
 
         // Place two cargos on the other flag
-        Utils.placeCargo(map, IRON, flag0, headquarter0);
+        Utils.placeCargo(IRON, flag0, headquarter0);
 
         map.stepTime();
 
@@ -159,7 +159,7 @@ public class TestLimitedSpaceOnFlag {
         var road1 = map.placeAutoSelectedRoad(player0, flag1, headquarter0.getFlag());
 
         // Wait for both roads to get their couriers assigned and standing idle
-        var couriers = Utils.waitForRoadsToGetAssignedCouriers(map, road0, road1);
+        var couriers = Utils.waitForRoadsToGetAssignedCouriers(road0, road1);
 
         Utils.waitForCouriersToBeIdle(couriers);
 
@@ -167,7 +167,7 @@ public class TestLimitedSpaceOnFlag {
         Utils.placeCargos(WATER, 8, flag1, headquarter0);
 
         // Place two cargos on the other flag
-        Utils.placeCargo(map, IRON, flag0, headquarter0);
+        Utils.placeCargo(IRON, flag0, headquarter0);
 
         map.stepTime();
 
@@ -250,7 +250,7 @@ public class TestLimitedSpaceOnFlag {
         var road2 = map.placeAutoSelectedRoad(player0, flag1, headquarter0.getFlag());
 
         // Wait for both roads to get their couriers assigned and standing idle
-        var couriers = Utils.waitForRoadsToGetAssignedCouriers(map, road0, road1, road2);
+        var couriers = Utils.waitForRoadsToGetAssignedCouriers(road0, road1, road2);
 
         Utils.waitForCouriersToBeIdle(couriers);
 
@@ -258,8 +258,8 @@ public class TestLimitedSpaceOnFlag {
         Utils.placeCargos(WATER, 7, flag1, headquarter0);
 
         // Place cargos on the other flags for the short roads
-        Utils.placeCargo(map, IRON, flag0, headquarter0);
-        Utils.placeCargo(map, COAL, flag2, headquarter0);
+        Utils.placeCargo(IRON, flag0, headquarter0);
+        Utils.placeCargo(COAL, flag2, headquarter0);
 
         map.stepTime();
 
@@ -359,7 +359,7 @@ public class TestLimitedSpaceOnFlag {
         var road2 = map.placeAutoSelectedRoad(player0, flag1, headquarter0.getFlag());
 
         // Wait for both roads to get their couriers assigned and standing idle
-        var couriers = Utils.waitForRoadsToGetAssignedCouriers(map, road0, road1, road2);
+        var couriers = Utils.waitForRoadsToGetAssignedCouriers(road0, road1, road2);
 
         Utils.waitForCouriersToBeIdle(couriers);
 
@@ -367,8 +367,8 @@ public class TestLimitedSpaceOnFlag {
         Utils.placeCargos(WATER, 8, flag1, headquarter0);
 
         // Place cargos on the other flags for the short roads
-        Utils.placeCargo(map, IRON, flag0, headquarter0);
-        Utils.placeCargo(map, COAL, flag2, headquarter0);
+        Utils.placeCargo(IRON, flag0, headquarter0);
+        Utils.placeCargo(COAL, flag2, headquarter0);
 
         map.stepTime();
 
@@ -489,7 +489,7 @@ public class TestLimitedSpaceOnFlag {
         var road2 = map.placeAutoSelectedRoad(player0, flag1, headquarter0.getFlag());
 
         // Wait for both roads to get their couriers assigned and standing idle
-        var couriers = Utils.waitForRoadsToGetAssignedCouriers(map, road0, road1, road2);
+        var couriers = Utils.waitForRoadsToGetAssignedCouriers(road0, road1, road2);
 
         Utils.waitForCouriersToBeIdle(couriers);
 
@@ -497,8 +497,8 @@ public class TestLimitedSpaceOnFlag {
         Utils.placeCargos(WATER, 8, flag1, headquarter0);
 
         // Place cargos on the other flags for the short roads
-        Utils.placeCargo(map, IRON, flag0, headquarter0);
-        Utils.placeCargo(map, COAL, flag2, headquarter0);
+        Utils.placeCargo(IRON, flag0, headquarter0);
+        Utils.placeCargo(COAL, flag2, headquarter0);
 
         map.stepTime();
 
@@ -693,7 +693,7 @@ public class TestLimitedSpaceOnFlag {
         assertEquals(courier.getPosition(), flag0.getPosition().left());
 
         // Wait for a cargo to be put on the headquarter flag for delivery to the mill
-        Utils.waitForFlagToHaveCargoWaiting(map, headquarter.getFlag());
+        Utils.waitForFlagToHaveCargoWaiting(headquarter.getFlag());
 
         // Place a second road to it possible to deliver cargos to the mill
         var road3 = map.placeAutoSelectedRoad(player0, headquarter.getFlag(), mill.getFlag());

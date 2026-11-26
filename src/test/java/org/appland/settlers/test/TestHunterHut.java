@@ -700,7 +700,7 @@ public class TestHunterHut {
         var animal = Utils.waitForWildAnimalCloseToPoint(hunterHut.getPosition(), map);
 
         // Wait for the hunter to reach the wild animal
-        Utils.waitForActorsToGetClose(hunter, animal, 2, map);
+        Utils.waitForActorsToGetClose(hunter, animal, 2);
 
         // Wait for the hunter to kill the wild animal
         Utils.fastForward(6, map);
@@ -773,7 +773,7 @@ public class TestHunterHut {
         var animal = Utils.waitForWildAnimalCloseToPoint(hunterHut.getPosition(), map);
 
         // Wait for the hunter to reach the wild animal
-        Utils.waitForActorsToGetClose(hunter, animal, 2, map);
+        Utils.waitForActorsToGetClose(hunter, animal, 2);
 
         // Wait for the hunter to kill the wild animal
         Utils.fastForward(6, map);
@@ -800,7 +800,7 @@ public class TestHunterHut {
         assertTrue(hunterHut.isWorking());
         assertNotNull(hunter.getCargo());
 
-        Utils.waitForWorkerToStopWalking(hunter, map);
+        Utils.waitForWorkerToStopWalking(hunter);
 
         var point = hunter.getPosition();
 
@@ -895,7 +895,7 @@ public class TestHunterHut {
         assertTrue(hunterHut.isWorking());
         assertNotNull(hunter.getCargo());
 
-        Utils.waitForWorkerToStopWalking(hunter, map);
+        Utils.waitForWorkerToStopWalking(hunter);
 
         var point = hunter.getPosition();
 
@@ -953,7 +953,7 @@ public class TestHunterHut {
         Utils.waitForBuildingToHaveProductivity(hunterHut, 100);
 
         // Wait for the hunter to be inside the hunter hut
-        Utils.waitForWorkerToBeInside(hunter, map);
+        Utils.waitForWorkerToBeInside(hunter);
 
         // Fill the flag with cargos and make sure they don't get removed
         Utils.deliverCargos(hunterHut.getFlag(), FLOUR, 8);
@@ -2464,7 +2464,7 @@ public class TestHunterHut {
         assertEquals(hunterHut0.getWorker(), hunter0);
 
         // Verify that the worker goes to the storage when the var hut is torn down
-        Utils.waitForWorkerToBeInside(hunter0, map);
+        Utils.waitForWorkerToBeInside(hunter0);
 
         headquarter0.blockDeliveryOfMaterial(HUNTER);
 
@@ -2478,7 +2478,7 @@ public class TestHunterHut {
 
         assertEquals(hunter0.getTarget(), storehouse.getPosition());
 
-        Utils.verifyWorkerWalksToTargetOnRoads(map, hunter0, storehouse.getPosition());
+        Utils.verifyWorkerWalksToTargetOnRoads(hunter0, storehouse.getPosition());
 
         assertFalse(map.getWorkers().contains(hunter0));
     }
@@ -2528,7 +2528,7 @@ public class TestHunterHut {
         assertEquals(hunterHut0.getWorker(), hunter0);
 
         // Verify that the worker goes to the storage off-road when the var hut is torn down
-        Utils.waitForWorkerToBeInside(hunter0, map);
+        Utils.waitForWorkerToBeInside(hunter0);
 
         headquarter0.blockDeliveryOfMaterial(HUNTER);
 
@@ -2746,5 +2746,37 @@ public class TestHunterHut {
         Utils.fastForwardUntilWorkerReachesPoint(hunter, hunter.getTarget());
 
         assertTrue(hunter.isDead());
+    }
+
+
+    @Test
+    public void testCannotEvacuateHunterHut() throws Exception {
+
+        // Start new game
+        var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
+        var map = new GameMap(List.of(player0), 20, 21);
+
+        // Place headquarter
+        var point0 = new Point(15, 9);
+        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+
+        // Place var hut
+        var point1 = new Point(10, 4);
+        var hunterHut = map.placeBuilding(new HunterHut(player0), point1);
+
+        // Connect the hut with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, hunterHut.getFlag(), headquarter.getFlag());
+
+        // Wait for the hunter hut to get constructed and occupied
+        Utils.waitForBuildingToBeConstructed(hunterHut);
+
+        var hunter = (Hunter) Utils.waitForNonMilitaryBuildingToGetPopulated(hunterHut);
+
+        // Verify that it's not possible to evacuate the hunter hut
+        try {
+            hunterHut.evacuate();
+
+            fail();
+        } catch (InvalidUserActionException e) { }
     }
 }

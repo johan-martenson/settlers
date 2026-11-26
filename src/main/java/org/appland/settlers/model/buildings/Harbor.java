@@ -3,6 +3,7 @@ package org.appland.settlers.model.buildings;
 import org.appland.settlers.model.BorderChangeCause;
 import org.appland.settlers.model.Cargo;
 import org.appland.settlers.model.GameUtils;
+import org.appland.settlers.model.InvalidUserActionException;
 import org.appland.settlers.model.Material;
 import org.appland.settlers.model.Player;
 import org.appland.settlers.model.actors.Ship;
@@ -295,5 +296,10 @@ public class Harbor extends Storehouse {
     @Override
     public String toString() {
         return "Harbor at %s (%s, %s)".formatted(position, state, expeditionState);
+    }
+
+    @Override
+    public void evacuate() throws InvalidUserActionException {
+        throw new InvalidUserActionException("Can't evacuate harbor.");
     }
 }

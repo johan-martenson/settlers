@@ -1334,7 +1334,7 @@ public class TestGameMonitoringWhenDiscovering {
         assertEquals(defender.getPosition(), attacker.getPosition());
 
         // Verify that the soldiers are fighting
-        Utils.waitForFightToStart(map, attacker, defender);
+        Utils.waitForFightToStart(attacker, defender);
 
         // Set up monitoring subscription for the player
         var monitor = new Utils.GameViewMonitor();

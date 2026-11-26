@@ -75,7 +75,7 @@ public class TestGeologist {
         map.removeRoad(road1);
 
         // Verify that the geologist goes back to the headquarters when it's done
-        Utils.waitForWorkerToHaveTarget(map, geologist, headquarter0.getPosition());
+        Utils.waitForWorkerToHaveTarget(geologist, headquarter0.getPosition());
 
         assertEquals(geologist.getTarget(), headquarter0.getPosition());
 
@@ -1893,6 +1893,6 @@ public class TestGeologist {
         map.removeRoad(road0);
 
         // Verify that the geologist walks offroad back to the headquarters
-        Utils.verifyWorkerWalksToTarget(map, geologist, headquarter0.getPosition());
+        Utils.verifyWorkerWalksToTarget(geologist, headquarter0.getPosition());
     }
 }

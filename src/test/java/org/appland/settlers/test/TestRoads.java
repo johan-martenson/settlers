@@ -1366,7 +1366,7 @@ public class TestRoads {
         assertTrue(courier.isAt(middlePoint2));
 
         // Make the courier pick up a cargo and start walking to deliver it
-        var cargo = Utils.placeCargo(map, BEER, flag0, headquarter);
+        var cargo = Utils.placeCargo(BEER, flag0, headquarter);
 
         map.stepTime();
 
@@ -2212,7 +2212,7 @@ public class TestRoads {
 
         // Deliver 99 cargo and verify that the road does not become a main road
         for (int i = 0; i < 99; i++) {
-            var cargo = Utils.placeCargo(map, COIN, flag0, headquarter0);
+            var cargo = Utils.placeCargo(COIN, flag0, headquarter0);
 
             // Wait for the courier to pick up the cargo
             assertNull(courier.getCargo());
@@ -2280,7 +2280,7 @@ public class TestRoads {
 
         // Deliver 99 cargo and verify that the road does not become a main road
         for (int i = 0; i < 99; i++) {
-            var cargo = Utils.placeCargo(map, COIN, flag1, headquarter0);
+            var cargo = Utils.placeCargo(COIN, flag1, headquarter0);
 
             // Wait for the courier to pick up the cargo
             assertNull(courier1.getCargo());
@@ -2522,7 +2522,7 @@ public class TestRoads {
 
         // Deliver 99 cargo and verify that the road does not become a main road
         for (int i = 0; i < 99; i++) {
-            var cargo = Utils.placeCargo(map, COIN, flag1, headquarter0);
+            var cargo = Utils.placeCargo(COIN, flag1, headquarter0);
 
             // Wait for the courier to pick up the cargo
             assertNull(courier1.getCargo());
@@ -2626,7 +2626,7 @@ public class TestRoads {
         assertTrue(road1.getLength() < road0.getLength());
         assertTrue(road1.getLength() < road2.getLength());
 
-        Utils.waitForRoadToGetPromoted(road1, map);
+        Utils.waitForRoadToGetPromoted(road1);
 
         assertFalse(road0.isMainRoad());
         assertTrue(road1.isMainRoad());

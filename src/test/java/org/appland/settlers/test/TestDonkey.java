@@ -1409,7 +1409,7 @@ public class TestDonkey {
         // Wait for the donkey to become idle
         var donkey = Utils.waitForWorkerOutsideBuilding(Donkey.class, player0);
 
-        Utils.waitForCourierToBeIdle(donkey, map);
+        Utils.waitForCourierToBeIdle(donkey);
 
         // Verify that the donkey doesn't do any special actions when it's idle (unlike couriers)
         for (int i = 0; i < 5000; i++) {

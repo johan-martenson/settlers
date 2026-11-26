@@ -18,11 +18,10 @@ import org.appland.settlers.model.buildings.Metalworks;
 import org.appland.settlers.model.buildings.Storehouse;
 import org.junit.Test;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.HashSet;
-import java.util.LinkedList;
+import java.util.List;
 import java.util.Set;
 
 import static org.appland.settlers.model.Material.*;
@@ -51,26 +50,25 @@ public class TestMetalworks {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place metalworks
         var point1 = new Point(6, 12);
         var metalworks0 = map.placeBuilding(new Metalworks(player0), point1);
 
         // Connect the metalworks with the headquarters
-        var road0 = map.placeAutoSelectedRoad(player0, metalworks0.getFlag(), headquarter0.getFlag());
+        var road0 = map.placeAutoSelectedRoad(player0, metalworks0.getFlag(), headquarters0.getFlag());
 
         // Make sure the headquarters has enough resources
-        Utils.adjustInventoryTo(headquarter0, PLANK, 20);
-        Utils.adjustInventoryTo(headquarter0, STONE, 20);
-        Utils.adjustInventoryTo(headquarter0, IRON_BAR, 20);
-        Utils.adjustInventoryTo(headquarter0, PLANK, 20);
-        Utils.adjustInventoryTo(headquarter0, METALWORKER, 20);
+        Utils.adjustInventoryTo(headquarters0, PLANK, 20);
+        Utils.adjustInventoryTo(headquarters0, STONE, 20);
+        Utils.adjustInventoryTo(headquarters0, IRON_BAR, 20);
+        Utils.adjustInventoryTo(headquarters0, PLANK, 20);
+        Utils.adjustInventoryTo(headquarters0, METALWORKER, 20);
 
         // Wait for the metalworks to get constructed and occupied
         Utils.waitForBuildingToBeConstructed(metalworks0);
@@ -103,12 +101,11 @@ public class TestMetalworks {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place metalworks
         var point1 = new Point(6, 12);
@@ -141,12 +138,11 @@ public class TestMetalworks {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place metalworks
         var point1 = new Point(6, 12);
@@ -178,12 +174,11 @@ public class TestMetalworks {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place metalworks
         var point1 = new Point(6, 12);
@@ -215,12 +210,11 @@ public class TestMetalworks {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place metalworks
         var point1 = new Point(7, 9);
@@ -238,9 +232,9 @@ public class TestMetalworks {
     @Test
     public void testHeadquarterHasOneMetalworkerAtStart() {
         var player = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var headquarter = new Headquarter(player);
+        var headquarters = new Headquarter(player);
 
-        assertEquals(headquarter.getAmount(METALWORKER), 1);
+        assertEquals(headquarters.getAmount(METALWORKER), 1);
     }
 
     @Test
@@ -248,26 +242,25 @@ public class TestMetalworks {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place metalworks
         var point1 = new Point(7, 9);
         var metalworks = map.placeBuilding(new Metalworks(player0), point1);
 
-        // Place a road between the headquarter and the metalworks
-        var road0 = map.placeAutoSelectedRoad(player0, metalworks.getFlag(), headquarter.getFlag());
+        // Place a road between the headquarters and the metalworks
+        var road0 = map.placeAutoSelectedRoad(player0, metalworks.getFlag(), headquarters.getFlag());
 
         // Finish construction of the metalworks
         Utils.constructHouse(metalworks);
 
         assertTrue(metalworks.needsWorker());
 
-        // Verify that a metalworks worker leaves the headquarter
+        // Verify that a metalworks worker leaves the headquarters
         var metalworker0 = Utils.waitForWorkerOutsideBuilding(Metalworker.class, player0);
 
         assertTrue(map.getWorkers().contains(metalworker0));
@@ -288,26 +281,25 @@ public class TestMetalworks {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place metalworks
         var point1 = new Point(7, 9);
         var metalworks = map.placeBuilding(new Metalworks(player0), point1);
 
-        // Place a road between the headquarter and the metalworks
-        var road0 = map.placeAutoSelectedRoad(player0, metalworks.getFlag(), headquarter.getFlag());
+        // Place a road between the headquarters and the metalworks
+        var road0 = map.placeAutoSelectedRoad(player0, metalworks.getFlag(), headquarters.getFlag());
 
         // Finish construction of the metalworks
         Utils.constructHouse(metalworks);
 
         assertTrue(metalworks.needsWorker());
 
-        // Verify that a metalworks worker leaves the headquarter
+        // Verify that a metalworks worker leaves the headquarters
         var metalworker0 = Utils.waitForWorkerOutsideBuilding(Metalworker.class, player0);
 
         assertTrue(map.getWorkers().contains(metalworker0));
@@ -322,12 +314,11 @@ public class TestMetalworks {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place metalworks
         var point3 = new Point(7, 9);
@@ -361,12 +352,11 @@ public class TestMetalworks {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place metalworks
         var point3 = new Point(7, 9);
@@ -387,12 +377,11 @@ public class TestMetalworks {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place metalworks
         var point3 = new Point(7, 9);
@@ -478,19 +467,18 @@ public class TestMetalworks {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place metalworks
         var point3 = new Point(7, 9);
         var metalworks = map.placeBuilding(new Metalworks(player0), point3);
 
-        // Place a road between the headquarter and the metalworks
-        var road0 = map.placeAutoSelectedRoad(player0, metalworks.getFlag(), headquarter.getFlag());
+        // Place a road between the headquarters and the metalworks
+        var road0 = map.placeAutoSelectedRoad(player0, metalworks.getFlag(), headquarters.getFlag());
 
         // Finish construction of the metalworks
         Utils.constructHouse(metalworks);
@@ -532,22 +520,21 @@ public class TestMetalworks {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point3 = new Point(6, 4);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point3);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point3);
 
         // Adjust the inventory
-        Utils.clearInventory(headquarter, PLANK, STONE, IRON_BAR);
+        Utils.clearInventory(headquarters, PLANK, STONE, IRON_BAR);
 
         // Place storehouse
         var point4 = new Point(10, 4);
         var storehouse = map.placeBuilding(new Storehouse(player0), point4);
 
         // Connect the storehouse to the headquarters
-        var road2 = map.placeAutoSelectedRoad(player0, storehouse.getFlag(), headquarter.getFlag());
+        var road2 = map.placeAutoSelectedRoad(player0, storehouse.getFlag(), headquarters.getFlag());
 
         // Place the metalworks
         var point1 = new Point(14, 4);
@@ -579,9 +566,9 @@ public class TestMetalworks {
         Utils.fastForwardUntilWorkerCarriesCargo(road0.getCourier());
 
         // Verify that the courier delivers the cargo to the storehouse's flag so that it can continue to the headquarters
-        Utils.adjustInventoryTo(headquarter, tool, 0);
+        Utils.adjustInventoryTo(headquarters, tool, 0);
 
-        assertEquals(headquarter.getAmount(tool), 0);
+        assertEquals(headquarters.getAmount(tool), 0);
         assertEquals(metalworks.getAmount(tool), 0);
         assertFalse(storehouse.needsMaterial(tool));
         assertTrue(storehouse.isUnderConstruction());
@@ -598,12 +585,11 @@ public class TestMetalworks {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place metalworks
         var point3 = new Point(7, 9);
@@ -636,12 +622,11 @@ public class TestMetalworks {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place metalworks
         var point3 = new Point(7, 9);
@@ -679,12 +664,11 @@ public class TestMetalworks {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place metalworks
         var point3 = new Point(7, 9);
@@ -711,12 +695,11 @@ public class TestMetalworks {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place metalworks
         var point3 = new Point(7, 9);
@@ -743,19 +726,18 @@ public class TestMetalworks {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place metalworks
         var point3 = new Point(7, 9);
         var metalworks = map.placeBuilding(new Metalworks(player0), point3);
 
-        // Place a road between the headquarter and the metalworks
-        var road0 = map.placeAutoSelectedRoad(player0, metalworks.getFlag(), headquarter.getFlag());
+        // Place a road between the headquarters and the metalworks
+        var road0 = map.placeAutoSelectedRoad(player0, metalworks.getFlag(), headquarters.getFlag());
 
         // Finish construction of the metalworks
         Utils.constructHouse(metalworks);
@@ -810,19 +792,18 @@ public class TestMetalworks {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place metalworks
         var point3 = new Point(7, 9);
         var metalworks = map.placeBuilding(new Metalworks(player0), point3);
 
-        // Place a road between the headquarter and the metalworks
-        var road0 = map.placeAutoSelectedRoad(player0, metalworks.getFlag(), headquarter.getFlag());
+        // Place a road between the headquarters and the metalworks
+        var road0 = map.placeAutoSelectedRoad(player0, metalworks.getFlag(), headquarters.getFlag());
 
         // Finish construction of the metalworks
         Utils.constructHouse(metalworks);
@@ -892,19 +873,18 @@ public class TestMetalworks {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place metalworks
         var point3 = new Point(7, 9);
         var metalworks = map.placeBuilding(new Metalworks(player0), point3);
 
-        // Place a road between the headquarter and the metalworks
-        var road0 = map.placeAutoSelectedRoad(player0, metalworks.getFlag(), headquarter.getFlag());
+        // Place a road between the headquarters and the metalworks
+        var road0 = map.placeAutoSelectedRoad(player0, metalworks.getFlag(), headquarters.getFlag());
 
         // Finish construction of the metalworks
         Utils.constructHouse(metalworks);
@@ -940,19 +920,18 @@ public class TestMetalworks {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place metalworks
         var point3 = new Point(7, 9);
         var metalworks = map.placeBuilding(new Metalworks(player0), point3);
 
-        // Place a road between the headquarter and the metalworks
-        var road0 = map.placeAutoSelectedRoad(player0, metalworks.getFlag(), headquarter.getFlag());
+        // Place a road between the headquarters and the metalworks
+        var road0 = map.placeAutoSelectedRoad(player0, metalworks.getFlag(), headquarters.getFlag());
 
         // Finish construction of the metalworks
         Utils.constructHouse(metalworks);
@@ -1025,19 +1004,18 @@ public class TestMetalworks {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place metalworks
         var point3 = new Point(7, 9);
         var metalworks = map.placeBuilding(new Metalworks(player0), point3);
 
-        // Place a road between the headquarter and the metalworks
-        var road0 = map.placeAutoSelectedRoad(player0, metalworks.getFlag(), headquarter.getFlag());
+        // Place a road between the headquarters and the metalworks
+        var road0 = map.placeAutoSelectedRoad(player0, metalworks.getFlag(), headquarters.getFlag());
 
         // Finish construction of the metalworks
         Utils.constructHouse(metalworks);
@@ -1057,19 +1035,18 @@ public class TestMetalworks {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place metalworks
         var point3 = new Point(7, 9);
         var metalworks = map.placeBuilding(new Metalworks(player0), point3);
 
-        // Place a road between the headquarter and the metalworks
-        var road0 = map.placeAutoSelectedRoad(player0, metalworks.getFlag(), headquarter.getFlag());
+        // Place a road between the headquarters and the metalworks
+        var road0 = map.placeAutoSelectedRoad(player0, metalworks.getFlag(), headquarters.getFlag());
 
         // Finish construction of the metalworks
         Utils.constructHouse(metalworks);
@@ -1089,19 +1066,18 @@ public class TestMetalworks {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place metalworks
         var point3 = new Point(7, 9);
         var metalworks = map.placeBuilding(new Metalworks(player0), point3);
 
-        // Place a road between the headquarter and the metalworks
-        var road0 = map.placeAutoSelectedRoad(player0, metalworks.getFlag(), headquarter.getFlag());
+        // Place a road between the headquarters and the metalworks
+        var road0 = map.placeAutoSelectedRoad(player0, metalworks.getFlag(), headquarters.getFlag());
 
         // Finish construction of the metalworks
         Utils.constructHouse(metalworks);
@@ -1119,19 +1095,18 @@ public class TestMetalworks {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place metalworks
         var point3 = new Point(7, 9);
         var metalworks = map.placeBuilding(new Metalworks(player0), point3);
 
-        // Place a road between the headquarter and the metalworks
-        var road0 = map.placeAutoSelectedRoad(player0, metalworks.getFlag(), headquarter.getFlag());
+        // Place a road between the headquarters and the metalworks
+        var road0 = map.placeAutoSelectedRoad(player0, metalworks.getFlag(), headquarters.getFlag());
 
         // Finish construction of the metalworks
         Utils.constructHouse(metalworks);
@@ -1157,12 +1132,11 @@ public class TestMetalworks {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place metalworks
         var point26 = new Point(8, 8);
@@ -1229,12 +1203,11 @@ public class TestMetalworks {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place metalworks
         var point26 = new Point(8, 8);
@@ -1284,20 +1257,20 @@ public class TestMetalworks {
 
         assertEquals(cargo.getPosition(), metalworks0.getFlag().getPosition());
 
-        // Remove all planks and iron bars from the headquarter
-        Utils.adjustInventoryTo(headquarter0, PLANK, 0);
-        Utils.adjustInventoryTo(headquarter0, IRON_BAR, 0);
+        // Remove all planks and iron bars from the headquarters
+        Utils.adjustInventoryTo(headquarters0, PLANK, 0);
+        Utils.adjustInventoryTo(headquarters0, IRON_BAR, 0);
 
-        // Connect the metalworks with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), metalworks0.getFlag());
+        // Connect the metalworks with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, headquarters0.getFlag(), metalworks0.getFlag());
 
         // Assign a courier to the road
         var courier = new Courier(player0, map);
-        map.placeWorker(courier, headquarter0.getFlag());
+        map.placeWorker(courier, headquarters0.getFlag());
         courier.assignToRoad(road0);
 
         // Wait for the courier to reach the idle point of the road
-        assertNotEquals(courier.getTarget(), headquarter0.getFlag().getPosition());
+        assertNotEquals(courier.getTarget(), headquarters0.getFlag().getPosition());
         assertNotEquals(courier.getTarget(), metalworks0.getFlag().getPosition());
         assertTrue(road0.getWayPoints().contains(courier.getTarget()));
 
@@ -1314,18 +1287,18 @@ public class TestMetalworks {
         assertNotNull(courier.getCargo());
         assertEquals(courier.getCargo(), cargo);
 
-        // Verify that the courier delivers the cargo to the headquarter
-        assertEquals(courier.getTarget(), headquarter0.getPosition());
+        // Verify that the courier delivers the cargo to the headquarters
+        assertEquals(courier.getTarget(), headquarters0.getPosition());
 
         var toolType = courier.getCargo().getMaterial();
 
-        var amount = headquarter0.getAmount(toolType);
+        var amount = headquarters0.getAmount(toolType);
 
-        Utils.fastForwardUntilWorkerReachesPoint(courier, headquarter0.getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(courier, headquarters0.getPosition());
 
-        // Verify that the courier has delivered the cargo to the headquarter
+        // Verify that the courier has delivered the cargo to the headquarters
         assertNull(courier.getCargo());
-        assertEquals(headquarter0.getAmount(toolType), amount + 1);
+        assertEquals(headquarters0.getAmount(toolType), amount + 1);
     }
 
     @Test
@@ -1333,12 +1306,11 @@ public class TestMetalworks {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place metalworks
         var point26 = new Point(8, 8);
@@ -1358,16 +1330,16 @@ public class TestMetalworks {
 
         metalworks0.tearDown();
 
-        // Verify that the worker leaves the building and goes back to the headquarter
+        // Verify that the worker leaves the building and goes back to the headquarters
         assertFalse(worker.isInsideBuilding());
-        assertEquals(worker.getTarget(), headquarter0.getPosition());
+        assertEquals(worker.getTarget(), headquarters0.getPosition());
 
-        var amount = headquarter0.getAmount(METALWORKER);
+        var amount = headquarters0.getAmount(METALWORKER);
 
-        Utils.fastForwardUntilWorkerReachesPoint(worker, headquarter0.getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(worker, headquarters0.getPosition());
 
-        // Verify that the metalworker is stored correctly in the headquarter
-        assertEquals(headquarter0.getAmount(METALWORKER), amount + 1);
+        // Verify that the metalworker is stored correctly in the headquarters
+        assertEquals(headquarters0.getAmount(METALWORKER), amount + 1);
     }
 
     @Test
@@ -1375,19 +1347,18 @@ public class TestMetalworks {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place metalworks
         var point26 = new Point(8, 8);
         var metalworks0 = map.placeBuilding(new Metalworks(player0), point26);
 
-        // Connect the metalworks with the headquarter
-        map.placeAutoSelectedRoad(player0, metalworks0.getFlag(), headquarter0.getFlag());
+        // Connect the metalworks with the headquarters
+        map.placeAutoSelectedRoad(player0, metalworks0.getFlag(), headquarters0.getFlag());
 
         // Finish construction of the metalworks
         Utils.constructHouse(metalworks0);
@@ -1403,9 +1374,9 @@ public class TestMetalworks {
 
         metalworks0.tearDown();
 
-        // Verify that the worker leaves the building and goes back to the headquarter
+        // Verify that the worker leaves the building and goes back to the headquarters
         assertFalse(worker.isInsideBuilding());
-        assertEquals(worker.getTarget(), headquarter0.getPosition());
+        assertEquals(worker.getTarget(), headquarters0.getPosition());
 
         // Verify that the worker plans to use the roads
         var firstStep = true;
@@ -1424,19 +1395,18 @@ public class TestMetalworks {
 
         // Create game map
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place metalworks
         var point1 = new Point(12, 8);
         var metalworks0 = map.placeBuilding(new Metalworks(player0), point1);
 
-        // Connect the metalworks and the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, metalworks0.getFlag(), headquarter.getFlag());
+        // Connect the metalworks and the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, metalworks0.getFlag(), headquarters.getFlag());
 
         // Finish the metalworks
         Utils.constructHouse(metalworks0);
@@ -1488,19 +1458,18 @@ public class TestMetalworks {
 
         // Create game map
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place metalworks
         var point1 = new Point(12, 8);
         var metalworks0 = map.placeBuilding(new Metalworks(player0), point1);
 
-        // Connect the metalworks and the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, metalworks0.getFlag(), headquarter.getFlag());
+        // Connect the metalworks and the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, metalworks0.getFlag(), headquarters.getFlag());
 
         // Finish the metalworks
         Utils.constructHouse(metalworks0);
@@ -1559,14 +1528,13 @@ public class TestMetalworks {
 
         // Create players
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
 
         // Create game map
-        var map = new GameMap(players, 50, 51);
+        var map = new GameMap(List.of(player0), 50, 51);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(15, 15);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place metalworks
         var point1 = new Point(20, 14);
@@ -1575,10 +1543,10 @@ public class TestMetalworks {
         // Finish construction of the metalworks
         Utils.constructHouse(metalworks0);
 
-        // Connect the metalworks with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), metalworks0.getFlag());
+        // Connect the metalworks with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, headquarters0.getFlag(), metalworks0.getFlag());
 
-        // Wait for metalworker to get assigned and leave the headquarter
+        // Wait for metalworker to get assigned and leave the headquarters
         var workers = Utils.waitForWorkersOutsideBuilding(Metalworker.class, 1, player0);
 
         assertNotNull(workers);
@@ -1593,30 +1561,23 @@ public class TestMetalworks {
     @Test
     public void testWorkerGoesBackToOwnStorageEvenWithoutRoadsAndEnemiesStorageIsCloser() throws Exception {
 
-        // Create player list with two players
+        // Create multiplayer game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
         var player1 = new Player("Player 1", PlayerColor.GREEN, Nation.ROMANS, PlayerType.HUMAN);
         var player2 = new Player("Player 2", PlayerColor.RED, Nation.ROMANS, PlayerType.HUMAN);
+        var map = new GameMap(List.of(player0, player1, player2), 100, 101);
 
-        var players = new LinkedList<Player>();
-        players.add(player0);
-        players.add(player1);
-        players.add(player2);
-
-        // Create game map choosing two players
-        var map = new GameMap(players, 100, 101);
-
-        // Place player 2's headquarter
+        // Place player 2's headquarters
         var point10 = new Point(70, 70);
-        var headquarter2 = map.placeBuilding(new Headquarter(player2), point10);
+        var headquarters2 = map.placeBuilding(new Headquarter(player2), point10);
 
-        // Place player 0's headquarter
+        // Place player 0's headquarters
         var point0 = new Point(9, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
-        // Place player 1's headquarter
+        // Place player 1's headquarters
         var point1 = new Point(45, 5);
-        var headquarter1 = map.placeBuilding(new Headquarter(player1), point1);
+        var headquarters1 = map.placeBuilding(new Headquarter(player1), point1);
 
         // Place fortress for player 0
         var point2 = new Point(21, 9);
@@ -1641,7 +1602,7 @@ public class TestMetalworks {
         // Verify that the worker goes back to its own storage when the fortress is torn down
         fortress0.tearDown();
 
-        assertEquals(worker.getTarget(), headquarter0.getPosition());
+        assertEquals(worker.getTarget(), headquarters0.getPosition());
     }
 
     @Test
@@ -1649,12 +1610,11 @@ public class TestMetalworks {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place first flag
         var point1 = new Point(10, 4);
@@ -1664,8 +1624,8 @@ public class TestMetalworks {
         var point2 = new Point(14, 4);
         var metalworks = map.placeBuilding(new Metalworks(player0), point2.upLeft());
 
-        // Connect headquarter and first flag
-        var road0 = map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), flag0);
+        // Connect headquarters and first flag
+        var road0 = map.placeAutoSelectedRoad(player0, headquarters0.getFlag(), flag0);
 
         // Connect the first flag with the second flag
         var road1 = map.placeAutoSelectedRoad(player0, flag0, metalworks.getFlag());
@@ -1684,7 +1644,7 @@ public class TestMetalworks {
         assertNotNull(metalworker);
         assertEquals(metalworker.getTarget(), metalworks.getPosition());
 
-        Utils.fastForwardUntilWorkerReachesPoint(metalworker, headquarter0.getFlag().getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(metalworker, headquarters0.getFlag().getPosition());
 
         map.stepTime();
 
@@ -1699,10 +1659,10 @@ public class TestMetalworks {
 
         assertEquals(metalworker.getPosition(), flag0.getPosition());
 
-        // Verify that the metalworker returns to the headquarter when it reaches the flag
-        assertEquals(metalworker.getTarget(), headquarter0.getPosition());
+        // Verify that the metalworker returns to the headquarters when it reaches the flag
+        assertEquals(metalworker.getTarget(), headquarters0.getPosition());
 
-        Utils.fastForwardUntilWorkerReachesPoint(metalworker, headquarter0.getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(metalworker, headquarters0.getPosition());
     }
 
     @Test
@@ -1710,12 +1670,11 @@ public class TestMetalworks {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place first flag
         var point1 = new Point(10, 4);
@@ -1725,8 +1684,8 @@ public class TestMetalworks {
         var point2 = new Point(14, 4);
         var metalworks0 = map.placeBuilding(new Metalworks(player0), point2.upLeft());
 
-        // Connect headquarter and first flag
-        var road0 = map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), flag0);
+        // Connect headquarters and first flag
+        var road0 = map.placeAutoSelectedRoad(player0, headquarters0.getFlag(), flag0);
 
         // Connect the first flag with the second flag
         var road1 = map.placeAutoSelectedRoad(player0, flag0, metalworks0.getFlag());
@@ -1745,7 +1704,7 @@ public class TestMetalworks {
         assertNotNull(metalworker);
         assertEquals(metalworker.getTarget(), metalworks0.getPosition());
 
-        Utils.fastForwardUntilWorkerReachesPoint(metalworker, headquarter0.getFlag().getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(metalworker, headquarters0.getFlag().getPosition());
 
         map.stepTime();
 
@@ -1766,7 +1725,7 @@ public class TestMetalworks {
         Utils.fastForwardUntilWorkerReachesPoint(metalworker, metalworks0.getFlag().getPosition());
 
         // Verify that the metalworker goes out to metalworker instead of going directly back
-        assertNotEquals(metalworker.getTarget(), headquarter0.getPosition());
+        assertNotEquals(metalworker.getTarget(), headquarters0.getPosition());
     }
 
     @Test
@@ -1774,12 +1733,11 @@ public class TestMetalworks {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place first flag
         var point1 = new Point(10, 4);
@@ -1789,8 +1747,8 @@ public class TestMetalworks {
         var point2 = new Point(14, 4);
         var metalworks0 = map.placeBuilding(new Metalworks(player0), point2.upLeft());
 
-        // Connect headquarter and first flag
-        var road0 = map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), flag0);
+        // Connect headquarters and first flag
+        var road0 = map.placeAutoSelectedRoad(player0, headquarters0.getFlag(), flag0);
 
         // Connect the first flag with the second flag
         var road1 = map.placeAutoSelectedRoad(player0, flag0, metalworks0.getFlag());
@@ -1826,7 +1784,7 @@ public class TestMetalworks {
         assertEquals(metalworker.getPosition(), metalworks0.getFlag().getPosition());
 
         // Verify that the metalworker goes back to storage
-        assertEquals(metalworker.getTarget(), headquarter0.getPosition());
+        assertEquals(metalworker.getTarget(), headquarters0.getPosition());
     }
 
     @Test
@@ -1834,12 +1792,11 @@ public class TestMetalworks {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(9, 9);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place metalworks
         var point26 = new Point(17, 17);
@@ -1866,7 +1823,7 @@ public class TestMetalworks {
 
         metalworks0.tearDown();
 
-        // Verify that the worker leaves the building and goes back to the headquarter
+        // Verify that the worker leaves the building and goes back to the headquarters
         assertFalse(metalworker.isInsideBuilding());
         assertEquals(metalworker.getTarget(), storehouse0.getPosition());
 
@@ -1874,7 +1831,7 @@ public class TestMetalworks {
 
         Utils.fastForwardUntilWorkerReachesPoint(metalworker, storehouse0.getPosition());
 
-        // Verify that the metalworker is stored correctly in the headquarter
+        // Verify that the metalworker is stored correctly in the headquarters
         assertEquals(storehouse0.getAmount(METALWORKER), amount + 1);
     }
 
@@ -1883,12 +1840,11 @@ public class TestMetalworks {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(9, 9);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place metalworks
         var point26 = new Point(17, 17);
@@ -1918,16 +1874,16 @@ public class TestMetalworks {
 
         metalworks0.tearDown();
 
-        // Verify that the worker leaves the building and goes back to the headquarter
+        // Verify that the worker leaves the building and goes back to the headquarters
         assertFalse(metalworker.isInsideBuilding());
-        assertEquals(metalworker.getTarget(), headquarter0.getPosition());
+        assertEquals(metalworker.getTarget(), headquarters0.getPosition());
 
-        var amount = headquarter0.getAmount(METALWORKER);
+        var amount = headquarters0.getAmount(METALWORKER);
 
-        Utils.fastForwardUntilWorkerReachesPoint(metalworker, headquarter0.getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(metalworker, headquarters0.getPosition());
 
-        // Verify that the metalworker is stored correctly in the headquarter
-        assertEquals(headquarter0.getAmount(METALWORKER), amount + 1);
+        // Verify that the metalworker is stored correctly in the headquarters
+        assertEquals(headquarters0.getAmount(METALWORKER), amount + 1);
     }
 
     @Test
@@ -1935,12 +1891,11 @@ public class TestMetalworks {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(9, 9);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place metalworks
         var point26 = new Point(17, 17);
@@ -1973,16 +1928,16 @@ public class TestMetalworks {
 
         metalworks0.tearDown();
 
-        // Verify that the worker leaves the building and goes back to the headquarter
+        // Verify that the worker leaves the building and goes back to the headquarters
         assertFalse(metalworker.isInsideBuilding());
-        assertEquals(metalworker.getTarget(), headquarter0.getPosition());
+        assertEquals(metalworker.getTarget(), headquarters0.getPosition());
 
-        var amount = headquarter0.getAmount(METALWORKER);
+        var amount = headquarters0.getAmount(METALWORKER);
 
-        Utils.fastForwardUntilWorkerReachesPoint(metalworker, headquarter0.getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(metalworker, headquarters0.getPosition());
 
-        // Verify that the metalworker is stored correctly in the headquarter
-        assertEquals(headquarter0.getAmount(METALWORKER), amount + 1);
+        // Verify that the metalworker is stored correctly in the headquarters
+        assertEquals(headquarters0.getAmount(METALWORKER), amount + 1);
     }
 
     @Test
@@ -1990,12 +1945,11 @@ public class TestMetalworks {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(9, 9);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place metalworks
         var point26 = new Point(17, 17);
@@ -2019,16 +1973,16 @@ public class TestMetalworks {
 
         metalworks0.tearDown();
 
-        // Verify that the worker leaves the building and goes back to the headquarter
+        // Verify that the worker leaves the building and goes back to the headquarters
         assertFalse(metalworker.isInsideBuilding());
-        assertEquals(metalworker.getTarget(), headquarter0.getPosition());
+        assertEquals(metalworker.getTarget(), headquarters0.getPosition());
 
-        var amount = headquarter0.getAmount(METALWORKER);
+        var amount = headquarters0.getAmount(METALWORKER);
 
-        Utils.fastForwardUntilWorkerReachesPoint(metalworker, headquarter0.getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(metalworker, headquarters0.getPosition());
 
-        // Verify that the metalworker is stored correctly in the headquarter
-        assertEquals(headquarter0.getAmount(METALWORKER), amount + 1);
+        // Verify that the metalworker is stored correctly in the headquarters
+        assertEquals(headquarters0.getAmount(METALWORKER), amount + 1);
     }
 
     @Test
@@ -2036,19 +1990,18 @@ public class TestMetalworks {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(9, 9);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place metalworks
         var point26 = new Point(17, 17);
         var metalworks0 = map.placeBuilding(new Metalworks(player0), point26);
 
-        // Place road to connect the headquarter and the metalworks
-        var road0 = map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), metalworks0.getFlag());
+        // Place road to connect the headquarters and the metalworks
+        var road0 = map.placeAutoSelectedRoad(player0, headquarters0.getFlag(), metalworks0.getFlag());
 
         // Finish construction of the metalworks
         Utils.constructHouse(metalworks0);
@@ -2062,14 +2015,14 @@ public class TestMetalworks {
         // Tear down the building
         metalworks0.tearDown();
 
-        // Verify that the worker goes to the building and then returns to the headquarter instead of entering
+        // Verify that the worker goes to the building and then returns to the headquarters instead of entering
         assertEquals(worker.getTarget(), metalworks0.getPosition());
 
         Utils.fastForwardUntilWorkerReachesPoint(worker, metalworks0.getPosition());
 
-        assertEquals(worker.getTarget(), headquarter0.getPosition());
+        assertEquals(worker.getTarget(), headquarters0.getPosition());
 
-        Utils.fastForwardUntilWorkerReachesPoint(worker, headquarter0.getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(worker, headquarters0.getPosition());
     }
 
     @Test
@@ -2077,12 +2030,11 @@ public class TestMetalworks {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place metalworks
         var point1 = new Point(7, 9);
@@ -2112,12 +2064,11 @@ public class TestMetalworks {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place metalworks
         var point1 = new Point(7, 9);
@@ -2133,8 +2084,8 @@ public class TestMetalworks {
         assertEquals(armorer0.getHome(), metalworks);
         assertEquals(metalworks.getWorker(), armorer0);
 
-        // Connect the metalworks with the headquarter
-        map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), metalworks.getFlag());
+        // Connect the metalworks with the headquarters
+        map.placeAutoSelectedRoad(player0, headquarters0.getFlag(), metalworks.getFlag());
 
         // Make the metalworks create some tool with full resources available
         for (int i = 0; i < 1000; i++) {
@@ -2174,12 +2125,11 @@ public class TestMetalworks {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place metalworks
         var point1 = new Point(7, 9);
@@ -2195,12 +2145,12 @@ public class TestMetalworks {
         assertEquals(armorer0.getHome(), metalworks);
         assertEquals(metalworks.getWorker(), armorer0);
 
-        // Remove all planks and iron bars from the headquarter
-        Utils.adjustInventoryTo(headquarter0, PLANK, 0);
-        Utils.adjustInventoryTo(headquarter0, IRON_BAR, 0);
+        // Remove all planks and iron bars from the headquarters
+        Utils.adjustInventoryTo(headquarters0, PLANK, 0);
+        Utils.adjustInventoryTo(headquarters0, IRON_BAR, 0);
 
-        // Connect the metalworks with the headquarter
-        map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), metalworks.getFlag());
+        // Connect the metalworks with the headquarters
+        map.placeAutoSelectedRoad(player0, headquarters0.getFlag(), metalworks.getFlag());
 
         // Make the metalworks create some tool with full resources available
         for (int i = 0; i < 1000; i++) {
@@ -2231,12 +2181,11 @@ public class TestMetalworks {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place metalworks
         var point1 = new Point(7, 9);
@@ -2258,12 +2207,11 @@ public class TestMetalworks {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place metalworks
         var point1 = new Point(7, 9);
@@ -2284,12 +2232,11 @@ public class TestMetalworks {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place metalworks
         var point1 = new Point(6, 12);
@@ -2312,12 +2259,11 @@ public class TestMetalworks {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place metalworks
         var point1 = new Point(6, 12);
@@ -2344,12 +2290,11 @@ public class TestMetalworks {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place metalworks
         var point1 = new Point(6, 12);
@@ -2379,19 +2324,18 @@ public class TestMetalworks {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place metalworks
         var point1 = new Point(16, 6);
         var metalworks = map.placeBuilding(new Metalworks(player0), point1);
 
-        // Connect the metalworks with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, metalworks.getFlag(), headquarter.getFlag());
+        // Connect the metalworks with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, metalworks.getFlag(), headquarters.getFlag());
 
         // Wait for the metalworks to get constructed and assigned a worker
         Utils.waitForBuildingToBeConstructed(metalworks);
@@ -2402,7 +2346,7 @@ public class TestMetalworks {
         Utils.deliverCargo(metalworks, IRON_BAR);
 
         // Fill the flag with flour cargos
-        Utils.placeCargos(PLANK, 8, metalworks.getFlag(), headquarter);
+        Utils.placeCargos(PLANK, 8, metalworks.getFlag(), headquarters);
 
         // Remove the road
         map.removeRoad(road0);
@@ -2415,8 +2359,8 @@ public class TestMetalworks {
             map.stepTime();
         }
 
-        // Reconnect the metalworks with the headquarter
-        var road1 = map.placeAutoSelectedRoad(player0, metalworks.getFlag(), headquarter.getFlag());
+        // Reconnect the metalworks with the headquarters
+        var road1 = map.placeAutoSelectedRoad(player0, metalworks.getFlag(), headquarters.getFlag());
 
         // Wait for the courier to pick up one of the cargos
         var courier = Utils.waitForRoadToGetAssignedCourier(road1);
@@ -2446,19 +2390,18 @@ public class TestMetalworks {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place metalworks
         var point1 = new Point(16, 6);
         var metalworks = map.placeBuilding(new Metalworks(player0), point1);
 
-        // Connect the metalworks with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, metalworks.getFlag(), headquarter.getFlag());
+        // Connect the metalworks with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, metalworks.getFlag(), headquarters.getFlag());
 
         // Wait for the metalworks to get constructed and assigned a worker
         Utils.waitForBuildingToBeConstructed(metalworks);
@@ -2471,7 +2414,7 @@ public class TestMetalworks {
         Utils.deliverCargo(metalworks, IRON_BAR);
 
         // Fill the flag with cargos
-        Utils.placeCargos(PLANK, 8, metalworks.getFlag(), headquarter);
+        Utils.placeCargos(PLANK, 8, metalworks.getFlag(), headquarters);
 
         // Remove the road
         map.removeRoad(road0);
@@ -2484,8 +2427,8 @@ public class TestMetalworks {
             map.stepTime();
         }
 
-        // Reconnect the metalworks with the headquarter
-        var road1 = map.placeAutoSelectedRoad(player0, metalworks.getFlag(), headquarter.getFlag());
+        // Reconnect the metalworks with the headquarters
+        var road1 = map.placeAutoSelectedRoad(player0, metalworks.getFlag(), headquarters.getFlag());
 
         // Wait for the courier to pick up one of the cargos
         var courier = Utils.waitForRoadToGetAssignedCourier(road1);
@@ -2533,23 +2476,22 @@ public class TestMetalworks {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place Metalworks
         var point1 = new Point(7, 9);
         var metalworks0 = map.placeBuilding(new Metalworks(player0), point1);
 
-        // Place road to connect the metalworks with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, metalworks0.getFlag(), headquarter0.getFlag());
+        // Place road to connect the metalworks with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, metalworks0.getFlag(), headquarters0.getFlag());
 
         // Wait for the metalworks to get constructed and occupied
-        Utils.adjustInventoryTo(headquarter0, PLANK, 30);
-        Utils.adjustInventoryTo(headquarter0, STONE, 30);
+        Utils.adjustInventoryTo(headquarters0, PLANK, 30);
+        Utils.adjustInventoryTo(headquarters0, STONE, 30);
 
         Utils.waitForBuildingToBeConstructed(metalworks0);
 
@@ -2559,12 +2501,12 @@ public class TestMetalworks {
         assertEquals(metalworker0.getHome(), metalworks0);
         assertEquals(metalworks0.getWorker(), metalworker0);
 
-        // Add a lot of material to the headquarter for the metalworks to consume
-        Utils.adjustInventoryTo(headquarter0, IRON_BAR, 40);
-        Utils.adjustInventoryTo(headquarter0, PLANK, 40);
+        // Add a lot of material to the headquarters for the metalworks to consume
+        Utils.adjustInventoryTo(headquarters0, IRON_BAR, 40);
+        Utils.adjustInventoryTo(headquarters0, PLANK, 40);
 
         // Block storage of tools
-        Utils.blockDeliveryOfTools(headquarter0);
+        Utils.blockDeliveryOfTools(headquarters0);
 
         // Verify that the metalworks puts eight tools on the flag and then stops
         Utils.waitForFlagToGetStackedCargo(metalworks0.getFlag(), 8);
@@ -2588,12 +2530,11 @@ public class TestMetalworks {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(12, 6);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place storehouse
         var point1 = new Point(5, 5);
@@ -2603,22 +2544,22 @@ public class TestMetalworks {
         var point2 = new Point(18, 6);
         var metalworks0 = map.placeBuilding(new Metalworks(player0), point2);
 
-        // Place road to connect the storehouse with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, storehouse.getFlag(), headquarter0.getFlag());
+        // Place road to connect the storehouse with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, storehouse.getFlag(), headquarters0.getFlag());
 
-        // Place road to connect the headquarter with the metalworks
-        var road1 = map.placeAutoSelectedRoad(player0, metalworks0.getFlag(), headquarter0.getFlag());
+        // Place road to connect the headquarters with the metalworks
+        var road1 = map.placeAutoSelectedRoad(player0, metalworks0.getFlag(), headquarters0.getFlag());
 
-        // Add a lot of planks and stones to the headquarter
-        Utils.adjustInventoryTo(headquarter0, PLANK, 30);
-        Utils.adjustInventoryTo(headquarter0, STONE, 30);
+        // Add a lot of planks and stones to the headquarters
+        Utils.adjustInventoryTo(headquarters0, PLANK, 30);
+        Utils.adjustInventoryTo(headquarters0, STONE, 30);
 
         // Wait for the metalworks and the storehouse to get constructed
         Utils.waitForBuildingsToBeConstructed(storehouse, metalworks0);
 
-        // Add a lot of material to the headquarter for the metalworks to consume
-        Utils.adjustInventoryTo(headquarter0, IRON_BAR, 40);
-        Utils.adjustInventoryTo(headquarter0, PLANK, 40);
+        // Add a lot of material to the headquarters for the metalworks to consume
+        Utils.adjustInventoryTo(headquarters0, IRON_BAR, 40);
+        Utils.adjustInventoryTo(headquarters0, PLANK, 40);
 
         // Wait for the metalworks and the storage to get occupied
         Utils.waitForNonMilitaryBuildingsToGetPopulated(storehouse, metalworks0);
@@ -2630,7 +2571,7 @@ public class TestMetalworks {
         assertEquals(metalworks0.getWorker(), metalworker0);
 
         // Verify that the worker goes to the storage when the metalworks is torn down
-        headquarter0.blockDeliveryOfMaterial(METALWORKER);
+        headquarters0.blockDeliveryOfMaterial(METALWORKER);
 
         metalworks0.tearDown();
 
@@ -2642,7 +2583,7 @@ public class TestMetalworks {
 
         assertEquals(metalworker0.getTarget(), storehouse.getPosition());
 
-        Utils.verifyWorkerWalksToTargetOnRoads(map, metalworker0, storehouse.getPosition());
+        Utils.verifyWorkerWalksToTargetOnRoads(metalworker0, storehouse.getPosition());
 
         assertFalse(map.getWorkers().contains(metalworker0));
     }
@@ -2652,12 +2593,11 @@ public class TestMetalworks {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(12, 6);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place storehouse
         var point1 = new Point(5, 5);
@@ -2667,22 +2607,22 @@ public class TestMetalworks {
         var point2 = new Point(18, 6);
         var metalworks0 = map.placeBuilding(new Metalworks(player0), point2);
 
-        // Place road to connect the storehouse with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, storehouse.getFlag(), headquarter0.getFlag());
+        // Place road to connect the storehouse with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, storehouse.getFlag(), headquarters0.getFlag());
 
-        // Place road to connect the headquarter with the metalworks
-        var road1 = map.placeAutoSelectedRoad(player0, metalworks0.getFlag(), headquarter0.getFlag());
+        // Place road to connect the headquarters with the metalworks
+        var road1 = map.placeAutoSelectedRoad(player0, metalworks0.getFlag(), headquarters0.getFlag());
 
-        // Add a lot of planks and stones to the headquarter
-        Utils.adjustInventoryTo(headquarter0, PLANK, 30);
-        Utils.adjustInventoryTo(headquarter0, STONE, 30);
+        // Add a lot of planks and stones to the headquarters
+        Utils.adjustInventoryTo(headquarters0, PLANK, 30);
+        Utils.adjustInventoryTo(headquarters0, STONE, 30);
 
         // Wait for the metalworks and the storehouse to get constructed
         Utils.waitForBuildingsToBeConstructed(storehouse, metalworks0);
 
-        // Add a lot of material to the headquarter for the metalworks to consume
-        Utils.adjustInventoryTo(headquarter0, IRON_BAR, 40);
-        Utils.adjustInventoryTo(headquarter0, PLANK, 40);
+        // Add a lot of material to the headquarters for the metalworks to consume
+        Utils.adjustInventoryTo(headquarters0, IRON_BAR, 40);
+        Utils.adjustInventoryTo(headquarters0, PLANK, 40);
 
         // Wait for the metalworks and the storage to get occupied
         Utils.waitForNonMilitaryBuildingsToGetPopulated(storehouse, metalworks0);
@@ -2694,7 +2634,7 @@ public class TestMetalworks {
         assertEquals(metalworks0.getWorker(), metalworker0);
 
         // Verify that the worker goes to the storage off-road when the metalworks is torn down
-        headquarter0.blockDeliveryOfMaterial(METALWORKER);
+        headquarters0.blockDeliveryOfMaterial(METALWORKER);
 
         metalworks0.tearDown();
 
@@ -2718,33 +2658,32 @@ public class TestMetalworks {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(12, 6);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Verify that worker goes out and in continuously when sent out without being blocked
-        Utils.adjustInventoryTo(headquarter0, METALWORKER, 1);
+        Utils.adjustInventoryTo(headquarters0, METALWORKER, 1);
 
-        assertEquals(headquarter0.getAmount(METALWORKER), 1);
+        assertEquals(headquarters0.getAmount(METALWORKER), 1);
 
-        headquarter0.pushOutAll(METALWORKER);
+        headquarters0.pushOutAll(METALWORKER);
 
         for (int i = 0; i < 10; i++) {
             var worker = Utils.waitForWorkerOutsideBuilding(Metalworker.class, player0);
 
-            assertEquals(headquarter0.getAmount(METALWORKER), 0);
-            assertEquals(worker.getPosition(), headquarter0.getPosition());
-            assertEquals(worker.getTarget(), headquarter0.getFlag().getPosition());
+            assertEquals(headquarters0.getAmount(METALWORKER), 0);
+            assertEquals(worker.getPosition(), headquarters0.getPosition());
+            assertEquals(worker.getTarget(), headquarters0.getFlag().getPosition());
 
-            Utils.fastForwardUntilWorkerReachesPoint(worker, headquarter0.getFlag().getPosition());
+            Utils.fastForwardUntilWorkerReachesPoint(worker, headquarters0.getFlag().getPosition());
 
-            assertEquals(worker.getPosition(), headquarter0.getFlag().getPosition());
-            assertEquals(worker.getTarget(), headquarter0.getPosition());
+            assertEquals(worker.getPosition(), headquarters0.getFlag().getPosition());
+            assertEquals(worker.getTarget(), headquarters0.getPosition());
 
-            Utils.fastForwardUntilWorkerReachesPoint(worker, headquarter0.getPosition());
+            Utils.fastForwardUntilWorkerReachesPoint(worker, headquarters0.getPosition());
 
             assertFalse(map.getWorkers().contains(worker));
         }
@@ -2755,29 +2694,28 @@ public class TestMetalworks {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(12, 6);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Verify that worker goes out and in continuously when sent out without being blocked
-        Utils.adjustInventoryTo(headquarter0, METALWORKER, 1);
+        Utils.adjustInventoryTo(headquarters0, METALWORKER, 1);
 
-        headquarter0.blockDeliveryOfMaterial(METALWORKER);
-        headquarter0.pushOutAll(METALWORKER);
+        headquarters0.blockDeliveryOfMaterial(METALWORKER);
+        headquarters0.pushOutAll(METALWORKER);
 
         var worker = Utils.waitForWorkerOutsideBuilding(Metalworker.class, player0);
 
-        assertEquals(worker.getPosition(), headquarter0.getPosition());
-        assertEquals(worker.getTarget(), headquarter0.getFlag().getPosition());
+        assertEquals(worker.getPosition(), headquarters0.getPosition());
+        assertEquals(worker.getTarget(), headquarters0.getFlag().getPosition());
 
-        Utils.fastForwardUntilWorkerReachesPoint(worker, headquarter0.getFlag().getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(worker, headquarters0.getFlag().getPosition());
 
-        assertEquals(worker.getPosition(), headquarter0.getFlag().getPosition());
+        assertEquals(worker.getPosition(), headquarters0.getFlag().getPosition());
         assertNotNull(worker.getTarget());
-        assertNotEquals(worker.getTarget(), headquarter0.getPosition());
+        assertNotEquals(worker.getTarget(), headquarters0.getPosition());
         assertFalse(worker.isDead());
 
         Utils.fastForwardUntilWorkerReachesPoint(worker, worker.getTarget());
@@ -2790,31 +2728,30 @@ public class TestMetalworks {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(12, 6);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place metalworks
         var point1 = new Point(7, 9);
         var metalworks0 = map.placeBuilding(new Metalworks(player0), point1);
 
-        // Place road to connect the metalworks with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, metalworks0.getFlag(), headquarter0.getFlag());
+        // Place road to connect the metalworks with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, metalworks0.getFlag(), headquarters0.getFlag());
 
-        Utils.adjustInventoryTo(headquarter0, PLANK, 30);
-        Utils.adjustInventoryTo(headquarter0, STONE, 30);
+        Utils.adjustInventoryTo(headquarters0, PLANK, 30);
+        Utils.adjustInventoryTo(headquarters0, STONE, 30);
 
         // Wait for the metalworks to get constructed and occupied
         Utils.waitForBuildingToBeConstructed(metalworks0);
         Utils.waitForNonMilitaryBuildingToGetPopulated(metalworks0);
 
         /* Verify that worker goes out and then walks away and dies when the building is torn down because delivery is
-           blocked in the headquarter
+           blocked in the headquarters
         */
-        headquarter0.blockDeliveryOfMaterial(METALWORKER);
+        headquarters0.blockDeliveryOfMaterial(METALWORKER);
 
         var worker = metalworks0.getWorker();
 
@@ -2827,7 +2764,7 @@ public class TestMetalworks {
         assertEquals(worker.getPosition(), metalworks0.getFlag().getPosition());
         assertNotNull(worker.getTarget());
         assertNotEquals(worker.getTarget(), metalworks0.getPosition());
-        assertNotEquals(worker.getTarget(), headquarter0.getPosition());
+        assertNotEquals(worker.getTarget(), headquarters0.getPosition());
         assertFalse(worker.isDead());
 
         Utils.fastForwardUntilWorkerReachesPoint(worker, worker.getTarget());
@@ -2867,22 +2804,21 @@ public class TestMetalworks {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(12, 6);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place metalworks
         var point1 = new Point(7, 9);
         var metalworks0 = map.placeBuilding(new Metalworks(player0), point1);
 
-        // Place road to connect the metalworks with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, metalworks0.getFlag(), headquarter0.getFlag());
+        // Place road to connect the metalworks with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, metalworks0.getFlag(), headquarters0.getFlag());
 
-        Utils.adjustInventoryTo(headquarter0, PLANK, 30);
-        Utils.adjustInventoryTo(headquarter0, STONE, 30);
+        Utils.adjustInventoryTo(headquarters0, PLANK, 30);
+        Utils.adjustInventoryTo(headquarters0, STONE, 30);
 
         // Wait for the metalworks to get constructed
         Utils.waitForBuildingToBeConstructed(metalworks0);
@@ -2890,22 +2826,22 @@ public class TestMetalworks {
         // Wait for a metalworker to start walking to the metalworks
         var metalworker = Utils.waitForWorkerOutsideBuilding(Metalworker.class, player0);
 
-        // Wait for the metalworker to go past the headquarter's flag
-        Utils.fastForwardUntilWorkerReachesPoint(metalworker, headquarter0.getFlag().getPosition());
+        // Wait for the metalworker to go past the headquarters's flag
+        Utils.fastForwardUntilWorkerReachesPoint(metalworker, headquarters0.getFlag().getPosition());
 
         map.stepTime();
 
         // Verify that the metalworker goes away and dies when the house has been torn down and storage is not possible
         assertEquals(metalworker.getTarget(), metalworks0.getPosition());
 
-        headquarter0.blockDeliveryOfMaterial(METALWORKER);
+        headquarters0.blockDeliveryOfMaterial(METALWORKER);
 
         metalworks0.tearDown();
 
         Utils.fastForwardUntilWorkerReachesPoint(metalworker, metalworks0.getFlag().getPosition());
 
         assertEquals(metalworker.getPosition(), metalworks0.getFlag().getPosition());
-        assertNotEquals(metalworker.getTarget(), headquarter0.getPosition());
+        assertNotEquals(metalworker.getTarget(), headquarters0.getPosition());
         assertFalse(metalworker.isInsideBuilding());
         assertNull(metalworks0.getWorker());
         assertNotNull(metalworker.getTarget());
@@ -2913,5 +2849,44 @@ public class TestMetalworks {
         Utils.fastForwardUntilWorkerReachesPoint(metalworker, metalworker.getTarget());
 
         assertTrue(metalworker.isDead());
+    }
+
+
+    @Test
+    public void testCannotEvacuateMetalworks() throws InvalidUserActionException {
+
+        // Starting new game
+        var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
+        var map = new GameMap(List.of(player0), 40, 41);
+
+        // Place headquarters
+        var point0 = new Point(5, 5);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
+
+        // Place metalworks
+        var point1 = new Point(6, 12);
+        var metalworks0 = map.placeBuilding(new Metalworks(player0), point1);
+
+        // Connect the metalworks with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, metalworks0.getFlag(), headquarters0.getFlag());
+
+        // Make sure the headquarters has enough resources
+        Utils.adjustInventoryTo(headquarters0, PLANK, 20);
+        Utils.adjustInventoryTo(headquarters0, STONE, 20);
+        Utils.adjustInventoryTo(headquarters0, IRON_BAR, 20);
+        Utils.adjustInventoryTo(headquarters0, PLANK, 20);
+        Utils.adjustInventoryTo(headquarters0, METALWORKER, 20);
+
+        // Wait for the metalworks to get constructed and occupied
+        Utils.waitForBuildingToBeConstructed(metalworks0);
+
+        Utils.waitForNonMilitaryBuildingToGetPopulated(metalworks0);
+
+        // Verify that it's not possible to evacuate the metalworks
+        try {
+            metalworks0.evacuate();
+
+            fail();
+        } catch (InvalidUserActionException e) { }
     }
 }

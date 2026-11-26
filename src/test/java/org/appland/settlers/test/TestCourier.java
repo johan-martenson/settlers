@@ -1242,7 +1242,7 @@ public class TestCourier {
 
         // Wait for the road to be assigned a courier
         var courier = Utils.waitForRoadToGetAssignedCourier(road0);
-        Utils.waitForCourierToBeIdle(courier, map);
+        Utils.waitForCourierToBeIdle(courier);
 
         // Place player 1's guard house close enough to take player 0's flag when occupied
         var point3 = new Point(31, 15);
@@ -1312,7 +1312,7 @@ public class TestCourier {
         // Wait for the road to be assigned a courier
         var courier = Utils.waitForRoadToGetAssignedCourier(road1);
 
-        Utils.waitForCourierToBeIdle(courier, map);
+        Utils.waitForCourierToBeIdle(courier);
 
         // Wait for the fortress to have two soldiers
         Utils.waitForMilitaryBuildingToHaveNumberOfHostedSoldiers(fortress0, 9);
@@ -1741,7 +1741,7 @@ public class TestCourier {
         assertEquals(courier.getBodyType(), FAT);
 
         // Wait for the courier to start chewing gum
-        Utils.waitForCourierToChewGum(courier, map);
+        Utils.waitForCourierToChewGum(courier);
 
         // Verify that the courier chews gum for the right amount of time
         for (int i = 0; i < 30; i++) {
@@ -1791,14 +1791,14 @@ public class TestCourier {
         assertEquals(courier.getBodyType(), FAT);
 
         // Wait for the courier to start chewing gum
-        Utils.waitForCourierToChewGum(courier, map);
+        Utils.waitForCourierToChewGum(courier);
 
         // Place woodcutter hut by the flag
         var point2 = new Point(9, 27);
         var woodcutter = map.placeBuilding(new Woodcutter(player0), point2);
 
         // Place plank cargo for the woodcutter by the headquarters' flag
-        Utils.placeCargo(map, PLANK, headquarter0.getFlag(), woodcutter);
+        Utils.placeCargo(PLANK, headquarter0.getFlag(), woodcutter);
 
         // Verify that the courier stops chewing gum when it starts walking to pick up the plank cargo
         assertTrue(courier.isChewingGum());
@@ -2051,7 +2051,7 @@ public class TestCourier {
         assertEquals(courier.getBodyType(), THIN);
 
         // Wait for the courier to start chewing gum
-        Utils.waitForCourierToReadPaper(courier, map);
+        Utils.waitForCourierToReadPaper(courier);
 
         // Verify that the courier chews gum for the right amount of time
         for (int i = 0; i < 30; i++) {
@@ -2101,14 +2101,14 @@ public class TestCourier {
         assertEquals(courier.getBodyType(), THIN);
 
         // Wait for the courier to start reading the paper
-        Utils.waitForCourierToReadPaper(courier, map);
+        Utils.waitForCourierToReadPaper(courier);
 
         // Place woodcutter hut by the flag
         var point2 = new Point(9, 27);
         var woodcutter = map.placeBuilding(new Woodcutter(player0), point2);
 
         // Place plank cargo for the woodcutter by the headquarters' flag
-        Utils.placeCargo(map, PLANK, headquarter0.getFlag(), woodcutter);
+        Utils.placeCargo(PLANK, headquarter0.getFlag(), woodcutter);
 
         // Verify that the courier stops chewing gum when it starts walking to pick up the plank cargo
         assertTrue(courier.isReadingPaper());
@@ -2360,7 +2360,7 @@ public class TestCourier {
         assertEquals(courier.getBodyType(), THIN);
 
         // Wait for the courier to start chewing gum
-        Utils.waitForCourierToTouchNose(courier, map);
+        Utils.waitForCourierToTouchNose(courier);
 
         // Verify that the courier touches the nose for the right amount of time
         for (int i = 0; i < 30; i++) {
@@ -2410,14 +2410,14 @@ public class TestCourier {
         assertEquals(courier.getBodyType(), THIN);
 
         // Wait for the courier to start chewing gum
-        Utils.waitForCourierToTouchNose(courier, map);
+        Utils.waitForCourierToTouchNose(courier);
 
         // Place woodcutter hut by the flag
         var point2 = new Point(9, 27);
         var woodcutter = map.placeBuilding(new Woodcutter(player0), point2);
 
         // Place plank cargo for the woodcutter by the headquarters' flag
-        Utils.placeCargo(map, PLANK, headquarter0.getFlag(), woodcutter);
+        Utils.placeCargo(PLANK, headquarter0.getFlag(), woodcutter);
 
         // Verify that the courier stops chewing gum when it starts walking to pick up the plank cargo
         assertTrue(courier.isTouchingNose());
@@ -2670,7 +2670,7 @@ public class TestCourier {
         assertEquals(courier.getBodyType(), THIN);
 
         // Wait for the courier to start jumping skip rope
-        Utils.waitForCourierToJumpSkipRope(courier, map);
+        Utils.waitForCourierToJumpSkipRope(courier);
 
         // Verify that the courier jumps skip rope for the right amount of time
         for (int i = 0; i < 30; i++) {
@@ -2720,14 +2720,14 @@ public class TestCourier {
         assertEquals(courier.getBodyType(), THIN);
 
         // Wait for the courier to start chewing gum
-        Utils.waitForCourierToJumpSkipRope(courier, map);
+        Utils.waitForCourierToJumpSkipRope(courier);
 
         // Place woodcutter hut by the flag
         var point2 = new Point(9, 27);
         var woodcutter = map.placeBuilding(new Woodcutter(player0), point2);
 
         // Place plank cargo for the woodcutter by the headquarters' flag
-        Utils.placeCargo(map, PLANK, headquarter0.getFlag(), woodcutter);
+        Utils.placeCargo(PLANK, headquarter0.getFlag(), woodcutter);
 
         // Verify that the courier stops jumping skip rope when it starts walking to pick up the plank cargo
         assertTrue(courier.isJumpingSkipRope());
@@ -2977,7 +2977,7 @@ public class TestCourier {
         assertEquals(courier.getBodyType(), FAT);
 
         // Wait for the courier to start sitting down
-        Utils.waitForCourierToSitDown(courier, map);
+        Utils.waitForCourierToSitDown(courier);
 
         // Verify that the courier sits down for the right amount of time
         for (int i = 0; i < 30; i++) {
@@ -3027,14 +3027,14 @@ public class TestCourier {
         assertEquals(courier.getBodyType(), FAT);
 
         // Wait for the courier to start sitting down
-        Utils.waitForCourierToSitDown(courier, map);
+        Utils.waitForCourierToSitDown(courier);
 
         // Place woodcutter hut by the flag
         var point2 = new Point(9, 27);
         var woodcutter = map.placeBuilding(new Woodcutter(player0), point2);
 
         // Place plank cargo for the woodcutter by the headquarters' flag
-        Utils.placeCargo(map, PLANK, headquarter0.getFlag(), woodcutter);
+        Utils.placeCargo(PLANK, headquarter0.getFlag(), woodcutter);
 
         // Verify that the courier stops sitting down when it starts walking to pick up the plank cargo
         assertTrue(courier.isSittingDown());
@@ -3180,7 +3180,7 @@ public class TestCourier {
         assertEquals(courier.getBodyType(), FAT);
 
         // Verify that the courier is idle
-        Utils.waitForCourierToBeIdle(courier, map);
+        Utils.waitForCourierToBeIdle(courier);
 
         for (int i = 0; i < 10000; i++) {
 
@@ -3228,7 +3228,7 @@ public class TestCourier {
         assertEquals(courier.getBodyType(), THIN);
 
         // Verify that the courier is idle
-        Utils.waitForCourierToBeIdle(courier, map);
+        Utils.waitForCourierToBeIdle(courier);
 
         for (int i = 0; i < 10000; i++) {
 

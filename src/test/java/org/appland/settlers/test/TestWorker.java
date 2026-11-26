@@ -328,7 +328,7 @@ public class TestWorker {
         assertEquals(defendersDistance, 50);
 
         // Wait for the attacker to win the fight
-        Utils.waitForFightToStart(map, attacker, defender);
+        Utils.waitForFightToStart(attacker, defender);
 
         // Wait for the fight to end
         for (int i = 0; i < 2000; i++) {

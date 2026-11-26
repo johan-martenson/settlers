@@ -1447,7 +1447,7 @@ public class TestFarm {
         var farmer0 = Utils.occupyBuilding(new Farmer(player0, map), farm0);
 
         // Wait for the farmer to plant a crop
-        var crop = Utils.waitForFarmerToPlantCrop(map, farmer0);
+        var crop = Utils.waitForFarmerToPlantCrop(farmer0);
 
         // Let the crop grow fully
         Utils.waitForCropToGetReady(map, crop);
@@ -1485,7 +1485,7 @@ public class TestFarm {
         var farmer0 = Utils.occupyBuilding(new Farmer(player0, map), farm0);
 
         // Wait for the farmer to plant a crop
-        var crop = Utils.waitForFarmerToPlantCrop(map, farmer0);
+        var crop = Utils.waitForFarmerToPlantCrop(farmer0);
 
         // Let the crop grow fully
         Utils.waitForCropToGetReady(map, crop);
@@ -1522,7 +1522,7 @@ public class TestFarm {
         var crop = (Crop) null;
 
         for (int i = 0; i < 1000; i++) {
-            crop = Utils.waitForFarmerToPlantCrop(map, farmer0);
+            crop = Utils.waitForFarmerToPlantCrop(farmer0);
 
             // Look for a point where there is no flag too close
             var noCloseFlag = true;
@@ -1574,7 +1574,7 @@ public class TestFarm {
         var crop = (Crop) null;
 
         for (int i = 0; i < 1000; i++) {
-            crop = Utils.waitForFarmerToPlantCrop(map, farmer0);
+            crop = Utils.waitForFarmerToPlantCrop(farmer0);
 
             // Look for a point where there is no flag too close
             var noCloseFlag = true;
@@ -1626,7 +1626,7 @@ public class TestFarm {
         var crop = (Crop) null;
 
         for (int i = 0; i < 1000; i++) {
-            crop = Utils.waitForFarmerToPlantCrop(map, farmer0);
+            crop = Utils.waitForFarmerToPlantCrop(farmer0);
 
             // Look for a point where there is no flag too close
             var noCloseFlag = true;
@@ -1674,7 +1674,7 @@ public class TestFarm {
         var crop = (Crop) null;
 
         for (int i = 0; i < 1000; i++) {
-            crop = Utils.waitForFarmerToPlantCrop(map, farmer0);
+            crop = Utils.waitForFarmerToPlantCrop(farmer0);
 
             // Look for a point where there is no flag too close
             var noCloseFlag = true;
@@ -1737,7 +1737,7 @@ public class TestFarm {
         var crop = (Crop) null;
 
         for (int i = 0; i < 1000; i++) {
-            crop = Utils.waitForFarmerToPlantCrop(map, farmer0);
+            crop = Utils.waitForFarmerToPlantCrop(farmer0);
 
             // Look for a point where there is no flag too close
             var noCloseFlag = true;
@@ -1994,7 +1994,7 @@ public class TestFarm {
         // Destroy the farm
         var farmer = farm0.getWorker();
 
-        Utils.waitForWorkerToBeInside(farmer, map);
+        Utils.waitForWorkerToBeInside(farmer);
 
         assertTrue(farmer.isInsideBuilding());
         assertEquals(farmer.getPosition(), farm0.getPosition());
@@ -2047,7 +2047,7 @@ public class TestFarm {
         // Destroy the farm
         var farmer = farm0.getWorker();
 
-        Utils.waitForWorkerToBeInside(farmer, map);
+        Utils.waitForWorkerToBeInside(farmer);
 
         assertTrue(farmer.isInsideBuilding());
         assertEquals(farmer.getPosition(), farm0.getPosition());
@@ -2676,7 +2676,7 @@ public class TestFarm {
 
         assertEquals(farmer0.getTarget(), storehouse.getPosition());
 
-        Utils.verifyWorkerWalksToTargetOnRoads(map, farmer0, storehouse.getPosition());
+        Utils.verifyWorkerWalksToTargetOnRoads(farmer0, storehouse.getPosition());
 
         assertFalse(map.getWorkers().contains(farmer0));
     }
@@ -2725,7 +2725,7 @@ public class TestFarm {
         // Verify that the worker goes to the storage off-road when the farm is torn down
         headquarter0.blockDeliveryOfMaterial(FARMER);
 
-        Utils.waitForWorkerToBeInside(farm0.getWorker(), map);
+        Utils.waitForWorkerToBeInside(farm0.getWorker());
 
         assertTrue(map.findWayOffroad(farm0.getPosition(), storehouse.getPosition(), null).size() >
                 map.findWayOffroad(farm0.getPosition(), headquarter0.getPosition(), null).size());
@@ -3012,7 +3012,7 @@ public class TestFarm {
         }
 
         // Wait for the first farmer to start planting
-        Utils.waitForFarmerToStartPlanting(map, firstFarmer);
+        Utils.waitForFarmerToStartPlanting(firstFarmer);
 
         assertTrue(firstFarmer.isPlanting());
         assertFalse(secondFarmer.isPlanting());
@@ -3606,7 +3606,7 @@ public class TestFarm {
         // Wait for the farmer to reach the target and start planting
         var farmer = (Farmer) farm.getWorker();
 
-        Utils.waitForWorkerToBeOutside(farmer, map);
+        Utils.waitForWorkerToBeOutside(farmer);
 
         Utils.fastForwardUntilWorkerReachesPoint(farmer, farmer.getTarget());
 
@@ -3666,7 +3666,7 @@ public class TestFarm {
         // Wait for the farmer to start planting at a point where a road can be placed
         var farmer = (Farmer) farm.getWorker();
 
-        Utils.waitForWorkerToBeOutside(farmer, map);
+        Utils.waitForWorkerToBeOutside(farmer);
 
         Utils.fastForwardUntilWorkerReachesPoint(farmer, farmer.getTarget());
 
@@ -3896,27 +3896,57 @@ public class TestFarm {
     }
 
 
-    /**
-     * When going out to plant:
-     *  - Crop being planted (ok)
-     *  - Tree being planted (ok)
-     *  - All static checks: tree, crop, flag, building, stone, road, large-ish decoration
-     * When reaching point to plant at:
-     *  - Crop being planted (ok)
-     *  - Tree being planted (ok)
-     *  - Flag placed (ok)
-     *  - Building placed (never seems to happen)
-     *  - Road placed (ok)
-     * When done planting:
-     *  - Flag placed (ok)
-     *  - Building placed (never seems to happen)
-     *  - Road placed (ok)
-     *  When going out to harvest/cut:
-     *   - Crop/tree already being harvested (ok)
-     *  When reaching point to harvest/cut at:
-     *   - Crop/tree already being harvested
-     *  When done harvesting/cutting:
-     *   - n/a
-     */
+    @Test
+    public void testCannotEvacuateFarm() throws Exception {
+
+        // Create single player game
+        var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
+        var map = new GameMap(List.of(player0), 20, 21);
+
+        // Place headquarters
+        var point0 = new Point(5, 5);
+        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+
+        // Place farm
+        var point1 = new Point(14, 6);
+        var farm = map.placeBuilding(new Farm(player0), point1);
+
+        // Connect the farm with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, farm.getFlag(), headquarter.getFlag());
+
+        // Wait for the farm to get constructed and assigned a worker
+        Utils.waitForBuildingToBeConstructed(farm);
+        Utils.waitForNonMilitaryBuildingToGetPopulated(farm);
+
+        // Verify that the farm can't be evacuated
+        try {
+            farm.evacuate();
+
+            fail();
+        } catch (InvalidUserActionException e) { }
+    }
+
+        /**
+         * When going out to plant:
+         *  - Crop being planted (ok)
+         *  - Tree being planted (ok)
+         *  - All static checks: tree, crop, flag, building, stone, road, large-ish decoration
+         * When reaching point to plant at:
+         *  - Crop being planted (ok)
+         *  - Tree being planted (ok)
+         *  - Flag placed (ok)
+         *  - Building placed (never seems to happen)
+         *  - Road placed (ok)
+         * When done planting:
+         *  - Flag placed (ok)
+         *  - Building placed (never seems to happen)
+         *  - Road placed (ok)
+         *  When going out to harvest/cut:
+         *   - Crop/tree already being harvested (ok)
+         *  When reaching point to harvest/cut at:
+         *   - Crop/tree already being harvested
+         *  When done harvesting/cutting:
+         *   - n/a
+         */
 
 }

@@ -86,7 +86,7 @@ public class TestSoldierRecovery {
         Utils.fastForwardUntilWorkerReachesPoint(defender, attacker.getPosition());
 
         // Wait for the fight to start and the defender to win
-        Utils.waitForFightToStart(map, attacker, defender);
+        Utils.waitForFightToStart(attacker, defender);
         Utils.waitForSoldierToWinFight(defender);
 
         // Verify that the defender took damage
@@ -169,7 +169,10 @@ public class TestSoldierRecovery {
         Utils.fastForwardUntilWorkerReachesPoint(defender, attacker.getPosition());
 
         // Let the fight conclude with the defender winning
-        Utils.waitForFightToStart(map, attacker, defender);
+        assertEquals(SERGEANT_RANK, attacker.getRank());
+        assertEquals(GENERAL_RANK, defender.getRank());
+
+        Utils.waitForFightToStart(attacker, defender);
         Utils.waitForSoldierToWinFight(defender);
 
         assertTrue(defender.getHealth() < defender.getMaxHealth());
@@ -256,7 +259,7 @@ public class TestSoldierRecovery {
             Utils.fastForwardUntilWorkerReachesPoint(defender, attacker.getPosition());
 
             // Wait for the fight to start and the attacker to win
-            Utils.waitForFightToStart(map, attacker, defender);
+            Utils.waitForFightToStart(attacker, defender);
             Utils.waitForSoldierToWinFight(attacker);
 
             if (attacker.getHealth() < attacker.getMaxHealth()) {
@@ -354,7 +357,7 @@ public class TestSoldierRecovery {
             Utils.fastForwardUntilWorkerReachesPoint(defender, attacker.getPosition());
 
             // Wait for the fight to start and the attacker to win
-            Utils.waitForFightToStart(map, attacker, defender);
+            Utils.waitForFightToStart(attacker, defender);
             Utils.waitForSoldierToWinFight(attacker);
 
             assertTrue(defender.isDying() || defender.isDead());
@@ -458,7 +461,7 @@ public class TestSoldierRecovery {
         Utils.fastForwardUntilWorkerReachesPoint(defender, attacker.getPosition());
 
         // Wait for the fight to start and the defender to win
-        Utils.waitForFightToStart(map, attacker, defender);
+        Utils.waitForFightToStart(attacker, defender);
         Utils.waitForSoldierToWinFight(defender);
 
         // Verify the defender took damage
@@ -532,7 +535,7 @@ public class TestSoldierRecovery {
         Utils.fastForwardUntilWorkerReachesPoint(defender, attacker.getPosition());
 
         // Wait for the fight to start and the attacker to win
-        Utils.waitForFightToStart(map, attacker, defender);
+        Utils.waitForFightToStart(attacker, defender);
         Utils.waitForSoldierToWinFight(attacker);
 
         // Verify the attacker was hurt during the fight

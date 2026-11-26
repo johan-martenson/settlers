@@ -1,5 +1,6 @@
 package org.appland.settlers.rest.resource;
 
+import org.appland.settlers.assets.CompassDirection;
 import org.appland.settlers.assets.Nation;
 import org.appland.settlers.maps.MapFile;
 import org.appland.settlers.model.AttackStrength;
@@ -12,13 +13,16 @@ import org.appland.settlers.model.Point;
 import org.appland.settlers.model.ResourceLevel;
 import org.appland.settlers.model.Road;
 import org.appland.settlers.model.TransportCategory;
+import org.appland.settlers.model.actors.Ship;
 import org.appland.settlers.model.buildings.Building;
+import org.appland.settlers.model.buildings.Harbor;
+import org.appland.settlers.model.buildings.Shipyard;
 import org.appland.settlers.model.buildings.Storehouse;
 import org.appland.settlers.model.messages.Message;
 import org.json.simple.JSONArray;
 
-import java.util.List;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -126,7 +130,10 @@ public class Commands {
             entry(REMOVE_FLAG, id("id", Flag.class)),
             entry(REMOVE_BUILDING, id("id", Building.class)),
             entry(MARK_GAME_MESSAGES_READ, id("playerId", Player.class), values("messageIds", String.class)),
-            entry(CHEAT, id("playerId", Player.class), value("cheatCode", String.class))
+            entry(CHEAT, id("playerId", Player.class), value("cheatCode", String.class)),
+            entry(PREPARE_FOR_EXPEDITION, id("houseId", Harbor.class)),
+            entry(START_EXPEDITION, id("shipId", Ship.class), value("direction", CompassDirection.class)),
+            entry(PRODUCE_SHIPS, id("shipyardId", Shipyard.class), value("shouldProduceShips", Boolean.class))
     );
 
     private static Map.Entry<Command, CommandDefinition> entry(Command command, WebsocketApi.Parameter... parameters) {

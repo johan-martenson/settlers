@@ -1096,7 +1096,7 @@ public class TestTransportation {
         var road3 = map.placeAutoSelectedRoad(player0, flag1, sawmill.getFlag());
 
         // Wait for the roads to get populated
-        Utils.waitForRoadsToGetAssignedCouriers(map, road0, road1, road2, road3);
+        Utils.waitForRoadsToGetAssignedCouriers(road0, road1, road2, road3);
 
         // Remove all planks, wood and stones in the headquarter
         Utils.adjustInventoryTo(headquarter0, PLANK, 0);
@@ -1111,7 +1111,7 @@ public class TestTransportation {
         Utils.waitForCouriersToBeIdle(courier, courier3, courier4);
 
         // Place a cargo on the headquarter's flag for the sawmill
-        var cargo = Utils.placeCargo(map, WOOD, headquarter0.getFlag(), sawmill);
+        var cargo = Utils.placeCargo(WOOD, headquarter0.getFlag(), sawmill);
 
         // Wait for the first courier to pick up the cargo
         Utils.fastForwardUntilWorkerCarriesCargo(courier, cargo);
@@ -1483,7 +1483,7 @@ public class TestTransportation {
         map.placeAutoSelectedRoad(player0, flag0, headquarter1.getFlag());
 
         // Wait for the roads to get assigned couriers
-        var couriers = Utils.waitForRoadsToGetAssignedCouriers(map, road0, road1, road2);
+        var couriers = Utils.waitForRoadsToGetAssignedCouriers(road0, road1, road2);
 
         // Put a cargo at the first flag and target it to the sawmill
         var cargo = new Cargo(WOOD, map);

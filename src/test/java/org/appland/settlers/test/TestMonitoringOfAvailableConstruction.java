@@ -64,7 +64,7 @@ public class TestMonitoringOfAvailableConstruction {
         // Verify that the event for the changed available construction when a flag is placed is correct
         assertEquals(monitor.getEvents().size(), 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         var point1 = new Point(10, 10);
         var flag0 = map.placeFlag(player0, point1);
@@ -75,7 +75,7 @@ public class TestMonitoringOfAvailableConstruction {
 
         assertTrue(gameChanges.changedAvailableConstruction().size() > 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
     }
 
     @Test
@@ -104,7 +104,7 @@ public class TestMonitoringOfAvailableConstruction {
         // Verify that the event for the changed available construction when a flag is placed is correct
         assertEquals(monitor.getEvents().size(), 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         var point1 = new Point(10, 10);
         var flag0 = map.placeFlag(player0, point1);
@@ -115,7 +115,7 @@ public class TestMonitoringOfAvailableConstruction {
 
         assertTrue(gameChanges.changedAvailableConstruction().size() > 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         // Verify that the event is only sent once
         Utils.fastForward(10, map);
@@ -155,7 +155,7 @@ public class TestMonitoringOfAvailableConstruction {
         // Verify that the event for the changed available construction when a flag is removed is correct
         assertEquals(monitor.getEvents().size(), 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         map.removeFlag(flag0);
 
@@ -165,7 +165,7 @@ public class TestMonitoringOfAvailableConstruction {
 
         assertTrue(gameChanges.changedAvailableConstruction().size() > 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
     }
 
     @Test
@@ -198,7 +198,7 @@ public class TestMonitoringOfAvailableConstruction {
         // Verify that the event for the changed available construction when a flag is removed is correct
         assertEquals(monitor.getEvents().size(), 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         map.removeFlag(flag0);
 
@@ -208,7 +208,7 @@ public class TestMonitoringOfAvailableConstruction {
 
         assertTrue(gameChanges.changedAvailableConstruction().size() > 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         // Verify that the event is only sent once
         Utils.fastForward(10, map);
@@ -244,7 +244,7 @@ public class TestMonitoringOfAvailableConstruction {
         // Verify that the event for the changed available construction when a flag is placed is correct
         assertEquals(monitor.getEvents().size(), 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         var point1 = new Point(10, 10);
         var tree0 = map.placeTree(point1, Tree.TreeType.PINE, Tree.TreeSize.FULL_GROWN);
@@ -255,7 +255,7 @@ public class TestMonitoringOfAvailableConstruction {
 
         assertTrue(gameChanges.changedAvailableConstruction().size() > 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
     }
 
     @Test
@@ -284,7 +284,7 @@ public class TestMonitoringOfAvailableConstruction {
         // Verify that the event for the changed available construction when a flag is placed is correct
         assertEquals(monitor.getEvents().size(), 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         var point1 = new Point(10, 10);
         var tree0 = map.placeTree(point1, Tree.TreeType.PINE, Tree.TreeSize.FULL_GROWN);
@@ -295,7 +295,7 @@ public class TestMonitoringOfAvailableConstruction {
 
         assertTrue(gameChanges.changedAvailableConstruction().size() > 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         // Verify that the event is only sent once
         Utils.fastForward(10, map);
@@ -343,7 +343,7 @@ public class TestMonitoringOfAvailableConstruction {
         Utils.waitForBuildingToBeConstructed(woodcutter);
 
         // Verify that the event for the changed available construction when a tree is removed is correct
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         Utils.waitForTreeToDisappearFromMap(tree0, map);
 
@@ -351,7 +351,7 @@ public class TestMonitoringOfAvailableConstruction {
 
         assertTrue(gameChanges.changedAvailableConstruction().size() > 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
     }
 
     @Test
@@ -392,7 +392,7 @@ public class TestMonitoringOfAvailableConstruction {
         Utils.waitForBuildingToBeConstructed(woodcutter);
 
         // Verify that the event for the changed available construction when a tree is removed is correct
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         Utils.waitForTreeToDisappearFromMap(tree0, map);
 
@@ -400,7 +400,7 @@ public class TestMonitoringOfAvailableConstruction {
 
         assertTrue(gameChanges.changedAvailableConstruction().size() > 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         // Verify that the event is only sent once
         Utils.fastForward(10, map);
@@ -436,7 +436,7 @@ public class TestMonitoringOfAvailableConstruction {
         // Verify that the event for the changed available construction when a flag is placed is correct
         assertEquals(monitor.getEvents().size(), 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         var point1 = new Point(10, 10);
         var woodcutter0 = map.placeBuilding(new Woodcutter(player0), point1);
@@ -447,7 +447,7 @@ public class TestMonitoringOfAvailableConstruction {
 
         assertTrue(gameChanges.changedAvailableConstruction().size() > 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
     }
 
     @Test
@@ -476,7 +476,7 @@ public class TestMonitoringOfAvailableConstruction {
         // Verify that the event for the changed available construction when a flag is placed is correct
         assertEquals(monitor.getEvents().size(), 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         var point1 = new Point(10, 10);
         var woodcutter0 = map.placeBuilding(new Woodcutter(player0), point1);
@@ -487,7 +487,7 @@ public class TestMonitoringOfAvailableConstruction {
 
         assertTrue(gameChanges.changedAvailableConstruction().size() > 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         // Verify that the event is only sent once
         Utils.fastForward(10, map);
@@ -528,7 +528,7 @@ public class TestMonitoringOfAvailableConstruction {
         );
 
         // Verify that the event for the changed available construction when a small building is removed is correct
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         woodcutter0.tearDown();
 
@@ -539,7 +539,7 @@ public class TestMonitoringOfAvailableConstruction {
         assertNotEquals(gameChanges.changedBuildings().size(), 0);
         assertTrue(gameChanges.changedAvailableConstruction().size() > 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
     }
 
     @Test
@@ -573,7 +573,7 @@ public class TestMonitoringOfAvailableConstruction {
         );
 
         // Verify that the event for the changed available construction when a small building is removed is correct
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         woodcutter0.tearDown();
 
@@ -584,7 +584,7 @@ public class TestMonitoringOfAvailableConstruction {
         assertNotEquals(gameChanges.changedBuildings().size(), 0);
         assertTrue(gameChanges.changedAvailableConstruction().size() > 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         // Verify that the event is only sent once
         Utils.fastForward(10, map);
@@ -625,7 +625,7 @@ public class TestMonitoringOfAvailableConstruction {
         );
 
         // Verify that the event for the changed available construction when a small building is removed is correct
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         woodcutter0.tearDown();
 
@@ -638,7 +638,7 @@ public class TestMonitoringOfAvailableConstruction {
         assertNotEquals(gameChanges.changedBuildings().size(), 0);
         assertTrue(gameChanges.changedAvailableConstruction().size() > 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
     }
 
     @Test
@@ -672,7 +672,7 @@ public class TestMonitoringOfAvailableConstruction {
         );
 
         // Verify that the event for the changed available construction when a small building is removed is correct
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         woodcutter0.tearDown();
 
@@ -685,7 +685,7 @@ public class TestMonitoringOfAvailableConstruction {
         assertNotEquals(gameChanges.changedBuildings().size(), 0);
         assertTrue(gameChanges.changedAvailableConstruction().size() > 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         // Verify that the event is only sent once
         Utils.fastForward(10, map);
@@ -726,7 +726,7 @@ public class TestMonitoringOfAvailableConstruction {
         );
 
         // Verify that the event for the changed available construction when a small building is removed is correct
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         woodcutter0.tearDown();
 
@@ -737,7 +737,7 @@ public class TestMonitoringOfAvailableConstruction {
         assertNotEquals(gameChanges.removedBuildings().size(), 0);
         assertTrue(gameChanges.changedAvailableConstruction().size() > 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
     }
 
     @Test
@@ -771,7 +771,7 @@ public class TestMonitoringOfAvailableConstruction {
         );
 
         // Verify that the event for the changed available construction when a small building is removed is correct
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         woodcutter0.tearDown();
 
@@ -782,7 +782,7 @@ public class TestMonitoringOfAvailableConstruction {
         assertNotEquals(gameChanges.removedBuildings().size(), 0);
         assertTrue(gameChanges.changedAvailableConstruction().size() > 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         // Verify that the event is only sent once
         Utils.fastForward(10, map);
@@ -818,7 +818,7 @@ public class TestMonitoringOfAvailableConstruction {
         // Verify that the event for the changed available construction when a flag is placed is correct
         assertEquals(monitor.getEvents().size(), 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         var point1 = new Point(10, 10);
         var sawmill0 = map.placeBuilding(new Sawmill(player0), point1);
@@ -829,7 +829,7 @@ public class TestMonitoringOfAvailableConstruction {
 
         assertTrue(gameChanges.changedAvailableConstruction().size() > 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
     }
 
     @Test
@@ -858,7 +858,7 @@ public class TestMonitoringOfAvailableConstruction {
         // Verify that the event for the changed available construction when a flag is placed is correct
         assertEquals(monitor.getEvents().size(), 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         var point1 = new Point(10, 10);
         var sawmill0 = map.placeBuilding(new Sawmill(player0), point1);
@@ -869,7 +869,7 @@ public class TestMonitoringOfAvailableConstruction {
 
         assertTrue(gameChanges.changedAvailableConstruction().size() > 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         // Verify that the event is only sent once
         Utils.fastForward(10, map);
@@ -909,7 +909,7 @@ public class TestMonitoringOfAvailableConstruction {
         // Verify that the event for the changed available construction when a medium building is torn down is correct
         assertEquals(monitor.getEvents().size(), 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         sawmill0.tearDown();
 
@@ -919,7 +919,7 @@ public class TestMonitoringOfAvailableConstruction {
 
         assertTrue(gameChanges.changedAvailableConstruction().size() > 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
     }
 
     @Test
@@ -952,7 +952,7 @@ public class TestMonitoringOfAvailableConstruction {
         // Verify that the event for the changed available construction when a medium building is torn down is correct
         assertEquals(monitor.getEvents().size(), 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         sawmill0.tearDown();
 
@@ -962,7 +962,7 @@ public class TestMonitoringOfAvailableConstruction {
 
         assertTrue(gameChanges.changedAvailableConstruction().size() > 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         // Verify that the event is only sent once
         Utils.fastForward(10, map);
@@ -1005,7 +1005,7 @@ public class TestMonitoringOfAvailableConstruction {
         // Verify that the event for the changed available construction when a medium building has burnt down is correct
         assertEquals(monitor.getEvents().size(), 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         sawmill0.tearDown();
 
@@ -1013,7 +1013,7 @@ public class TestMonitoringOfAvailableConstruction {
 
         assertTrue(monitor.getLastEvent().changedAvailableConstruction().size() > 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
     }
 
     @Test
@@ -1049,7 +1049,7 @@ public class TestMonitoringOfAvailableConstruction {
         // Verify that the event for the changed available construction when a medium building has burnt down is correct
         assertEquals(monitor.getEvents().size(), 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         sawmill0.tearDown();
 
@@ -1059,7 +1059,7 @@ public class TestMonitoringOfAvailableConstruction {
 
         assertTrue(gameChanges.changedAvailableConstruction().size() > 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         // Verify that the event is only sent once
         Utils.fastForward(10, map);
@@ -1102,7 +1102,7 @@ public class TestMonitoringOfAvailableConstruction {
         // Verify that the event for the changed available construction when a medium building has burnt down is correct
         assertEquals(monitor.getEvents().size(), 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         sawmill0.tearDown();
 
@@ -1112,7 +1112,7 @@ public class TestMonitoringOfAvailableConstruction {
 
         assertTrue(gameChanges.changedAvailableConstruction().size() > 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
     }
 
     @Test
@@ -1148,7 +1148,7 @@ public class TestMonitoringOfAvailableConstruction {
         // Verify that the event for the changed available construction when a medium building has burnt down is correct
         assertEquals(monitor.getEvents().size(), 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         sawmill0.tearDown();
 
@@ -1158,7 +1158,7 @@ public class TestMonitoringOfAvailableConstruction {
 
         assertTrue(gameChanges.changedAvailableConstruction().size() > 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         // Verify that the event is only sent once
         Utils.fastForward(10, map);
@@ -1194,7 +1194,7 @@ public class TestMonitoringOfAvailableConstruction {
         // Verify that the event for the changed available construction when a flag is placed is correct
         assertEquals(monitor.getEvents().size(), 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         var point1 = new Point(10, 10);
         var farm0 = map.placeBuilding(new Farm(player0), point1);
@@ -1205,7 +1205,7 @@ public class TestMonitoringOfAvailableConstruction {
 
         assertTrue(gameChanges.changedAvailableConstruction().size() > 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
     }
 
     @Test
@@ -1234,7 +1234,7 @@ public class TestMonitoringOfAvailableConstruction {
         // Verify that the event for the changed available construction when a flag is placed is correct
         assertEquals(monitor.getEvents().size(), 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         var point1 = new Point(10, 10);
         var farm0 = map.placeBuilding(new Farm(player0), point1);
@@ -1245,7 +1245,7 @@ public class TestMonitoringOfAvailableConstruction {
 
         assertTrue(gameChanges.changedAvailableConstruction().size() > 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         // Verify that the event is only sent once
         Utils.fastForward(10, map);
@@ -1291,7 +1291,7 @@ public class TestMonitoringOfAvailableConstruction {
         // Verify that the event for the changed available construction when a flag is placed is correct
         assertEquals(monitor.getEvents().size(), 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         farm0.tearDown();
 
@@ -1301,7 +1301,7 @@ public class TestMonitoringOfAvailableConstruction {
 
         assertTrue(gameChanges.changedAvailableConstruction().size() > 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
     }
 
     @Test
@@ -1340,7 +1340,7 @@ public class TestMonitoringOfAvailableConstruction {
         // Verify that the event for the changed available construction when a flag is placed is correct
         assertEquals(monitor.getEvents().size(), 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         farm0.tearDown();
 
@@ -1350,7 +1350,7 @@ public class TestMonitoringOfAvailableConstruction {
 
         assertTrue(gameChanges.changedAvailableConstruction().size() > 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         // Verify that the event is only sent once
         Utils.fastForward(10, map);
@@ -1396,7 +1396,7 @@ public class TestMonitoringOfAvailableConstruction {
         // Verify that the event for the changed available construction when a flag is placed is correct
         assertEquals(monitor.getEvents().size(), 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         farm0.tearDown();
 
@@ -1406,7 +1406,7 @@ public class TestMonitoringOfAvailableConstruction {
 
         assertTrue(gameChanges.changedAvailableConstruction().size() > 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
     }
 
     @Test
@@ -1445,7 +1445,7 @@ public class TestMonitoringOfAvailableConstruction {
         // Verify that the event for the changed available construction when a flag is placed is correct
         assertEquals(monitor.getEvents().size(), 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         farm0.tearDown();
 
@@ -1455,7 +1455,7 @@ public class TestMonitoringOfAvailableConstruction {
 
         assertTrue(gameChanges.changedAvailableConstruction().size() > 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         // Verify that the event is only sent once
         Utils.fastForward(10, map);
@@ -1491,7 +1491,7 @@ public class TestMonitoringOfAvailableConstruction {
         // Verify that the event for the changed available construction when a road is placed is correct
         assertEquals(monitor.getEvents().size(), 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         var point1 = new Point(10, 10);
         var point2 = new Point(18, 10);
@@ -1507,7 +1507,7 @@ public class TestMonitoringOfAvailableConstruction {
 
         assertTrue(gameChanges.changedAvailableConstruction().size() > 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
     }
 
     @Test
@@ -1536,7 +1536,7 @@ public class TestMonitoringOfAvailableConstruction {
         // Verify that the event for the changed available construction when a road is placed is correct
         assertEquals(monitor.getEvents().size(), 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         var point1 = new Point(10, 10);
         var point2 = new Point(18, 10);
@@ -1552,7 +1552,7 @@ public class TestMonitoringOfAvailableConstruction {
 
         assertTrue(gameChanges.changedAvailableConstruction().size() > 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         // Verify that the event is only sent once
         Utils.fastForward(10, map);
@@ -1597,7 +1597,7 @@ public class TestMonitoringOfAvailableConstruction {
         // Verify that the event for the changed available construction when a road is placed is correct
         assertEquals(monitor.getEvents().size(), 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         map.removeRoad(road0);
 
@@ -1607,7 +1607,7 @@ public class TestMonitoringOfAvailableConstruction {
 
         assertTrue(gameChanges.changedAvailableConstruction().size() > 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
     }
 
     @Test
@@ -1645,7 +1645,7 @@ public class TestMonitoringOfAvailableConstruction {
         // Verify that the event for the changed available construction when a road is placed is correct
         assertEquals(monitor.getEvents().size(), 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         map.removeRoad(road0);
 
@@ -1655,7 +1655,7 @@ public class TestMonitoringOfAvailableConstruction {
 
         assertTrue(gameChanges.changedAvailableConstruction().size() > 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         // Verify that the event is only sent once
         Utils.fastForward(10, map);
@@ -1691,7 +1691,7 @@ public class TestMonitoringOfAvailableConstruction {
         // Verify that the event for the changed available construction when a road is placed is correct
         assertEquals(monitor.getEvents().size(), 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         var point1 = new Point(10, 10);
         var point2 = new Point(14, 14);
@@ -1707,7 +1707,7 @@ public class TestMonitoringOfAvailableConstruction {
 
         assertTrue(gameChanges.changedAvailableConstruction().size() > 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
     }
 
     @Test
@@ -1736,7 +1736,7 @@ public class TestMonitoringOfAvailableConstruction {
         // Verify that the event for the changed available construction when a road is placed is correct
         assertEquals(monitor.getEvents().size(), 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         var point1 = new Point(10, 10);
         var point2 = new Point(14, 14);
@@ -1752,7 +1752,7 @@ public class TestMonitoringOfAvailableConstruction {
 
         assertTrue(gameChanges.changedAvailableConstruction().size() > 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         // Verify that the event is only sent once
         Utils.fastForward(10, map);
@@ -1788,7 +1788,7 @@ public class TestMonitoringOfAvailableConstruction {
         // Verify that the event for the changed available construction when a road is placed is correct
         assertEquals(monitor.getEvents().size(), 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         var point1 = new Point(10, 10);
         var point2 = new Point(14, 14);
@@ -1804,7 +1804,7 @@ public class TestMonitoringOfAvailableConstruction {
 
         assertTrue(gameChanges.changedAvailableConstruction().size() > 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
     }
 
     @Test
@@ -1833,7 +1833,7 @@ public class TestMonitoringOfAvailableConstruction {
         // Verify that the event for the changed available construction when a road is placed is correct
         assertEquals(monitor.getEvents().size(), 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         var point1 = new Point(10, 10);
         var point2 = new Point(14, 14);
@@ -1849,7 +1849,7 @@ public class TestMonitoringOfAvailableConstruction {
 
         assertTrue(gameChanges.changedAvailableConstruction().size() > 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         // Verify that the event is only sent once
         Utils.fastForward(10, map);
@@ -1894,7 +1894,7 @@ public class TestMonitoringOfAvailableConstruction {
         // Verify that the event for the changed available construction when a road is placed is correct
         assertEquals(monitor.getEvents().size(), 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         map.removeRoad(road0);
 
@@ -1904,7 +1904,7 @@ public class TestMonitoringOfAvailableConstruction {
 
         assertTrue(gameChanges.changedAvailableConstruction().size() > 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
     }
 
     @Test
@@ -1942,7 +1942,7 @@ public class TestMonitoringOfAvailableConstruction {
         // Verify that the event for the changed available construction when a road is placed is correct
         assertEquals(monitor.getEvents().size(), 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         map.removeRoad(road0);
 
@@ -1952,7 +1952,7 @@ public class TestMonitoringOfAvailableConstruction {
 
         assertTrue(gameChanges.changedAvailableConstruction().size() > 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         // Verify that the event is only sent once
         Utils.fastForward(10, map);
@@ -1988,7 +1988,7 @@ public class TestMonitoringOfAvailableConstruction {
         // Verify that the event for the changed available construction when a road is placed is correct
         assertEquals(monitor.getEvents().size(), 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         var point1 = new Point(14, 10);
 
@@ -2002,7 +2002,7 @@ public class TestMonitoringOfAvailableConstruction {
 
         assertTrue(gameChanges.changedAvailableConstruction().size() > 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
     }
 
     @Test
@@ -2031,7 +2031,7 @@ public class TestMonitoringOfAvailableConstruction {
         // Verify that the event for the changed available construction when a road is placed is correct
         assertEquals(monitor.getEvents().size(), 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         var point1 = new Point(14, 10);
 
@@ -2043,7 +2043,7 @@ public class TestMonitoringOfAvailableConstruction {
 
         assertTrue(gameChanges.changedAvailableConstruction().size() > 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         // Verify that the event is only sent once
         Utils.fastForward(10, map);
@@ -2086,7 +2086,7 @@ public class TestMonitoringOfAvailableConstruction {
         var farmer = (Farmer) farm0.getWorker();
 
         for (int i = 0; i < 10_000; i++) {
-            var crop = Utils.waitForFarmerToPlantCrop(map, farmer);
+            var crop = Utils.waitForFarmerToPlantCrop(farmer);
 
             if (availableHousesBeforeCrops.get(crop.getPosition().upLeft()) != null) {
                 break;
@@ -2114,7 +2114,7 @@ public class TestMonitoringOfAvailableConstruction {
         assertNull(map.isAvailableHousePoint(player0, crop.getPosition().upLeft()));
         assertNotNull(availableHousesBeforeCrops.get(crop.getPosition().upLeft()));
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         Utils.waitForCropToGetHarvested(map, crop);
 
@@ -2127,7 +2127,7 @@ public class TestMonitoringOfAvailableConstruction {
         assertTrue(gameChanges.changedAvailableConstruction().contains(crop.getPosition()));
         assertNotNull(map.isAvailableHousePoint(player0, crop.getPosition().upLeft()));
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
     }
 
     @Test
@@ -2154,7 +2154,7 @@ public class TestMonitoringOfAvailableConstruction {
         Utils.waitForNonMilitaryBuildingToGetPopulated(farm0);
 
         // Wait for the farmer to plant a crop
-        var crop = Utils.waitForFarmerToPlantCrop(map, (Farmer)farm0.getWorker());
+        var crop = Utils.waitForFarmerToPlantCrop((Farmer)farm0.getWorker());
 
         // Set up monitoring subscription for the player
         var monitor = new Utils.GameViewMonitor();
@@ -2169,13 +2169,13 @@ public class TestMonitoringOfAvailableConstruction {
         // Verify that the event for the changed available construction when the farmer harvests the crop
         assertEquals(monitor.getEvents().size(), 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         Utils.waitForCropToGetHarvested(map, crop);
 
         var gameChanges = monitor.getLastEvent();
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         // Verify that the event is only sent once
         Utils.fastForward(10, map);
@@ -2209,7 +2209,7 @@ public class TestMonitoringOfAvailableConstruction {
         Utils.waitForNonMilitaryBuildingToGetPopulated(farm0);
 
         // Wait for the farmer to plant a crop
-        var crop = Utils.waitForFarmerToPlantCrop(map, (Farmer)farm0.getWorker());
+        var crop = Utils.waitForFarmerToPlantCrop((Farmer)farm0.getWorker());
 
         // Set up monitoring subscription for the player
         var monitor = new Utils.GameViewMonitor();
@@ -2224,7 +2224,7 @@ public class TestMonitoringOfAvailableConstruction {
         // Verify that the event for the changed available construction when the farmer harvests the crop
         assertEquals(monitor.getEvents().size(), 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         Utils.waitForCropToGetHarvested(map, crop);
 
@@ -2235,7 +2235,7 @@ public class TestMonitoringOfAvailableConstruction {
         Utils.printPlayerLand(player0, List.of(crop.getPosition(), new Point(13, 19)));
         assertTrue(gameChanges.changedAvailableConstruction().size() > 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
     }
 
     @Test
@@ -2262,7 +2262,7 @@ public class TestMonitoringOfAvailableConstruction {
         Utils.waitForNonMilitaryBuildingToGetPopulated(farm0);
 
         // Wait for the farmer to plant a crop
-        var crop = Utils.waitForFarmerToPlantCrop(map, (Farmer)farm0.getWorker());
+        var crop = Utils.waitForFarmerToPlantCrop((Farmer)farm0.getWorker());
 
         // Set up monitoring subscription for the player
         var monitor = new Utils.GameViewMonitor();
@@ -2277,7 +2277,7 @@ public class TestMonitoringOfAvailableConstruction {
         // Verify that the event for the changed available construction when the farmer harvests the crop
         assertEquals(monitor.getEvents().size(), 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         Utils.waitForCropToGetHarvested(map, crop);
 
@@ -2287,7 +2287,7 @@ public class TestMonitoringOfAvailableConstruction {
 
         assertTrue(gameChanges.changedAvailableConstruction().size() > 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         // Verify that the event is only sent once
         monitor.clearEvents();
@@ -2363,7 +2363,7 @@ public class TestMonitoringOfAvailableConstruction {
         assertTrue(map.isAvailableFlagPoint(player0, barracks0.getFlag().getPosition().downLeft().downLeft()));
         assertFalse(gameChangesList.changedBorders().isEmpty());
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
     }
 
     @Test
@@ -2425,7 +2425,7 @@ public class TestMonitoringOfAvailableConstruction {
 
         assertNotEquals(gameChangesList.changedAvailableConstruction().size(), 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         // Verify that the event is only sent once
         monitor.clearEvents();
@@ -2502,7 +2502,7 @@ public class TestMonitoringOfAvailableConstruction {
         assertNotEquals(gameChangesList.changedBorders().size(), 0);
         assertNotEquals(gameChangesList.changedAvailableConstruction().size(), 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
     }
 
     @Test
@@ -2570,7 +2570,7 @@ public class TestMonitoringOfAvailableConstruction {
         assertNotEquals(gameChangesList.changedBorders().size(), 0);
         assertNotEquals(gameChangesList.changedAvailableConstruction().size(), 0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
 
         // Verify that the event is only sent once
         Utils.fastForward(10, map);
@@ -2617,7 +2617,7 @@ public class TestMonitoringOfAvailableConstruction {
         // Let the stonemason remove the final part of the stone and verify that an event is sent
         var stonemason = Utils.waitForWorkersOutsideBuilding(Stonemason.class, 1, player0).getFirst();
 
-        Utils.waitForStonemasonToStartGettingStone(map, stonemason);
+        Utils.waitForStonemasonToStartGettingStone(stonemason);
 
         // Set up monitoring subscription for the player
         var monitor = new Utils.GameViewMonitor();
@@ -2631,7 +2631,7 @@ public class TestMonitoringOfAvailableConstruction {
 
         assertEquals(monitor.getEvents().size(), 0);
 
-        Utils.waitForStonemasonToFinishGettingStone(map, stonemason);
+        Utils.waitForStonemasonToFinishGettingStone(stonemason);
 
         assertFalse(map.isStoneAtPoint(point1));
 
@@ -2644,7 +2644,7 @@ public class TestMonitoringOfAvailableConstruction {
 
         assertNotEquals(gameChanges.changedAvailableConstruction().size() ,0);
 
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
     }
 
     @Test
@@ -2684,7 +2684,7 @@ public class TestMonitoringOfAvailableConstruction {
         // Let the stonemason remove the final part of the stone and verify that an event is sent
         var stonemason = Utils.waitForWorkersOutsideBuilding(Stonemason.class, 1, player0).getFirst();
 
-        Utils.waitForStonemasonToStartGettingStone(map, stonemason);
+        Utils.waitForStonemasonToStartGettingStone(stonemason);
 
         // Set up monitoring subscription for the player
         var monitor = new Utils.GameViewMonitor();
@@ -2692,7 +2692,7 @@ public class TestMonitoringOfAvailableConstruction {
 
         assertEquals(monitor.getEvents().size(), 0);
 
-        Utils.waitForStonemasonToFinishGettingStone(map, stonemason);
+        Utils.waitForStonemasonToFinishGettingStone(stonemason);
 
         assertFalse(map.isStoneAtPoint(point1));
 
@@ -2751,7 +2751,7 @@ public class TestMonitoringOfAvailableConstruction {
         // Let the stonemason remove the final part of the stone and verify that an event is sent
         var stonemason = Utils.waitForWorkersOutsideBuilding(Stonemason.class, 1, player0).getFirst();
 
-        Utils.waitForStonemasonToStartGettingStone(map, stonemason);
+        Utils.waitForStonemasonToStartGettingStone(stonemason);
 
         // Set up monitoring subscription for the player
         var monitor = new Utils.GameViewMonitor();
@@ -2773,6 +2773,6 @@ public class TestMonitoringOfAvailableConstruction {
         assertFalse(map.isStoneAtPoint(point3));
         assertEquals(monitor.getEvents().stream().filter(gcl -> !gcl.removedStones().isEmpty()).count(), 3);
         assertEquals(monitor.getEvents().stream().filter(gcl -> !gcl.changedAvailableConstruction().isEmpty()).count(), 3);
-        monitor.assertMonitoredAvailableConstructionMatchesWithMap(map, player0);
+        monitor.assertMonitoredAvailableConstructionMatchesWithMap(player0);
     }
 }

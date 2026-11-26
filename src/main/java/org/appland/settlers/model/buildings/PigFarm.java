@@ -5,6 +5,7 @@
  */
 package org.appland.settlers.model.buildings;
 
+import org.appland.settlers.model.InvalidUserActionException;
 import org.appland.settlers.model.Player;
 import org.appland.settlers.model.actors.Pig;
 
@@ -71,5 +72,10 @@ public class PigFarm extends Building {
         SLOT_3,
         SLOT_4,
         SLOT_5,
+    }
+
+    @Override
+    public void evacuate() throws InvalidUserActionException {
+        throw new InvalidUserActionException("Can't evacuate pig farm.");
     }
 }

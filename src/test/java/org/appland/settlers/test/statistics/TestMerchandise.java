@@ -441,7 +441,7 @@ public class TestMerchandise {
         var stone = map.placeStone(point2, STONE_1, 7);
 
         // Wait for the stonemason to start cutting the stone
-        Utils.waitForStonemasonToStartGettingStone(map, stonemason);
+        Utils.waitForStonemasonToStartGettingStone(stonemason);
 
         // Verify that merchandise statistics for stones are updated when the stone is cut
         var merchandiseStatistics = map.getStatisticsManager().getPlayerStatistics(player0);
@@ -486,7 +486,7 @@ public class TestMerchandise {
         assertTrue(fisherman.isInsideBuilding());
 
         // Wait for the fisherman to be fishing
-        Utils.waitForFishermanToStartFishing(fisherman, map);
+        Utils.waitForFishermanToStartFishing(fisherman);
 
         // Verify that the merchandise statistics for food are updated when a fish is produced
         var merchandiseStatistics = map.getStatisticsManager().getPlayerStatistics(player0);
@@ -495,7 +495,7 @@ public class TestMerchandise {
         assertEquals(merchandiseStatistics.food().getMeasurements().getFirst().time(), 1);
         assertEquals(merchandiseStatistics.food().getMeasurements().getFirst().value(), 0);
 
-        Utils.waitForFishermanToStopFishing(fisherman, map);
+        Utils.waitForFishermanToStopFishing(fisherman);
 
         assertEquals(merchandiseStatistics.food().getMeasurements().size(), 2);
         assertTrue(merchandiseStatistics.food().getMeasurements().getLast().time() > 1);
@@ -1184,7 +1184,7 @@ public class TestMerchandise {
         var stone = map.placeStone(point2, STONE_1, 7);
 
         // Wait for the stonemason to start cutting the stone
-        Utils.waitForStonemasonToStartGettingStone(map, stonemason);
+        Utils.waitForStonemasonToStartGettingStone(stonemason);
 
         // Start listening to statistics events
         var monitor = new Utils.GameViewMonitor();
@@ -1236,7 +1236,7 @@ public class TestMerchandise {
         assertTrue(fisherman.isInsideBuilding());
 
         // Wait for the fisherman to be fishing
-        Utils.waitForFishermanToStartFishing(fisherman, map);
+        Utils.waitForFishermanToStartFishing(fisherman);
 
         // Start listening to statistics events
         var monitor = new Utils.GameViewMonitor();
@@ -1251,7 +1251,7 @@ public class TestMerchandise {
         assertEquals(merchandiseStatistics.food().getMeasurements().getFirst().time(), 1);
         assertEquals(merchandiseStatistics.food().getMeasurements().getFirst().value(), 0);
 
-        Utils.waitForFishermanToStopFishing(fisherman, map);
+        Utils.waitForFishermanToStopFishing(fisherman);
 
         assertEquals(monitor.getStatisticsEvents().size(), 1);
         assertEquals(merchandiseStatistics.food().getMeasurements().size(), 2);

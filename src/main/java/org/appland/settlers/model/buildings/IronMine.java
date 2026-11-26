@@ -6,6 +6,7 @@
 
 package org.appland.settlers.model.buildings;
 
+import org.appland.settlers.model.InvalidUserActionException;
 import org.appland.settlers.model.Player;
 
 import static org.appland.settlers.model.Material.BREAD;
@@ -32,5 +33,10 @@ public class IronMine extends Building {
     @Override
     public boolean isMine() {
         return true;
+    }
+
+    @Override
+    public void evacuate() throws InvalidUserActionException {
+        throw new InvalidUserActionException("Can't evacuate iron mine.");
     }
 }

@@ -2353,4 +2353,43 @@ public class TestHarbor {
             map.stepTime();
         }
     }
+
+
+    @Test
+    public void testCannotEvacuateHarbor() throws Exception {
+
+        // Create a single player game
+        var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
+        var map = new GameMap(List.of(player0), 40, 41);
+
+        // Place a lake
+        var point0 = new Point(13, 9);
+        Utils.surroundPointWithVegetation(point0, Vegetation.WATER, map);
+
+        // Mark a possible place for a harbor
+        var point1 = new Point(10, 8);
+        map.setPossiblePlaceForHarbor(point1);
+
+        // Place headquarters
+        var point2 = new Point(5, 5);
+        var headquarter = map.placeBuilding(new Headquarter(player0), point2);
+
+        // Place harbor
+        var harbor = map.placeBuilding(new Harbor(player0), point1);
+
+        // Connect the harbor with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, harbor.getFlag(), headquarter.getFlag());
+
+        // Wait for the harbor to get constructed and occupied
+        Utils.waitForBuildingToBeConstructed(harbor);
+
+        var harborWorker = Utils.waitForNonMilitaryBuildingToGetPopulated(harbor);
+
+        // Verify that the harbor can't be evacuated
+        try {
+            harbor.evacuate();
+
+            fail();
+        } catch (InvalidUserActionException e) { }
+    }
 }

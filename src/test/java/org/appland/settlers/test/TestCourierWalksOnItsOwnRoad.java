@@ -69,7 +69,7 @@ public class TestCourierWalksOnItsOwnRoad {
         Utils.fastForwardUntilWorkerReachesPoint(courier, flag0.getPosition().left());
 
         // Make sure the courier is stuck
-        Utils.verifyWorkerDoesNotMove(map, courier, 20);
+        Utils.verifyWorkerDoesNotMove(courier, 20);
 
         // Place a second, longer road between the headquarter and the second flag
         var road3 = map.placeAutoSelectedRoad(player0, headquarter.getFlag(), flag1);
@@ -78,7 +78,7 @@ public class TestCourierWalksOnItsOwnRoad {
         var courier1 = Utils.waitForRoadToGetAssignedCourier(road3);
 
         // Wait for the new courier to carry a cargo
-        Utils.waitForFlagToHaveCargoWaiting(map, headquarter.getFlag(), PLANK);
+        Utils.waitForFlagToHaveCargoWaiting(headquarter.getFlag(), PLANK);
 
         assertTrue(headquarter.getFlag().getStackedCargo().stream().anyMatch(c -> c.getMaterial().equals(PLANK)));
 
@@ -91,7 +91,7 @@ public class TestCourierWalksOnItsOwnRoad {
         assertEquals(courier1.getCargo().getTarget(), headquarter);
         assertEquals(courier1.getTarget(), headquarter.getPosition());
 
-        Utils.verifyWorkerWalksOnPath(map, courier1,
+        Utils.verifyWorkerWalksOnPath(courier1,
                 flag1.getPosition(),
                 flag1.getPosition().downLeft(),
                 flag1.getPosition().downLeft().left(),
@@ -143,11 +143,11 @@ public class TestCourierWalksOnItsOwnRoad {
         Utils.waitForCouriersToBeIdle(courier, courier3);
 
         // Place cargo for the couriers to pick up
-        Utils.placeCargo(map, PLANK, woodcutter.getFlag(), headquarter);
-        Utils.placeCargo(map, STONE, flag0, woodcutter);
+        Utils.placeCargo(PLANK, woodcutter.getFlag(), headquarter);
+        Utils.placeCargo(STONE, flag0, woodcutter);
 
         // Wait for the couriers to carry cargo
-        Utils.fastForwardUntilWorkersCarryCargo(map, courier, courier3);
+        Utils.fastForwardUntilWorkersCarryCargo(courier, courier3);
 
         // Fill up the first flag to make it impossible to deliver cargo the fast way
         Utils.placeCargos(STONE, 8, flag1, woodcutter);
@@ -156,7 +156,7 @@ public class TestCourierWalksOnItsOwnRoad {
         Utils.fastForwardUntilWorkerReachesPoint(courier, flag1.getPosition().right());
 
         // Make sure the courier is stuck
-        Utils.verifyWorkerDoesNotMove(map, courier, 20);
+        Utils.verifyWorkerDoesNotMove(courier, 20);
 
         // Place a second, longer road between the second flag and the headquarter
         var road3 = map.placeAutoSelectedRoad(player0, flag0, woodcutter.getFlag());
@@ -165,7 +165,7 @@ public class TestCourierWalksOnItsOwnRoad {
         var courier1 = Utils.waitForRoadToGetAssignedCourier(road3);
 
         // Place a cargo for the courier to pick up
-        Utils.placeCargo(map, GOLD, woodcutter.getFlag(), headquarter);
+        Utils.placeCargo(GOLD, woodcutter.getFlag(), headquarter);
 
         // Wait for the new courier to carry a cargo
         Utils.fastForwardUntilWorkerCarriesCargo(courier1);
@@ -176,7 +176,7 @@ public class TestCourierWalksOnItsOwnRoad {
         assertEquals(courier1.getCargo().getTarget(), headquarter);
         assertEquals(courier1.getTarget(), flag0.getPosition());
 
-        Utils.verifyWorkerWalksOnPath(map, courier1,
+        Utils.verifyWorkerWalksOnPath(courier1,
                 woodcutter.getFlag().getPosition(),
                 woodcutter.getFlag().getPosition().downLeft(),
                 woodcutter.getFlag().getPosition().downLeft().left(),
@@ -226,7 +226,7 @@ public class TestCourierWalksOnItsOwnRoad {
         Utils.fastForwardUntilWorkerReachesPoint(courier, flag0.getPosition().left());
 
         // Make sure the courier is stuck
-        Utils.verifyWorkerDoesNotMove(map, courier, 20);
+        Utils.verifyWorkerDoesNotMove(courier, 20);
 
         // Wait for a second cargo for the woodcutter to get placed on the headquarters' flag
         Utils.waitForFlagToGetStackedCargo(headquarter.getFlag(), 1);
@@ -253,7 +253,7 @@ public class TestCourierWalksOnItsOwnRoad {
         assertEquals(courier1.getCargo().getTarget(), woodcutter);
         assertEquals(courier1.getTarget(), woodcutter.getPosition());
 
-        Utils.verifyWorkerWalksOnPath(map, courier1,
+        Utils.verifyWorkerWalksOnPath(courier1,
                 headquarter.getFlag().getPosition(),
                 headquarter.getFlag().getPosition().downRight(),
                 headquarter.getFlag().getPosition().downRight().right(),
@@ -303,7 +303,7 @@ public class TestCourierWalksOnItsOwnRoad {
         var courier = Utils.waitForRoadToGetAssignedCourier(road2);
 
         // Place a cargo for the courier to pick up
-        Utils.placeCargo(map, PLANK, woodcutter.getFlag(), headquarter);
+        Utils.placeCargo(PLANK, woodcutter.getFlag(), headquarter);
 
         // Wait for the courier to carry cargo
         Utils.fastForwardUntilWorkerCarriesCargo(courier);
@@ -317,7 +317,7 @@ public class TestCourierWalksOnItsOwnRoad {
         Utils.fastForwardUntilWorkerReachesPoint(courier, flag1.getPosition().right());
 
         // Make sure the courier is stuck
-        Utils.verifyWorkerDoesNotMove(map, courier, 20);
+        Utils.verifyWorkerDoesNotMove(courier, 20);
 
         // Place a second, longer road between the second flag and the headquarter
         var road3 = map.placeAutoSelectedRoad(player0, headquarter.getFlag(), woodcutter.getFlag());
@@ -326,7 +326,7 @@ public class TestCourierWalksOnItsOwnRoad {
         var courier1 = Utils.waitForRoadToGetAssignedCourier(road3);
 
         // Place a cargo for the courier to pick up
-        Utils.placeCargo(map, GOLD, woodcutter.getFlag(), headquarter);
+        Utils.placeCargo(GOLD, woodcutter.getFlag(), headquarter);
 
         // Wait for the new courier to carry a cargo
         Utils.fastForwardUntilWorkerCarriesCargo(courier1);
@@ -337,7 +337,7 @@ public class TestCourierWalksOnItsOwnRoad {
         assertEquals(courier1.getCargo().getTarget(), headquarter);
         assertEquals(courier1.getTarget(), headquarter.getPosition());
 
-        Utils.verifyWorkerWalksOnPath(map, courier1,
+        Utils.verifyWorkerWalksOnPath(courier1,
                 woodcutter.getFlag().getPosition(),
                 woodcutter.getFlag().getPosition().downLeft(),
                 woodcutter.getFlag().getPosition().downLeft().left(),

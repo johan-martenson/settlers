@@ -379,7 +379,7 @@ public class TestWorkerHasDirections {
         assertTrue(forester.isPlanting());
 
         // Wait for the forester to plant the tree
-        Utils.waitForForesterToStopPlantingTree(forester, map);
+        Utils.waitForForesterToStopPlantingTree(forester);
 
         // Verify that the forester goes back home
         assertFalse(forester.isPlanting());
@@ -412,7 +412,7 @@ public class TestWorkerHasDirections {
         var courier = Utils.waitForRoadToGetAssignedCourier(road0);
 
         // Wait for the courier to stand in the middle of the road
-        Utils.waitForWorkerToGoToPoint(map, courier, point3.left());
+        Utils.waitForWorkerToGoToPoint(courier, point3.left());
 
         // Place forester hut
         var point2 = new Point(19, 9);
@@ -467,7 +467,7 @@ public class TestWorkerHasDirections {
             }
 
             // Wait for the fisherman to leave the house
-            Utils.waitForWorkerToBeOutside(fisherman, map);
+            Utils.waitForWorkerToBeOutside(fisherman);
 
             // Wait for the fisherman to get to the fishing spot
             Utils.fastForwardUntilWorkerReachesPoint(fisherman, fisherman.getTarget());
@@ -484,7 +484,7 @@ public class TestWorkerHasDirections {
             }
 
             // Wait for the fisherman to finish fishing
-            Utils.waitForFishermanToStopFishing(fisherman, map);
+            Utils.waitForFishermanToStopFishing(fisherman);
 
             // Wait for the fisherman to go back to the fishery
             assertEquals(fisherman.getTarget(), fishery.getPosition());
@@ -492,7 +492,7 @@ public class TestWorkerHasDirections {
             Utils.fastForwardUntilWorkerReachesPoint(fisherman, fishery.getPosition());
 
             // Wait for the fisherman to leave the fish by the flag and go back to the house
-            Utils.waitForWorkerToBeOutside(fisherman, map);
+            Utils.waitForWorkerToBeOutside(fisherman);
 
             assertEquals(fisherman.getTarget(), fishery.getFlag().getPosition());
 
@@ -556,7 +556,7 @@ public class TestWorkerHasDirections {
         // Wait for the fisherman to fish by the lake
 
         // Wait for the fisherman to leave the house
-        Utils.waitForWorkerToBeOutside(fisherman, map);
+        Utils.waitForWorkerToBeOutside(fisherman);
 
         // Wait for the fisherman to get to the fishing spot
         Utils.fastForwardUntilWorkerReachesPoint(fisherman, fisherman.getTarget());

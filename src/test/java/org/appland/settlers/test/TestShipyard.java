@@ -982,7 +982,7 @@ public class TestShipyard {
 
         Utils.fastForwardUntilWorkerReachesPoint(ship, point4);
 
-        Utils.verifyWorkersDoNotMove(map, ship);
+        Utils.verifyWorkersDoNotMove(ship);
     }
 
     @Test
@@ -2040,7 +2040,7 @@ public class TestShipyard {
         assertFalse(map.isAvailableFlagPoint(player0, point));
 
         // Wait for the ship to get fully constructed
-        Utils.waitForShipToGetBuilt(map, ship);
+        Utils.waitForShipToGetBuilt(ship);
 
         assertTrue(ship.isReady());
         assertFalse(ship.isUnderConstruction());
@@ -2251,7 +2251,7 @@ public class TestShipyard {
         Utils.constructHouse(storehouse0);
 
         // Destroy the shipyard
-        Utils.waitForWorkerToBeInside(shipwright, map);
+        Utils.waitForWorkerToBeInside(shipwright);
 
         assertTrue(shipwright.isInsideBuilding());
         assertEquals(shipwright.getPosition(), shipyard0.getPosition());
@@ -2311,7 +2311,7 @@ public class TestShipyard {
         storehouse0.tearDown();
 
         // Destroy the shipyard
-        Utils.waitForWorkerToBeInside(shipwright, map);
+        Utils.waitForWorkerToBeInside(shipwright);
 
         assertTrue(shipwright.isInsideBuilding());
         assertEquals(shipwright.getPosition(), shipyard0.getPosition());
@@ -2374,7 +2374,7 @@ public class TestShipyard {
         Utils.waitForBuildingToBurnDown(storehouse0);
 
         // Wait for the shipwright to be inside the shipyard
-        Utils.waitForWorkerToBeInside(shipwright, map);
+        Utils.waitForWorkerToBeInside(shipwright);
 
         // Destroy the shipyard
         assertTrue(shipwright.isInsideBuilding());
@@ -3032,7 +3032,7 @@ public class TestShipyard {
 
         assertEquals(shipwright0.getTarget(), storehouse.getPosition());
 
-        Utils.verifyWorkerWalksToTargetOnRoads(map, shipwright0, storehouse.getPosition());
+        Utils.verifyWorkerWalksToTargetOnRoads(shipwright0, storehouse.getPosition());
 
         assertFalse(map.getWorkers().contains(shipwright0));
     }
@@ -3081,7 +3081,7 @@ public class TestShipyard {
         // Verify that the worker goes to the storage off-road when the shipyard is torn down
         headquarter0.blockDeliveryOfMaterial(SHIPWRIGHT);
 
-        Utils.waitForWorkerToBeInside(shipyard0.getWorker(), map);
+        Utils.waitForWorkerToBeInside(shipyard0.getWorker());
 
         assertTrue(map.findWayOffroad(shipyard0.getPosition(), storehouse.getPosition(), null).size() >
                 map.findWayOffroad(shipyard0.getPosition(), headquarter0.getPosition(), null).size());
@@ -3299,5 +3299,37 @@ public class TestShipyard {
         Utils.fastForwardUntilWorkerReachesPoint(shipwright, shipwright.getTarget());
 
         assertTrue(shipwright.isDead());
+    }
+
+
+    @Test
+    public void testCannotEvacuateShipyard() throws Exception {
+
+        // Create single player game
+        var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
+        var map = new GameMap(List.of(player0), 20, 21);
+
+        // Place headquarters
+        var point1 = new Point(15, 15);
+        var headquarter = map.placeBuilding(new Headquarter(player0), point1);
+
+        // Place shipyard
+        var point0 = new Point(10, 10);
+        var shipyard = map.placeBuilding(new Shipyard(player0), point0);
+
+        // Connect the shipyard with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, shipyard.getFlag(), headquarter.getFlag());
+
+        // Wait for the shipyard to get constructed and populated
+        Utils.waitForBuildingToBeConstructed(shipyard);
+
+        Utils.waitForNonMilitaryBuildingToGetPopulated(shipyard);
+
+        // Verify that the shipyard can't be evacuated
+        try {
+            shipyard.evacuate();
+
+            fail();
+        } catch (InvalidUserActionException e) { }
     }
 }

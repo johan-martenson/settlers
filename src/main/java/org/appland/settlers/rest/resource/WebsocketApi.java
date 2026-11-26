@@ -516,7 +516,7 @@ public class WebsocketApi implements PlayerGameViewMonitor,
         }
     }
 
-    void handleEvacuateHouse(Session session, JSONObject jsonBody) {
+    void handleEvacuateHouse(Session session, JSONObject jsonBody) throws InvalidUserActionException {
         var house = (Building) idManager.getObject((String) jsonBody.get("houseId"));
 
         synchronized (house.getMap()) {
@@ -1891,7 +1891,8 @@ public class WebsocketApi implements PlayerGameViewMonitor,
 
     void handleStartExpedition(Session session, JSONObject jsonBody) throws InvalidUserActionException {
         var ship = (Ship) idManager.getObject((String) jsonBody.get("shipId"));
-        var direction = (CompassDirection) jsonBody.get("direction");
+        var direction = (CompassDirection) jsonUtils.jsonToEnum(
+                (String) jsonBody.get("direction"), CompassDirection.class);
 
         ship.startExpedition(direction.toSimpleDirection());
     }
@@ -1951,6 +1952,16 @@ public class WebsocketApi implements PlayerGameViewMonitor,
     }
 
     public WebsocketApi() {
+        var handlersWithoutValidation = new HashSet<>(commandHandlers.keySet());
+        handlersWithoutValidation.removeAll(Commands.COMMANDS.keySet());
+        var definitionsWithoutHandlers = new HashSet<>(Commands.COMMANDS.keySet());
+        definitionsWithoutHandlers.removeAll(commandHandlers.keySet());
+
+        if (!handlersWithoutValidation.isEmpty() || !definitionsWithoutHandlers.isEmpty()) {
+            throw new IllegalStateException("WebSocket command definitions and handlers differ. Missing definitions: "
+                    + handlersWithoutValidation + "; missing handlers: " + definitionsWithoutHandlers);
+        }
+
         System.out.println("CREATED NEW WEBSOCKET MONITOR");
     }
 
@@ -2094,7 +2105,8 @@ public class WebsocketApi implements PlayerGameViewMonitor,
             // Referenced objects have already been looked up by id.
             case Class<?> type when type == Player.class || type == GameResource.class ||
                     type == MapFile.class || type == Flag.class || type == Road.class ||
-                    type == Message.class || Building.class.isAssignableFrom(type) -> type.isInstance(value);
+                    type == Message.class || type == Ship.class || Building.class.isAssignableFrom(type) ->
+                    type.isInstance(value);
 
             // These values are deserialized by JsonUtils before the command uses them.
             case Class<?> type when type == Material.class -> isDeserializable(value, String.class,

@@ -432,7 +432,7 @@ public class TestWoodcutter {
         var woodcutterWorker = Utils.occupyBuilding(new WoodcutterWorker(player0, map), woodcutter);
 
         // Wait for the woodcutter to leave the hut
-        Utils.waitForWorkerToBeOutside(woodcutterWorker, map);
+        Utils.waitForWorkerToBeOutside(woodcutterWorker);
 
         // Verify that the var worker goes to the tree without passing through the stones
         assertFalse(woodcutterWorker.isInsideBuilding());
@@ -930,7 +930,7 @@ public class TestWoodcutter {
         assertTrue(woodcutterWorker.isCuttingTree());
 
         // Wait for the woodcutter to cut down the tree
-        Utils.waitForWoodcutterToStopCutting(woodcutterWorker, map);
+        Utils.waitForWoodcutterToStopCutting(woodcutterWorker);
 
         // Wait for the var to fall down
         assertFalse(woodcutterWorker.isCuttingTree());
@@ -2390,7 +2390,7 @@ public class TestWoodcutter {
 
         Utils.fastForwardUntilWorkerReachesPoint(woodcutterWorker0, woodcutter0.getFlag().getPosition());
 
-        Utils.waitForWorkersToBeInside(map, woodcutterWorker0, woodcutterWorker1);
+        Utils.waitForWorkersToBeInside(woodcutterWorker0, woodcutterWorker1);
     }
 
     @Test
@@ -2995,7 +2995,7 @@ public class TestWoodcutter {
 
         assertEquals(woodcutterWorker0.getTarget(), storehouse.getPosition());
 
-        Utils.verifyWorkerWalksToTargetOnRoads(map, woodcutterWorker0, storehouse.getPosition());
+        Utils.verifyWorkerWalksToTargetOnRoads(woodcutterWorker0, storehouse.getPosition());
 
         assertFalse(map.getWorkers().contains(woodcutterWorker0));
     }
@@ -3445,4 +3445,43 @@ public class TestWoodcutter {
 
     // TODO: test woodcutter goes out to cut tree and when it reaches the tree someone else already removed it.
     // - can be empty, flag, house, crop, road instead
+
+
+    @Test
+    public void testCannotEvacuateWoodcutter() throws Exception {
+
+        // Create single player game
+        var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
+        var map = new GameMap(List.of(player0), 20, 21);
+
+        // Place headquarters
+        var point3 = new Point(6, 4);
+        var headquarter = map.placeBuilding(new Headquarter(player0), point3);
+
+        // Place and grow the tree
+        var point2 = new Point(12, 4);
+        var tree = map.placeTree(point2, Tree.TreeType.PINE, Tree.TreeSize.FULL_GROWN);
+
+        // Wait for the var to grow
+        Utils.fastForwardUntilTreeIsGrown(tree, map);
+
+        // Place the woodcutter
+        var point1 = new Point(10, 4);
+        var woodcutter = map.placeBuilding(new Woodcutter(player0), point1);
+
+        // Connect the var with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, woodcutter.getFlag(), headquarter.getFlag());
+
+        // Wait for the woodcutter to get constructed and occupied
+        Utils.waitForBuildingToBeConstructed(woodcutter);
+
+        var woodcutterWorker = (WoodcutterWorker) Utils.waitForNonMilitaryBuildingToGetPopulated(woodcutter);
+
+        // Verify that the woodcutter can't be evacuated
+        try {
+            woodcutter.evacuate();
+
+            fail();
+        } catch (InvalidUserActionException e) { }
+    }
 }

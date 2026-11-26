@@ -80,7 +80,7 @@ public class TestAttackScenarios {
         Utils.fastForwardUntilWorkerReachesPoint(attacker, attacker.getTarget());
 
         // Find the remote defender
-        var remoteDefender = Utils.waitForRemoteDefender(barracks0).getFirst();
+        var remoteDefender = Utils.waitForRemoteDefenders(barracks0).getFirst();
 
         // Wait for the primary attacker to fight the last home defender
         for (int i = 0; i < 20_000; i++) {
@@ -130,7 +130,7 @@ public class TestAttackScenarios {
         assertEquals(attacker.getTarget(), barracks0.getFlag().getPosition());
         assertTrue(attacker.isTraveling());
 
-        Utils.waitForSoldierToWalkToFixedPoint(attacker, map);
+        Utils.waitForSoldierToWalkToFixedPoint(attacker);
 
         assertFalse(attacker.isTraveling());
         assertEquals(attacker.getPosition(), barracks0.getFlag().getPosition());

@@ -429,7 +429,7 @@ public class TestMisc {
 
         var amountEvents = monitor.getEvents().size();
 
-        Utils.waitForWorkerToBeOutside(woodcutterWorker, map);
+        Utils.waitForWorkerToBeOutside(woodcutterWorker);
 
         assertEquals(woodcutterWorker.getTarget(), tree0.getPosition());
         assertFalse(woodcutterWorker.isInsideBuilding());
@@ -974,7 +974,7 @@ public class TestMisc {
         woodcutter0.tearDown();
 
         // Wait for the general to beat the private
-        Utils.waitForSoldierToBeDying(defender, map);
+        Utils.waitForSoldierToBeDying(defender);
 
         // Verify that player 1's barracks is in player 1's border and not player 0's
         Utils.verifyPointIsNotWithinBorder(player0, barracks1.getPosition());
@@ -983,7 +983,7 @@ public class TestMisc {
         assertTrue(map.getBuildings().contains(woodcutter0));
 
         // Wait for the attacker to return to the fixed point
-        Utils.waitForWorkerToHaveTarget(map, attacker, barracks1.getFlag().getPosition());
+        Utils.waitForWorkerToHaveTarget(attacker, barracks1.getFlag().getPosition());
 
         Utils.fastForwardUntilWorkerReachesPoint(attacker, attacker.getTarget());
 
@@ -1923,7 +1923,7 @@ public class TestMisc {
             }
 
             if (sawmill0.getFlag().getStackedCargo().isEmpty()) {
-                Utils.placeCargo(map, PLANK, sawmill0.getFlag(), headquarter);
+                Utils.placeCargo(PLANK, sawmill0.getFlag(), headquarter);
             }
 
             map.stepTime();
@@ -2015,7 +2015,7 @@ public class TestMisc {
 
         Utils.fastForwardUntilWorkerReachesPoint(fisherman0, point1.left());
 
-        Utils.waitForFishermanToStopFishing(fisherman0, map);
+        Utils.waitForFishermanToStopFishing(fisherman0);
 
         assertFalse(fisherman0.isFishing());
         assertFalse(fisherman1.isFishing());

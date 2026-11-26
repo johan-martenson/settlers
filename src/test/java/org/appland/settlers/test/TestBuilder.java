@@ -369,14 +369,14 @@ public class TestBuilder {
 
         Utils.fastForwardUntilWorkerReachesPoint(builder0, woodcutter0.getPosition().downLeft()); // 20 (not taking direct path)
 
-        Utils.verifyBuilderHammersInPlaceForDuration(map, builder0, 20); // 20
+        Utils.verifyBuilderHammersInPlaceForDuration(builder0, 20); // 20
 
         assertEquals(builder0.getTarget(), woodcutter0.getPosition().downLeft().left());
         assertFalse(builder0.isHammering());
 
         Utils.fastForwardUntilWorkerReachesPoint(builder0, woodcutter0.getPosition().downLeft().left()); // 10
 
-        Utils.verifyBuilderHammersInPlaceForDuration(map, builder0, 20); // 20
+        Utils.verifyBuilderHammersInPlaceForDuration(builder0, 20); // 20
 
         assertEquals(builder0.getTarget(), woodcutter0.getPosition().upRight());
         assertFalse(builder0.isHammering());
@@ -623,7 +623,7 @@ public class TestBuilder {
 
         assertEquals(builder1.getTarget(), storehouse.getPosition());
 
-        Utils.verifyWorkerWalksToTargetOnRoads(map, builder1, storehouse.getPosition());
+        Utils.verifyWorkerWalksToTargetOnRoads(builder1, storehouse.getPosition());
 
         assertFalse(map.getWorkers().contains(builder1));
     }

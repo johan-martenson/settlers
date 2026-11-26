@@ -4,6 +4,7 @@ import org.appland.settlers.assets.Nation;
 import org.appland.settlers.model.Cargo;
 import org.appland.settlers.model.GameMap;
 import org.appland.settlers.model.GameUtils;
+import org.appland.settlers.model.InvalidUserActionException;
 import org.appland.settlers.model.Material;
 import org.appland.settlers.model.Player;
 import org.appland.settlers.model.PlayerColor;
@@ -1719,5 +1720,41 @@ public class TestCatapult {
             // Verify that the catapult targets the closer building above it
             assertEquals(barracks0.getPosition(), projectile.getTarget());
         }
+    }
+
+
+    @Test
+    public void testCannotEvacuateCatapult() throws Exception {
+
+        // Create new game map
+        var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
+        var player1 = new Player("Player 1", PlayerColor.RED, Nation.ROMANS, PlayerType.HUMAN);
+        var map = new GameMap(List.of(player0, player1), 100, 101);
+
+        // Place headquarters
+        var point0 = new Point(9, 5);
+        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+
+        Utils.adjustInventoryTo(headquarter0, STONE, 2);
+
+        // Place headquarters
+        var point1 = new Point(45, 5);
+        var headquarter1 = map.placeBuilding(new Headquarter(player1), point1);
+
+        // Place catapult and wait for it to get constructed and occupied
+        var point2 = new Point(29, 5);
+        var catapult = map.placeBuilding(new Catapult(player1), point2);
+        var road0 = map.placeAutoSelectedRoad(player1, catapult.getFlag(), headquarter1.getFlag());
+
+        Utils.waitForBuildingToBeConstructed(catapult);
+
+        Utils.waitForMilitaryBuildingToGetPopulated(catapult);
+
+        // Verify that the catapult can't be evacuated
+        try {
+            catapult.evacuate();
+
+            fail();
+        } catch (InvalidUserActionException e) { }
     }
 }

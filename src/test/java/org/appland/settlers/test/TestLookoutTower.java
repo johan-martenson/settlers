@@ -10,6 +10,7 @@ import org.appland.settlers.assets.Nation;
 import org.appland.settlers.model.Cargo;
 import org.appland.settlers.model.DecorationType;
 import org.appland.settlers.model.GameMap;
+import org.appland.settlers.model.InvalidUserActionException;
 import org.appland.settlers.model.Material;
 import org.appland.settlers.model.Player;
 import org.appland.settlers.model.PlayerColor;
@@ -22,9 +23,8 @@ import org.appland.settlers.model.buildings.LookoutTower;
 import org.appland.settlers.model.buildings.Storehouse;
 import org.junit.Test;
 
-import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.LinkedList;
+import java.util.List;
 
 import static org.appland.settlers.model.Material.*;
 import static org.appland.settlers.model.actors.Rank.PRIVATE_RANK;
@@ -43,12 +43,11 @@ public class TestLookoutTower {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point21 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point21);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point21);
 
         // Place lookout tower
         var point22 = new Point(6, 12);
@@ -80,12 +79,11 @@ public class TestLookoutTower {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point21 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point21);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point21);
 
         // Place lookout tower
         var point22 = new Point(6, 12);
@@ -117,18 +115,17 @@ public class TestLookoutTower {
 
         // Create new single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place lookout tower
         var point3 = new Point(7, 9);
         var lookoutTower0 = map.placeBuilding(new LookoutTower(player0), point3);
 
-        // Connect the lookout tower with the headquarter
+        // Connect the lookout tower with the headquarters
         var point4 = new Point(8, 8);
         var point5 = new Point(7, 7);
         var point6 = new Point(8, 6);
@@ -148,9 +145,9 @@ public class TestLookoutTower {
     @Test
     public void testHeadquarterHasAtLeastOneScoutAtStart() {
         var player = new Player("Player 1", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var headquarter = new Headquarter(player);
+        var headquarters = new Headquarter(player);
 
-        assertTrue(headquarter.getAmount(SCOUT) >= 1);
+        assertTrue(headquarters.getAmount(SCOUT) >= 1);
     }
 
     @Test
@@ -158,18 +155,17 @@ public class TestLookoutTower {
 
         // Create new single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place lookout tower
         var point3 = new Point(7, 9);
         var lookoutTower0 = map.placeBuilding(new LookoutTower(player0), point3);
 
-        // Connect the lookout tower with the headquarter
+        // Connect the lookout tower with the headquarters
         var point4 = new Point(8, 8);
         var point5 = new Point(7, 7);
         var point6 = new Point(8, 6);
@@ -182,7 +178,7 @@ public class TestLookoutTower {
 
         assertTrue(lookoutTower0.needsWorker());
 
-        // Verify that a lookout tower worker leaves the headquarter
+        // Verify that a lookout tower worker leaves the headquarters
         Utils.fastForward(3, map);
 
         assertTrue(map.getWorkers().size() >= 3);
@@ -211,30 +207,29 @@ public class TestLookoutTower {
 
         // Create new single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
-        // Remove all scouts from the headquarter and add a bow
-        Utils.adjustInventoryTo(headquarter, SCOUT, 0);
-        Utils.adjustInventoryTo(headquarter, Material.BOW, 1);
+        // Remove all scouts from the headquarters and add a bow
+        Utils.adjustInventoryTo(headquarters, SCOUT, 0);
+        Utils.adjustInventoryTo(headquarters, Material.BOW, 1);
 
         // Place lookout tower
         var point3 = new Point(7, 9);
         var lookoutTower0 = map.placeBuilding(new LookoutTower(player0), point3);
 
-        // Connect the lookout tower with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, lookoutTower0.getFlag(), headquarter.getFlag());
+        // Connect the lookout tower with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, lookoutTower0.getFlag(), headquarters.getFlag());
 
         // Finish construction of the lookout tower
         Utils.constructHouse(lookoutTower0);
 
         assertTrue(lookoutTower0.needsWorker());
 
-        // Verify that a lookout tower worker leaves the headquarter
+        // Verify that a lookout tower worker leaves the headquarters
         Utils.fastForward(3, map);
 
         assertTrue(map.getWorkers().size() >= 3);
@@ -263,18 +258,17 @@ public class TestLookoutTower {
 
         // Create new single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place lookout tower
         var point3 = new Point(7, 9);
         var lookoutTower0 = map.placeBuilding(new LookoutTower(player0), point3);
 
-        // Connect the lookout tower with the headquarter
+        // Connect the lookout tower with the headquarters
         var point4 = new Point(8, 8);
         var point5 = new Point(7, 7);
         var point6 = new Point(8, 6);
@@ -294,26 +288,25 @@ public class TestLookoutTower {
 
         // Create new single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(9, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place lookout tower
         var point3 = new Point(23, 5);
         var lookoutTower0 = map.placeBuilding(new LookoutTower(player0), point3);
 
-        // Connect the lookout tower with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, headquarter.getFlag(), lookoutTower0.getFlag());
+        // Connect the lookout tower with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, headquarters.getFlag(), lookoutTower0.getFlag());
 
         // Wait for construction of the lookout tower
         Utils.waitForBuildingToBeConstructed(lookoutTower0);
 
         assertTrue(lookoutTower0.needsWorker());
 
-        // Verify that a lookout tower worker leaves the headquarter
+        // Verify that a lookout tower worker leaves the headquarters
         Utils.fastForward(3, map);
 
         assertTrue(map.getWorkers().size() >= 3);
@@ -344,12 +337,11 @@ public class TestLookoutTower {
 
         // Create new single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place lookout tower
         var point3 = new Point(7, 9);
@@ -378,12 +370,11 @@ public class TestLookoutTower {
 
         // Create new single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place lookout tower
         var point3 = new Point(7, 9);
@@ -404,12 +395,11 @@ public class TestLookoutTower {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place lookout tower
         var point26 = new Point(8, 8);
@@ -429,16 +419,16 @@ public class TestLookoutTower {
 
         lookoutTower0.tearDown();
 
-        // Verify that the worker leaves the building and goes back to the headquarter
+        // Verify that the worker leaves the building and goes back to the headquarters
         assertFalse(Scout.isInsideBuilding());
-        assertEquals(Scout.getTarget(), headquarter0.getPosition());
+        assertEquals(Scout.getTarget(), headquarters0.getPosition());
 
-        var amount = headquarter0.getAmount(SCOUT);
+        var amount = headquarters0.getAmount(SCOUT);
 
-        Utils.fastForwardUntilWorkerReachesPoint(Scout, headquarter0.getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(Scout, headquarters0.getPosition());
 
-        // Verify that the Scout is stored correctly in the headquarter
-        assertEquals(headquarter0.getAmount(SCOUT), amount + 1);
+        // Verify that the Scout is stored correctly in the headquarters
+        assertEquals(headquarters0.getAmount(SCOUT), amount + 1);
     }
 
     @Test
@@ -446,19 +436,18 @@ public class TestLookoutTower {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place lookout tower
         var point26 = new Point(8, 8);
         var lookoutTower0 = map.placeBuilding(new LookoutTower(player0), point26);
 
-        // Connect the lookout tower with the headquarter
-        map.placeAutoSelectedRoad(player0, lookoutTower0.getFlag(), headquarter0.getFlag());
+        // Connect the lookout tower with the headquarters
+        map.placeAutoSelectedRoad(player0, lookoutTower0.getFlag(), headquarters0.getFlag());
 
         // Finish construction of the lookout tower
         Utils.constructHouse(lookoutTower0);
@@ -474,9 +463,9 @@ public class TestLookoutTower {
 
         lookoutTower0.tearDown();
 
-        // Verify that the worker leaves the building and goes back to the headquarter
+        // Verify that the worker leaves the building and goes back to the headquarters
         assertFalse(Scout.isInsideBuilding());
-        assertEquals(Scout.getTarget(), headquarter0.getPosition());
+        assertEquals(Scout.getTarget(), headquarters0.getPosition());
 
         // Verify that the worker plans to use the roads
         var firstStep = true;
@@ -495,18 +484,17 @@ public class TestLookoutTower {
 
         // Create game map
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place lookout tower
         var point1 = new Point(8, 6);
         var lookoutTower0 = map.placeBuilding(new LookoutTower(player0), point1);
 
-        // Connect the lookout tower and the headquarter
+        // Connect the lookout tower and the headquarters
         var point2 = new Point(6, 4);
         var point3 = new Point(8, 4);
         var point4 = new Point(9, 5);
@@ -537,18 +525,17 @@ public class TestLookoutTower {
 
         // Create game map
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 20, 21);
+        var map = new GameMap(List.of(player0), 20, 21);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place lookout tower
         var point1 = new Point(8, 6);
         var lookoutTower0 = map.placeBuilding(new LookoutTower(player0), point1);
 
-        // Connect the lookout tower and the headquarter
+        // Connect the lookout tower and the headquarters
         var point2 = new Point(6, 4);
         var point3 = new Point(8, 4);
         var point4 = new Point(9, 5);
@@ -577,14 +564,13 @@ public class TestLookoutTower {
 
         // Create players
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
 
         // Create game map
-        var map = new GameMap(players, 50, 51);
+        var map = new GameMap(List.of(player0), 50, 51);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(15, 15);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place lookout tower
         var point1 = new Point(20, 14);
@@ -593,10 +579,10 @@ public class TestLookoutTower {
         // Finish construction of the lookout tower
         Utils.constructHouse(lookoutTower0);
 
-        // Connect the lookout tower with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), lookoutTower0.getFlag());
+        // Connect the lookout tower with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, headquarters0.getFlag(), lookoutTower0.getFlag());
 
-        // Wait for Scout to get assigned and leave the headquarter
+        // Wait for Scout to get assigned and leave the headquarters
         var workers = Utils.waitForWorkersOutsideBuilding(Scout.class, 1, player0);
 
         assertNotNull(workers);
@@ -611,30 +597,23 @@ public class TestLookoutTower {
     @Test
     public void testWorkerGoesBackToOwnStorageEvenWithoutRoadsAndEnemiesStorageIsCloser() throws Exception {
 
-        // Create player list with two players
+        // Create multiplayer game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
         var player1 = new Player("Player 1", PlayerColor.GREEN, Nation.ROMANS, PlayerType.HUMAN);
         var player2 = new Player("Player 2", PlayerColor.RED, Nation.ROMANS, PlayerType.HUMAN);
+        var map = new GameMap(List.of(player0, player1, player2), 100, 101);
 
-        var players = new LinkedList<Player>();
-        players.add(player0);
-        players.add(player1);
-        players.add(player2);
-
-        // Create game map choosing two players
-        var map = new GameMap(players, 100, 101);
-
-        // Place player 2's headquarter
+        // Place player 2's headquarters
         var point10 = new Point(70, 70);
-        var headquarter2 = map.placeBuilding(new Headquarter(player2), point10);
+        var headquarters2 = map.placeBuilding(new Headquarter(player2), point10);
 
-        // Place player 0's headquarter
+        // Place player 0's headquarters
         var point0 = new Point(9, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
-        // Place player 1's headquarter
+        // Place player 1's headquarters
         var point1 = new Point(45, 5);
-        var headquarter1 = map.placeBuilding(new Headquarter(player1), point1);
+        var headquarters1 = map.placeBuilding(new Headquarter(player1), point1);
 
         // Place fortress for player 0
         var point2 = new Point(21, 9);
@@ -659,7 +638,7 @@ public class TestLookoutTower {
         // Verify that the worker goes back to its own storage when the fortress is torn down
         fortress0.tearDown();
 
-        assertEquals(worker.getTarget(), headquarter0.getPosition());
+        assertEquals(worker.getTarget(), headquarters0.getPosition());
     }
 
     @Test
@@ -667,12 +646,11 @@ public class TestLookoutTower {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place first flag
         var point1 = new Point(10, 4);
@@ -682,8 +660,8 @@ public class TestLookoutTower {
         var point2 = new Point(14, 4);
         var lookoutTower0 = map.placeBuilding(new LookoutTower(player0), point2.upLeft());
 
-        // Connect headquarter and first flag
-        var road0 = map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), flag0);
+        // Connect headquarters and first flag
+        var road0 = map.placeAutoSelectedRoad(player0, headquarters0.getFlag(), flag0);
 
         // Connect the first flag with the second flag
         var road1 = map.placeAutoSelectedRoad(player0, flag0, lookoutTower0.getFlag());
@@ -702,7 +680,7 @@ public class TestLookoutTower {
         assertNotNull(Scout);
         assertEquals(Scout.getTarget(), lookoutTower0.getPosition());
 
-        Utils.fastForwardUntilWorkerReachesPoint(Scout, headquarter0.getFlag().getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(Scout, headquarters0.getFlag().getPosition());
 
         map.stepTime();
 
@@ -717,10 +695,10 @@ public class TestLookoutTower {
 
         assertEquals(Scout.getPosition(), flag0.getPosition());
 
-        // Verify that the Scout returns to the headquarter when it reaches the flag
-        assertEquals(Scout.getTarget(), headquarter0.getPosition());
+        // Verify that the Scout returns to the headquarters when it reaches the flag
+        assertEquals(Scout.getTarget(), headquarters0.getPosition());
 
-        Utils.fastForwardUntilWorkerReachesPoint(Scout, headquarter0.getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(Scout, headquarters0.getPosition());
     }
 
     @Test
@@ -728,12 +706,11 @@ public class TestLookoutTower {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place first flag
         var point1 = new Point(10, 4);
@@ -743,8 +720,8 @@ public class TestLookoutTower {
         var point2 = new Point(14, 4);
         var lookoutTower0 = map.placeBuilding(new LookoutTower(player0), point2.upLeft());
 
-        // Connect headquarter and first flag
-        var road0 = map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), flag0);
+        // Connect headquarters and first flag
+        var road0 = map.placeAutoSelectedRoad(player0, headquarters0.getFlag(), flag0);
 
         // Connect the first flag with the second flag
         var road1 = map.placeAutoSelectedRoad(player0, flag0, lookoutTower0.getFlag());
@@ -763,7 +740,7 @@ public class TestLookoutTower {
         assertNotNull(Scout);
         assertEquals(Scout.getTarget(), lookoutTower0.getPosition());
 
-        Utils.fastForwardUntilWorkerReachesPoint(Scout, headquarter0.getFlag().getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(Scout, headquarters0.getFlag().getPosition());
 
         map.stepTime();
 
@@ -784,7 +761,7 @@ public class TestLookoutTower {
         Utils.fastForwardUntilWorkerReachesPoint(Scout, lookoutTower0.getFlag().getPosition());
 
         // Verify that the Scout goes out to Scout instead of going directly back
-        assertNotEquals(Scout.getTarget(), headquarter0.getPosition());
+        assertNotEquals(Scout.getTarget(), headquarters0.getPosition());
     }
 
     @Test
@@ -792,12 +769,11 @@ public class TestLookoutTower {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place first flag
         var point1 = new Point(10, 4);
@@ -807,8 +783,8 @@ public class TestLookoutTower {
         var point2 = new Point(14, 4);
         var lookoutTower0 = map.placeBuilding(new LookoutTower(player0), point2.upLeft());
 
-        // Connect headquarter and first flag
-        var road0 = map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), flag0);
+        // Connect headquarters and first flag
+        var road0 = map.placeAutoSelectedRoad(player0, headquarters0.getFlag(), flag0);
 
         // Connect the first flag with the second flag
         var road1 = map.placeAutoSelectedRoad(player0, flag0, lookoutTower0.getFlag());
@@ -844,7 +820,7 @@ public class TestLookoutTower {
         assertEquals(Scout.getPosition(), lookoutTower0.getFlag().getPosition());
 
         // Verify that the Scout goes back to storage
-        assertEquals(Scout.getTarget(), headquarter0.getPosition());
+        assertEquals(Scout.getTarget(), headquarters0.getPosition());
     }
 
     @Test
@@ -852,12 +828,11 @@ public class TestLookoutTower {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(9, 9);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place lookout tower
         var point26 = new Point(17, 17);
@@ -884,7 +859,7 @@ public class TestLookoutTower {
 
         lookoutTower0.tearDown();
 
-        // Verify that the worker leaves the building and goes back to the headquarter
+        // Verify that the worker leaves the building and goes back to the headquarters
         assertFalse(Scout.isInsideBuilding());
         assertEquals(Scout.getTarget(), storehouse0.getPosition());
 
@@ -892,7 +867,7 @@ public class TestLookoutTower {
 
         Utils.fastForwardUntilWorkerReachesPoint(Scout, storehouse0.getPosition());
 
-        // Verify that the Scout is stored correctly in the headquarter
+        // Verify that the Scout is stored correctly in the headquarters
         assertEquals(storehouse0.getAmount(SCOUT), amount + 1);
     }
 
@@ -901,12 +876,11 @@ public class TestLookoutTower {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(9, 9);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place lookout tower
         var point26 = new Point(17, 17);
@@ -936,16 +910,16 @@ public class TestLookoutTower {
 
         lookoutTower0.tearDown();
 
-        // Verify that the worker leaves the building and goes back to the headquarter
+        // Verify that the worker leaves the building and goes back to the headquarters
         assertFalse(Scout.isInsideBuilding());
-        assertEquals(Scout.getTarget(), headquarter0.getPosition());
+        assertEquals(Scout.getTarget(), headquarters0.getPosition());
 
-        var amount = headquarter0.getAmount(SCOUT);
+        var amount = headquarters0.getAmount(SCOUT);
 
-        Utils.fastForwardUntilWorkerReachesPoint(Scout, headquarter0.getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(Scout, headquarters0.getPosition());
 
-        // Verify that the Scout is stored correctly in the headquarter
-        assertEquals(headquarter0.getAmount(SCOUT), amount + 1);
+        // Verify that the Scout is stored correctly in the headquarters
+        assertEquals(headquarters0.getAmount(SCOUT), amount + 1);
     }
 
     @Test
@@ -953,12 +927,11 @@ public class TestLookoutTower {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(9, 9);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place lookout tower
         var point26 = new Point(17, 17);
@@ -991,16 +964,16 @@ public class TestLookoutTower {
 
         lookoutTower0.tearDown();
 
-        // Verify that the worker leaves the building and goes back to the headquarter
+        // Verify that the worker leaves the building and goes back to the headquarters
         assertFalse(Scout.isInsideBuilding());
-        assertEquals(Scout.getTarget(), headquarter0.getPosition());
+        assertEquals(Scout.getTarget(), headquarters0.getPosition());
 
-        var amount = headquarter0.getAmount(SCOUT);
+        var amount = headquarters0.getAmount(SCOUT);
 
-        Utils.fastForwardUntilWorkerReachesPoint(Scout, headquarter0.getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(Scout, headquarters0.getPosition());
 
-        // Verify that the Scout is stored correctly in the headquarter
-        assertEquals(headquarter0.getAmount(SCOUT), amount + 1);
+        // Verify that the Scout is stored correctly in the headquarters
+        assertEquals(headquarters0.getAmount(SCOUT), amount + 1);
     }
 
     @Test
@@ -1008,12 +981,11 @@ public class TestLookoutTower {
 
         // Creating new game map with size 40x40
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(9, 9);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place lookout tower
         var point26 = new Point(17, 17);
@@ -1037,16 +1009,16 @@ public class TestLookoutTower {
 
         lookoutTower0.tearDown();
 
-        // Verify that the worker leaves the building and goes back to the headquarter instead of the unfinished closer storage building
+        // Verify that the worker leaves the building and goes back to the headquarters instead of the unfinished closer storage building
         assertFalse(Scout.isInsideBuilding());
-        assertEquals(Scout.getTarget(), headquarter0.getPosition());
+        assertEquals(Scout.getTarget(), headquarters0.getPosition());
 
-        var amount = headquarter0.getAmount(SCOUT);
+        var amount = headquarters0.getAmount(SCOUT);
 
-        Utils.fastForwardUntilWorkerReachesPoint(Scout, headquarter0.getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(Scout, headquarters0.getPosition());
 
-        // Verify that the Scout is stored correctly in the headquarter
-        assertEquals(headquarter0.getAmount(SCOUT), amount + 1);
+        // Verify that the Scout is stored correctly in the headquarters
+        assertEquals(headquarters0.getAmount(SCOUT), amount + 1);
     }
 
     @Test
@@ -1054,19 +1026,18 @@ public class TestLookoutTower {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point25 = new Point(9, 9);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point25);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point25);
 
         // Place lookout tower
         var point26 = new Point(17, 17);
         var lookoutTower0 = map.placeBuilding(new LookoutTower(player0), point26);
 
-        // Place road to connect the headquarter and the lookout tower
-        var road0 = map.placeAutoSelectedRoad(player0, headquarter0.getFlag(), lookoutTower0.getFlag());
+        // Place road to connect the headquarters and the lookout tower
+        var road0 = map.placeAutoSelectedRoad(player0, headquarters0.getFlag(), lookoutTower0.getFlag());
 
         // Finish construction of the lookout tower
         Utils.constructHouse(lookoutTower0);
@@ -1080,14 +1051,14 @@ public class TestLookoutTower {
         // Tear down the building
         lookoutTower0.tearDown();
 
-        // Verify that the worker goes to the building and then returns to the headquarter instead of entering
+        // Verify that the worker goes to the building and then returns to the headquarters instead of entering
         assertEquals(worker.getTarget(), lookoutTower0.getPosition());
 
         Utils.fastForwardUntilWorkerReachesPoint(worker, lookoutTower0.getPosition());
 
-        assertEquals(worker.getTarget(), headquarter0.getPosition());
+        assertEquals(worker.getTarget(), headquarters0.getPosition());
 
-        Utils.fastForwardUntilWorkerReachesPoint(worker, headquarter0.getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(worker, headquarters0.getPosition());
     }
 
     @Test
@@ -1095,12 +1066,11 @@ public class TestLookoutTower {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place lookout tower
         var point1 = new Point(7, 9);
@@ -1130,12 +1100,11 @@ public class TestLookoutTower {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place lookout tower
         var point1 = new Point(7, 9);
@@ -1157,12 +1126,11 @@ public class TestLookoutTower {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place lookout tower
         var point1 = new Point(7, 9);
@@ -1183,12 +1151,11 @@ public class TestLookoutTower {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place lookout tower
         var point1 = new Point(6, 12);
@@ -1206,12 +1173,11 @@ public class TestLookoutTower {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place lookout tower
         var point1 = new Point(6, 12);
@@ -1237,12 +1203,11 @@ public class TestLookoutTower {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(5, 5);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place lookout tower
         var point1 = new Point(6, 12);
@@ -1260,12 +1225,11 @@ public class TestLookoutTower {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(12, 6);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place storehouse
         var point1 = new Point(5, 5);
@@ -1275,15 +1239,15 @@ public class TestLookoutTower {
         var point2 = new Point(18, 6);
         var lookoutTower0 = map.placeBuilding(new LookoutTower(player0), point2);
 
-        // Place road to connect the storehouse with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, storehouse.getFlag(), headquarter0.getFlag());
+        // Place road to connect the storehouse with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, storehouse.getFlag(), headquarters0.getFlag());
 
-        // Place road to connect the headquarter with the lookout tower
-        var road1 = map.placeAutoSelectedRoad(player0, lookoutTower0.getFlag(), headquarter0.getFlag());
+        // Place road to connect the headquarters with the lookout tower
+        var road1 = map.placeAutoSelectedRoad(player0, lookoutTower0.getFlag(), headquarters0.getFlag());
 
-        // Add a lot of planks and stones to the headquarter
-        Utils.adjustInventoryTo(headquarter0, PLANK, 30);
-        Utils.adjustInventoryTo(headquarter0, STONE, 30);
+        // Add a lot of planks and stones to the headquarters
+        Utils.adjustInventoryTo(headquarters0, PLANK, 30);
+        Utils.adjustInventoryTo(headquarters0, STONE, 30);
 
         // Wait for the lookout tower and the storehouse to get constructed
         Utils.waitForBuildingsToBeConstructed(storehouse, lookoutTower0);
@@ -1298,7 +1262,7 @@ public class TestLookoutTower {
         assertEquals(lookoutTower0.getWorker(), scout0);
 
         // Verify that the worker goes to the storage when the lookout tower is torn down
-        headquarter0.blockDeliveryOfMaterial(SCOUT);
+        headquarters0.blockDeliveryOfMaterial(SCOUT);
 
         lookoutTower0.tearDown();
 
@@ -1310,7 +1274,7 @@ public class TestLookoutTower {
 
         assertEquals(scout0.getTarget(), storehouse.getPosition());
 
-        Utils.verifyWorkerWalksToTargetOnRoads(map, scout0, storehouse.getPosition());
+        Utils.verifyWorkerWalksToTargetOnRoads(scout0, storehouse.getPosition());
 
         assertFalse(map.getWorkers().contains(scout0));
     }
@@ -1320,12 +1284,11 @@ public class TestLookoutTower {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(12, 6);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place storehouse
         var point1 = new Point(5, 5);
@@ -1335,15 +1298,15 @@ public class TestLookoutTower {
         var point2 = new Point(18, 6);
         var lookoutTower0 = map.placeBuilding(new LookoutTower(player0), point2);
 
-        // Place road to connect the storehouse with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, storehouse.getFlag(), headquarter0.getFlag());
+        // Place road to connect the storehouse with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, storehouse.getFlag(), headquarters0.getFlag());
 
-        // Place road to connect the headquarter with the lookout tower
-        var road1 = map.placeAutoSelectedRoad(player0, lookoutTower0.getFlag(), headquarter0.getFlag());
+        // Place road to connect the headquarters with the lookout tower
+        var road1 = map.placeAutoSelectedRoad(player0, lookoutTower0.getFlag(), headquarters0.getFlag());
 
-        // Add a lot of planks and stones to the headquarter
-        Utils.adjustInventoryTo(headquarter0, PLANK, 30);
-        Utils.adjustInventoryTo(headquarter0, STONE, 30);
+        // Add a lot of planks and stones to the headquarters
+        Utils.adjustInventoryTo(headquarters0, PLANK, 30);
+        Utils.adjustInventoryTo(headquarters0, STONE, 30);
 
         // Wait for the lookout tower and the storehouse to get constructed
         Utils.waitForBuildingsToBeConstructed(storehouse, lookoutTower0);
@@ -1358,7 +1321,7 @@ public class TestLookoutTower {
         assertEquals(lookoutTower0.getWorker(), scout0);
 
         // Verify that the worker goes to the storage off-road when the lookout tower is torn down
-        headquarter0.blockDeliveryOfMaterial(SCOUT);
+        headquarters0.blockDeliveryOfMaterial(SCOUT);
 
         lookoutTower0.tearDown();
 
@@ -1382,33 +1345,32 @@ public class TestLookoutTower {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(12, 6);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Verify that worker goes out and in continuously when sent out without being blocked
-        Utils.adjustInventoryTo(headquarter0, SCOUT, 1);
+        Utils.adjustInventoryTo(headquarters0, SCOUT, 1);
 
-        assertEquals(headquarter0.getAmount(SCOUT), 1);
+        assertEquals(headquarters0.getAmount(SCOUT), 1);
 
-        headquarter0.pushOutAll(SCOUT);
+        headquarters0.pushOutAll(SCOUT);
 
         for (int i = 0; i < 10; i++) {
             var worker = Utils.waitForWorkerOutsideBuilding(Scout.class, player0);
 
-            assertEquals(headquarter0.getAmount(SCOUT), 0);
-            assertEquals(worker.getPosition(), headquarter0.getPosition());
-            assertEquals(worker.getTarget(), headquarter0.getFlag().getPosition());
+            assertEquals(headquarters0.getAmount(SCOUT), 0);
+            assertEquals(worker.getPosition(), headquarters0.getPosition());
+            assertEquals(worker.getTarget(), headquarters0.getFlag().getPosition());
 
-            Utils.fastForwardUntilWorkerReachesPoint(worker, headquarter0.getFlag().getPosition());
+            Utils.fastForwardUntilWorkerReachesPoint(worker, headquarters0.getFlag().getPosition());
 
-            assertEquals(worker.getPosition(), headquarter0.getFlag().getPosition());
-            assertEquals(worker.getTarget(), headquarter0.getPosition());
+            assertEquals(worker.getPosition(), headquarters0.getFlag().getPosition());
+            assertEquals(worker.getTarget(), headquarters0.getPosition());
 
-            Utils.fastForwardUntilWorkerReachesPoint(worker, headquarter0.getPosition());
+            Utils.fastForwardUntilWorkerReachesPoint(worker, headquarters0.getPosition());
 
             assertFalse(map.getWorkers().contains(worker));
         }
@@ -1419,29 +1381,28 @@ public class TestLookoutTower {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(12, 6);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Verify that worker goes out and in continuously when sent out without being blocked
-        Utils.adjustInventoryTo(headquarter0, SCOUT, 1);
+        Utils.adjustInventoryTo(headquarters0, SCOUT, 1);
 
-        headquarter0.blockDeliveryOfMaterial(SCOUT);
-        headquarter0.pushOutAll(SCOUT);
+        headquarters0.blockDeliveryOfMaterial(SCOUT);
+        headquarters0.pushOutAll(SCOUT);
 
         var worker = Utils.waitForWorkerOutsideBuilding(Scout.class, player0);
 
-        assertEquals(worker.getPosition(), headquarter0.getPosition());
-        assertEquals(worker.getTarget(), headquarter0.getFlag().getPosition());
+        assertEquals(worker.getPosition(), headquarters0.getPosition());
+        assertEquals(worker.getTarget(), headquarters0.getFlag().getPosition());
 
-        Utils.fastForwardUntilWorkerReachesPoint(worker, headquarter0.getFlag().getPosition());
+        Utils.fastForwardUntilWorkerReachesPoint(worker, headquarters0.getFlag().getPosition());
 
-        assertEquals(worker.getPosition(), headquarter0.getFlag().getPosition());
+        assertEquals(worker.getPosition(), headquarters0.getFlag().getPosition());
         assertNotNull(worker.getTarget());
-        assertNotEquals(worker.getTarget(), headquarter0.getPosition());
+        assertNotEquals(worker.getTarget(), headquarters0.getPosition());
         assertFalse(worker.isDead());
 
         Utils.fastForwardUntilWorkerReachesPoint(worker, worker.getTarget());
@@ -1454,31 +1415,30 @@ public class TestLookoutTower {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(12, 6);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place lookout tower
         var point1 = new Point(7, 9);
         var lookoutTower0 = map.placeBuilding(new LookoutTower(player0), point1);
 
-        // Place road to connect the lookout tower with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, lookoutTower0.getFlag(), headquarter0.getFlag());
+        // Place road to connect the lookout tower with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, lookoutTower0.getFlag(), headquarters0.getFlag());
 
-        Utils.adjustInventoryTo(headquarter0, PLANK, 30);
-        Utils.adjustInventoryTo(headquarter0, STONE, 30);
+        Utils.adjustInventoryTo(headquarters0, PLANK, 30);
+        Utils.adjustInventoryTo(headquarters0, STONE, 30);
 
         // Wait for the lookout tower to get constructed and occupied
         Utils.waitForBuildingToBeConstructed(lookoutTower0);
         Utils.waitForNonMilitaryBuildingToGetPopulated(lookoutTower0);
 
         /* Verify that worker goes out and then walks away and dies when the building is torn down because delivery is
-           blocked in the headquarter
+           blocked in the headquarters
         */
-        headquarter0.blockDeliveryOfMaterial(SCOUT);
+        headquarters0.blockDeliveryOfMaterial(SCOUT);
 
         var worker = lookoutTower0.getWorker();
 
@@ -1491,7 +1451,7 @@ public class TestLookoutTower {
         assertEquals(worker.getPosition(), lookoutTower0.getFlag().getPosition());
         assertNotNull(worker.getTarget());
         assertNotEquals(worker.getTarget(), lookoutTower0.getPosition());
-        assertNotEquals(worker.getTarget(), headquarter0.getPosition());
+        assertNotEquals(worker.getTarget(), headquarters0.getPosition());
         assertFalse(worker.isDead());
 
         Utils.fastForwardUntilWorkerReachesPoint(worker, worker.getTarget());
@@ -1531,22 +1491,21 @@ public class TestLookoutTower {
 
         // Start new game with one player only
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
-        // Place headquarter
+        // Place headquarters
         var point0 = new Point(12, 6);
-        var headquarter0 = map.placeBuilding(new Headquarter(player0), point0);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
 
         // Place lookout tower
         var point1 = new Point(7, 9);
         var lookoutTower0 = map.placeBuilding(new LookoutTower(player0), point1);
 
-        // Place road to connect the lookout tower with the headquarter
-        var road0 = map.placeAutoSelectedRoad(player0, lookoutTower0.getFlag(), headquarter0.getFlag());
+        // Place road to connect the lookout tower with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, lookoutTower0.getFlag(), headquarters0.getFlag());
 
-        Utils.adjustInventoryTo(headquarter0, PLANK, 30);
-        Utils.adjustInventoryTo(headquarter0, STONE, 30);
+        Utils.adjustInventoryTo(headquarters0, PLANK, 30);
+        Utils.adjustInventoryTo(headquarters0, STONE, 30);
 
         // Wait for the lookout tower to get constructed
         Utils.waitForBuildingToBeConstructed(lookoutTower0);
@@ -1554,22 +1513,22 @@ public class TestLookoutTower {
         // Wait for a scout to start walking to the lookout tower
         var scout = Utils.waitForWorkerOutsideBuilding(Scout.class, player0);
 
-        // Wait for the scout to go past the headquarter's flag
-        Utils.fastForwardUntilWorkerReachesPoint(scout, headquarter0.getFlag().getPosition());
+        // Wait for the scout to go past the headquarters's flag
+        Utils.fastForwardUntilWorkerReachesPoint(scout, headquarters0.getFlag().getPosition());
 
         map.stepTime();
 
         // Verify that the scout goes away and dies when the house has been torn down and storage is not possible
         assertEquals(scout.getTarget(), lookoutTower0.getPosition());
 
-        headquarter0.blockDeliveryOfMaterial(SCOUT);
+        headquarters0.blockDeliveryOfMaterial(SCOUT);
 
         lookoutTower0.tearDown();
 
         Utils.fastForwardUntilWorkerReachesPoint(scout, lookoutTower0.getFlag().getPosition());
 
         assertEquals(scout.getPosition(), lookoutTower0.getFlag().getPosition());
-        assertNotEquals(scout.getTarget(), headquarter0.getPosition());
+        assertNotEquals(scout.getTarget(), headquarters0.getPosition());
         assertFalse(scout.isInsideBuilding());
         assertNull(lookoutTower0.getWorker());
         assertNotNull(scout.getTarget());
@@ -1577,5 +1536,38 @@ public class TestLookoutTower {
         Utils.fastForwardUntilWorkerReachesPoint(scout, scout.getTarget());
 
         assertTrue(scout.isDead());
+    }
+
+    @Test
+    public void testCannotEvacuateLookoutTower() throws Exception {
+
+        // Start new game with one player only
+        var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
+        var map = new GameMap(List.of(player0), 40, 41);
+
+        // Place headquarters
+        var point0 = new Point(12, 6);
+        var headquarters0 = map.placeBuilding(new Headquarter(player0), point0);
+
+        // Place lookout tower
+        var point1 = new Point(7, 9);
+        var lookoutTower0 = map.placeBuilding(new LookoutTower(player0), point1);
+
+        // Place road to connect the lookout tower with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, lookoutTower0.getFlag(), headquarters0.getFlag());
+
+        Utils.adjustInventoryTo(headquarters0, PLANK, 30);
+        Utils.adjustInventoryTo(headquarters0, STONE, 30);
+
+        // Wait for the lookout tower to get constructed and occupied
+        Utils.waitForBuildingToBeConstructed(lookoutTower0);
+        Utils.waitForNonMilitaryBuildingToGetPopulated(lookoutTower0);
+
+        // Verify that the lookout tower can't be evacuated
+        try {
+            lookoutTower0.evacuate();
+
+            fail();
+        } catch (InvalidUserActionException e) { }
     }
 }

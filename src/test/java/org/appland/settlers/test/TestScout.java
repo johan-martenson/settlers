@@ -369,7 +369,7 @@ public class TestScout {
 
             assertFalse(scout.isExactlyAtPoint());
 
-            Utils.waitForWorkerToBeExactlyOnPoint(scout, map);
+            Utils.waitForWorkerToBeExactlyOnPoint(scout);
         }
 
         assertEquals(scout.getTarget(), flag.getPosition());
@@ -1274,6 +1274,6 @@ public class TestScout {
         map.removeRoad(road0);
 
         // Verify that the scout walks offroad back to the headquarter
-        Utils.verifyWorkerWalksToTarget(map, scout, headquarter0.getPosition());
+        Utils.verifyWorkerWalksToTarget(scout, headquarter0.getPosition());
     }
 }

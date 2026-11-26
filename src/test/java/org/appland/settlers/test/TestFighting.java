@@ -194,10 +194,10 @@ public class TestFighting {
         assertFalse(attacker.isAttacking() && defender.isAttacking());
 
         // Wait for one of the soldiers to be dying
-        var dyingSoldier = Utils.waitForSoldierToBeDying(map, attacker, defender);
+        var dyingSoldier = Utils.waitForSoldierToBeDying(attacker, defender);
 
         // Wait for the dying soldier to die
-        Utils.waitForWorkerToDie(map, dyingSoldier);
+        Utils.waitForWorkerToDie(dyingSoldier);
 
         assertTrue(!map.getWorkers().contains(attacker) || !map.getWorkers().contains(defender));
 
@@ -282,11 +282,11 @@ public class TestFighting {
         for (int i = 0; i < 200; i++) {
 
             // Wait for the attacking general to get hit
-            Utils.waitForSoldierToGetHit(attackingGeneral, map);
+            Utils.waitForSoldierToGetHit(attackingGeneral);
 
             assertTrue(attackingGeneral.isGettingHit());
 
-            Utils.waitForSoldierToStopGettingHit(attackingGeneral, map);
+            Utils.waitForSoldierToStopGettingHit(attackingGeneral);
 
             assertFalse(attackingGeneral.isGettingHit());
 
@@ -353,11 +353,11 @@ public class TestFighting {
         for (int i = 0; i < 200; i++) {
 
             // Wait for the attacking general to get hit
-            Utils.waitForSoldierToGetHit(attackingGeneral, map);
+            Utils.waitForSoldierToGetHit(attackingGeneral);
 
             assertTrue(attackingGeneral.isGettingHit());
 
-            Utils.waitForSoldierToStopGettingHit(attackingGeneral, map);
+            Utils.waitForSoldierToStopGettingHit(attackingGeneral);
 
             assertFalse(attackingGeneral.isGettingHit());
 
@@ -424,11 +424,11 @@ public class TestFighting {
         for (int i = 0; i < 200; i++) {
 
             // Wait for the attacking general to get hit
-            Utils.waitForSoldierToGetHit(attackingGeneral, map);
+            Utils.waitForSoldierToGetHit(attackingGeneral);
 
             assertTrue(attackingGeneral.isGettingHit());
 
-            Utils.waitForSoldierToStopGettingHit(attackingGeneral, map);
+            Utils.waitForSoldierToStopGettingHit(attackingGeneral);
 
             assertFalse(attackingGeneral.isGettingHit());
 
@@ -495,11 +495,11 @@ public class TestFighting {
         for (int i = 0; i < 200; i++) {
 
             // Wait for the attacking general to get hit
-            Utils.waitForSoldierToGetHit(attackingGeneral, map);
+            Utils.waitForSoldierToGetHit(attackingGeneral);
 
             assertTrue(attackingGeneral.isGettingHit());
 
-            Utils.waitForSoldierToStopGettingHit(attackingGeneral, map);
+            Utils.waitForSoldierToStopGettingHit(attackingGeneral);
 
             assertFalse(attackingGeneral.isGettingHit());
 
@@ -566,11 +566,11 @@ public class TestFighting {
         for (int i = 0; i < 200; i++) {
 
             // Wait for the attacking general to get hit
-            Utils.waitForSoldierToGetHit(attackingGeneral, map);
+            Utils.waitForSoldierToGetHit(attackingGeneral);
 
             assertTrue(attackingGeneral.isGettingHit());
 
-            Utils.waitForSoldierToStopGettingHit(attackingGeneral, map);
+            Utils.waitForSoldierToStopGettingHit(attackingGeneral);
 
             assertFalse(attackingGeneral.isGettingHit());
 

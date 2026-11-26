@@ -1,6 +1,7 @@
 package org.appland.settlers.model.buildings;
 
 import org.appland.settlers.model.InvalidGameLogicException;
+import org.appland.settlers.model.InvalidUserActionException;
 import org.appland.settlers.model.Player;
 
 import java.util.ArrayList;
@@ -54,4 +55,9 @@ public class DonkeyFarm extends Building {
     public enum DonkeySlot {SLOT_2, SLOT_3, SLOT_1}
 
     public record BreedingDonkey(DonkeySlot slot) { }
+
+    @Override
+    public void evacuate() throws InvalidUserActionException {
+        throw new InvalidUserActionException("Can't evacuate donkey farm.");
+    }
 }

@@ -1414,7 +1414,7 @@ public class TestGameMonitoringOfWorkerActions {
         player2.monitorGameView(monitor2);
 
         // Wait for one of the soldiers to attack
-        Utils.waitForOneOfSoldiersToHit(map, attacker, defender);
+        Utils.waitForOneOfSoldiersToHit(attacker, defender);
 
         // Verify that an event was sent when there was an attack
         int hitsSeenByPlayer0 = Utils.countMonitoredWorkerActionForWorker(attacker, WorkerAction.HIT, monitor0)
@@ -1534,7 +1534,7 @@ public class TestGameMonitoringOfWorkerActions {
             assertFalse(defender.isFighting());
 
             // Wait for the fight to start
-            Utils.waitForFightToStart(map, attacker, defender);
+            Utils.waitForFightToStart(attacker, defender);
 
             // Find out if a soldier stands aside during the fight
             var soldierJumpingBack = (Soldier) null;
@@ -1594,7 +1594,7 @@ public class TestGameMonitoringOfWorkerActions {
 
             // Finish the fight if it's not done yet
             if (!attacker.isDying() && !defender.isDying()) {
-                Utils.waitForFightToEnd(map, attacker, defender);
+                Utils.waitForFightToEnd(attacker, defender);
             }
 
             // Handle the case where the attacker died
@@ -1616,7 +1616,7 @@ public class TestGameMonitoringOfWorkerActions {
                 var otherDefender = Utils.waitForSoldierNotDyingOutsideBuilding(player1);
 
                 // Wait for the fight to start
-                Utils.waitForFightToStart(map, attacker, otherDefender);
+                Utils.waitForFightToStart(attacker, otherDefender);
 
                 // Wait for the defender to beat the attacker
                 Utils.waitForSoldierToWinFight(otherDefender);
@@ -1725,7 +1725,7 @@ public class TestGameMonitoringOfWorkerActions {
             assertFalse(defender.isFighting());
 
             // Wait for the fight to start
-            Utils.waitForFightToStart(map, attacker, defender);
+            Utils.waitForFightToStart(attacker, defender);
 
             // Find out if a soldier stands aside during the fight
             var soldierStandingAside = (Soldier) null;
@@ -1785,7 +1785,7 @@ public class TestGameMonitoringOfWorkerActions {
 
             // Finish the fight if it's not done yet
             if (!attacker.isDying() && !defender.isDying()) {
-                Utils.waitForFightToEnd(map, attacker, defender);
+                Utils.waitForFightToEnd(attacker, defender);
             }
 
             // Handle the case where the attacker died
@@ -1808,7 +1808,7 @@ public class TestGameMonitoringOfWorkerActions {
                 var otherDefender = Utils.waitForSoldierNotDyingOutsideBuilding(player1);
 
                 // Wait for the fight to start
-                Utils.waitForFightToStart(map, attacker, otherDefender);
+                Utils.waitForFightToStart(attacker, otherDefender);
 
                 // Wait for the defender to beat the attacker
                 Utils.waitForSoldierToWinFight(otherDefender);
@@ -1912,7 +1912,7 @@ public class TestGameMonitoringOfWorkerActions {
         player2.monitorGameView(monitor2);
 
         // Wait for one of the soldiers to jump back
-        Utils.waitForOneOfSoldiersToGetHit(map, attacker, defender);
+        Utils.waitForOneOfSoldiersToGetHit(attacker, defender);
 
         // Verify that an event was sent when one of the soldiers jumped back
         int jumpBackSeenByPlayer0 = Utils.countMonitoredWorkerActionForWorker(attacker, WorkerAction.GET_HIT, monitor0)
@@ -2033,7 +2033,7 @@ public class TestGameMonitoringOfWorkerActions {
         player2.monitorGameView(monitor2);
 
         // Wait for one of the soldiers to jump back
-        Utils.waitForSoldierToBeDying(defender, map);
+        Utils.waitForSoldierToBeDying(defender);
 
         // Verify that an event was sent when the soldier is dying
         int deathsSeenByPlayer0 = Utils.countMonitoredWorkerActionForWorker(attacker, WorkerAction.DIE, monitor0)
@@ -2306,7 +2306,7 @@ public class TestGameMonitoringOfWorkerActions {
         player2.monitorGameView(monitor2);
 
         // Verify that an event is sent when the butcher starts to slaughter
-        Utils.waitForButcherToWork(butcher, map);
+        Utils.waitForButcherToWork(butcher);
 
         assertTrue(monitor0.getEvents().size() > 0);
         assertTrue(monitor0.getLastEvent().workersWithStartedActions().size() > 0);

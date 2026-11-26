@@ -2420,7 +2420,7 @@ public class TestPigFarm {
 
         assertEquals(pigBreeder0.getTarget(), storehouse.getPosition());
 
-        Utils.verifyWorkerWalksToTargetOnRoads(map, pigBreeder0, storehouse.getPosition());
+        Utils.verifyWorkerWalksToTargetOnRoads(pigBreeder0, storehouse.getPosition());
 
         assertFalse(map.getWorkers().contains(pigBreeder0));
     }
@@ -2687,5 +2687,36 @@ public class TestPigFarm {
         Utils.fastForwardUntilWorkerReachesPoint(pigBreeder, pigBreeder.getTarget());
 
         assertTrue(pigBreeder.isDead());
+    }
+
+
+    @Test
+    public void testCannotEvacuatePigFarm() throws Exception {
+
+        // Start new game
+        var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
+        var map = new GameMap(List.of(player0), 20, 21);
+
+        // Place headquarters
+        var point0 = new Point(5, 5);
+        var headquarter = map.placeBuilding(new Headquarter(player0), point0);
+
+        // Place pig farm
+        var point3 = new Point(10, 6);
+        var pigFarm = map.placeBuilding(new PigFarm(player0), point3);
+
+        // Connect the pig farm with the headquarters
+        var road0 = map.placeAutoSelectedRoad(player0, pigFarm.getFlag(), headquarter.getFlag());
+
+        // Wait for the pig farm to get constructed and occupied
+        Utils.waitForBuildingToBeConstructed(pigFarm);
+        var pigBreeder = Utils.waitForNonMilitaryBuildingToGetPopulated(pigFarm);
+
+        // Verify that the pig farm can't be evacuated
+        try {
+            pigFarm.evacuate();
+
+            fail();
+        } catch (InvalidUserActionException e) { }
     }
 }
