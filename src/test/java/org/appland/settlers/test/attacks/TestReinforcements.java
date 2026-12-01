@@ -136,7 +136,7 @@ public class TestReinforcements {
 
         Utils.adjustInventoryTo(headquarter0, PRIVATE, 8);
         Utils.adjustInventoryTo(headquarter1, PRIVATE, 4);
-        Utils.adjustInventoryTo(headquarter1, GENERAL, 5);
+        Utils.adjustInventoryTo(headquarter1, GENERAL, 9);
 
         // Keep two generals in reserve for the headquarters
         headquarter1.setReservedSoldiers(GENERAL_RANK, 2);
@@ -159,7 +159,7 @@ public class TestReinforcements {
 
         assertEquals(4, fortress.getHostedSoldiers().size());
         assertTrue(fortress.getHostedSoldiers().stream().allMatch(soldier -> soldier.getRank().toMaterial() == PRIVATE));
-        assertEquals(5, headquarter1.getHostedSoldiersWithRank(GENERAL_RANK));
+        assertEquals(9, headquarter1.getHostedSoldiersWithRank(GENERAL_RANK));
         assertTrue(Utils.findSoldiersOutsideBuilding(player1).isEmpty());
 
         // Let player 0 attack player 1's headquarters

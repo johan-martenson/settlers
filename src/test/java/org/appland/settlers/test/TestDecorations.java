@@ -19,12 +19,11 @@ import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Set;
 
-import static org.appland.settlers.model.DecorationType.STONE;
 import static org.appland.settlers.model.DecorationType.*;
+import static org.appland.settlers.model.DecorationType.STONE;
 import static org.appland.settlers.model.Material.*;
 import static org.appland.settlers.model.Size.LARGE;
 import static org.appland.settlers.model.Stone.StoneType.STONE_1;
@@ -99,8 +98,7 @@ public class TestDecorations {
 
             // Create new game map
             var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-            var players = new ArrayList<Player>();            players.add(player0);
-            var map = new GameMap(players, 100, 101);
+            var map = new GameMap(List.of(player0), 100, 101);
 
             // Place headquarters
             var point0 = new Point(5, 27);
@@ -127,8 +125,7 @@ public class TestDecorations {
 
             // Create new game map
             var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-            var players = new ArrayList<Player>();            players.add(player0);
-            var map = new GameMap(players, 100, 101);
+            var map = new GameMap(List.of(player0), 100, 101);
 
             // Place headquarters
             var point0 = new Point(5, 27);
@@ -158,8 +155,7 @@ public class TestDecorations {
 
             // Create new game map
             var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-            var players = new ArrayList<Player>();            players.add(player0);
-            var map = new GameMap(players, 100, 101);
+            var map = new GameMap(List.of(player0), 100, 101);
 
             // Place headquarters
             var point0 = new Point(5, 27);
@@ -189,8 +185,7 @@ public class TestDecorations {
 
             // Create new game map
             var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-            var players = new ArrayList<Player>();            players.add(player0);
-            var map = new GameMap(players, 100, 101);
+            var map = new GameMap(List.of(player0), 100, 101);
 
             // Place headquarters
             var point0 = new Point(5, 27);
@@ -224,8 +219,7 @@ public class TestDecorations {
 
             // Create new game map
             var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-            var players = new ArrayList<Player>();            players.add(player0);
-            var map = new GameMap(players, 100, 101);
+            var map = new GameMap(List.of(player0), 100, 101);
 
             // Place decorations that should not have any impact on the game all over the map
             for (int x = 0; x < 100; x++) {
@@ -290,13 +284,7 @@ public class TestDecorations {
         // Create player list with two players
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
         var player1 = new Player("Player 1", PlayerColor.GREEN, Nation.ROMANS, PlayerType.HUMAN);
-
-        var players = new LinkedList<Player>();
-        players.add(player0);
-        players.add(player1);
-
-        // Create game map choosing two players
-        var map = new GameMap(players, 100, 101);
+        var map = new GameMap(List.of(player0, player1), 100, 101);
 
         // Place player 0's headquarters
         var point0 = new Point(9, 5);
@@ -381,7 +369,7 @@ public class TestDecorations {
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
         var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 15, 15);
+        var map = new GameMap(List.of(player0), 15, 15);
 
         // Place headquarter
         var point0 = new Point(10, 10);
@@ -423,8 +411,7 @@ public class TestDecorations {
 
             // Create single player game
             var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-            var players = new ArrayList<Player>();            players.add(player0);
-            var map = new GameMap(players, 30, 31);
+            var map = new GameMap(List.of(player0), 30, 31);
 
             // Place headquarter
             var point0 = new Point(10, 10);

@@ -22,7 +22,6 @@ import org.appland.settlers.model.buildings.Headquarter;
 import org.appland.settlers.model.buildings.Woodcutter;
 import org.junit.Test;
 
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
@@ -323,8 +322,7 @@ public class TestHeadquarter {
 
         // Start single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 15, 15);
+        var map = new GameMap(List.of(player0), 15, 15);
 
         // Place headquarters
         var point0 = new Point(5, 5);
@@ -339,8 +337,7 @@ public class TestHeadquarter {
 
         // Start single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 15, 15);
+        var map = new GameMap(List.of(player0), 15, 15);
 
         // Place headquarters
         var point0 = new Point(5, 5);
@@ -355,8 +352,7 @@ public class TestHeadquarter {
 
         // Start single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 15, 15);
+        var map = new GameMap(List.of(player0), 15, 15);
 
         // Place headquarters
         var point0 = new Point(5, 5);
@@ -372,8 +368,7 @@ public class TestHeadquarter {
 
         // Start single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
         // Place headquarters
         var point0 = new Point(5, 5);
@@ -417,8 +412,7 @@ public class TestHeadquarter {
 
         // Start single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
         // Place headquarters
         var point0 = new Point(5, 5);
@@ -437,8 +431,7 @@ public class TestHeadquarter {
 
         // Start single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
         // Place headquarters
         var point0 = new Point(5, 5);
@@ -457,8 +450,7 @@ public class TestHeadquarter {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
         // Place headquarters
         var point0 = new Point(5, 5);
@@ -473,8 +465,7 @@ public class TestHeadquarter {
 
         // Create single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
         // Place headquarters
         var point0 = new Point(5, 5);
@@ -494,8 +485,7 @@ public class TestHeadquarter {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
         // Place headquarters
         var point0 = new Point(5, 5);
@@ -510,8 +500,7 @@ public class TestHeadquarter {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 40, 41);
+        var map = new GameMap(List.of(player0), 40, 41);
 
         // Place headquarters
         var point0 = new Point(5, 5);
@@ -530,8 +519,7 @@ public class TestHeadquarter {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 80, 81);
+        var map = new GameMap(List.of(player0), 80, 81);
 
         // Place headquarters
         var point0 = new Point(30, 30);
@@ -591,8 +579,7 @@ public class TestHeadquarter {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 80, 81);
+        var map = new GameMap(List.of(player0), 80, 81);
 
         // Place headquarters
         var point0 = new Point(30, 30);
@@ -628,8 +615,7 @@ public class TestHeadquarter {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 80, 81);
+        var map = new GameMap(List.of(player0), 80, 81);
 
         // Place headquarters
         var point0 = new Point(30, 30);
@@ -666,8 +652,7 @@ public class TestHeadquarter {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 80, 81);
+        var map = new GameMap(List.of(player0), 80, 81);
 
         // Place headquarters
         var point0 = new Point(4, 4);
@@ -685,8 +670,7 @@ public class TestHeadquarter {
 
         // Starting new game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 80, 81);
+        var map = new GameMap(List.of(player0), 80, 81);
 
         // Place headquarters
         var point0 = new Point(4, 4);
@@ -704,8 +688,7 @@ public class TestHeadquarter {
 
         // Start single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 15, 15);
+        var map = new GameMap(List.of(player0), 15, 15);
 
         // Place headquarters
         var point0 = new Point(5, 5);
@@ -750,8 +733,7 @@ public class TestHeadquarter {
 
         // Start single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 15, 15);
+        var map = new GameMap(List.of(player0), 15, 15);
 
         // Place headquarters
         var point0 = new Point(5, 5);
@@ -807,8 +789,7 @@ public class TestHeadquarter {
 
         // Start single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 15, 15);
+        var map = new GameMap(List.of(player0), 15, 15);
 
         // Place headquarters
         var point0 = new Point(5, 5);
@@ -866,8 +847,7 @@ public class TestHeadquarter {
 
         // Start single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 15, 15);
+        var map = new GameMap(List.of(player0), 15, 15);
 
         // Place headquarters
         var point0 = new Point(5, 5);
@@ -923,8 +903,7 @@ public class TestHeadquarter {
 
         // Start single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 15, 15);
+        var map = new GameMap(List.of(player0), 15, 15);
 
         // Place headquarters
         var point0 = new Point(5, 5);
@@ -977,8 +956,7 @@ public class TestHeadquarter {
 
         // Start single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 15, 15);
+        var map = new GameMap(List.of(player0), 15, 15);
 
         // Place headquarters
         var point0 = new Point(5, 5);
@@ -1031,8 +1009,7 @@ public class TestHeadquarter {
 
         // Start single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 15, 15);
+        var map = new GameMap(List.of(player0), 15, 15);
 
         // Place headquarters
         var point0 = new Point(5, 5);
@@ -1087,8 +1064,7 @@ public class TestHeadquarter {
 
         // Start single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 15, 15);
+        var map = new GameMap(List.of(player0), 15, 15);
 
         // Place headquarters
         var point0 = new Point(5, 5);
@@ -1140,8 +1116,7 @@ public class TestHeadquarter {
 
         // Start single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 15, 15);
+        var map = new GameMap(List.of(player0), 15, 15);
 
         // Place headquarters
         var point0 = new Point(5, 5);
@@ -1193,8 +1168,7 @@ public class TestHeadquarter {
 
         // Start single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 15, 15);
+        var map = new GameMap(List.of(player0), 15, 15);
 
         // Place headquarters
         var point0 = new Point(5, 5);
@@ -1246,8 +1220,7 @@ public class TestHeadquarter {
 
         // Start single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 15, 15);
+        var map = new GameMap(List.of(player0), 15, 15);
 
         // Place headquarters
         var point0 = new Point(5, 5);
@@ -1299,8 +1272,7 @@ public class TestHeadquarter {
 
         // Start single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 15, 15);
+        var map = new GameMap(List.of(player0), 15, 15);
 
         // Place headquarters
         var point0 = new Point(5, 5);
@@ -1352,8 +1324,7 @@ public class TestHeadquarter {
 
         // Start single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 15, 15);
+        var map = new GameMap(List.of(player0), 15, 15);
 
         // Place headquarters
         var point0 = new Point(5, 5);
@@ -1384,8 +1355,7 @@ public class TestHeadquarter {
 
         // Start single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 15, 15);
+        var map = new GameMap(List.of(player0), 15, 15);
 
         // Place headquarters
         var point0 = new Point(5, 5);
@@ -1416,8 +1386,7 @@ public class TestHeadquarter {
 
         // Start single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 15, 15);
+        var map = new GameMap(List.of(player0), 15, 15);
 
         // Place headquarters
         var point0 = new Point(5, 5);
@@ -1448,8 +1417,7 @@ public class TestHeadquarter {
 
         // Start single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 15, 15);
+        var map = new GameMap(List.of(player0), 15, 15);
 
         // Place headquarters
         var point0 = new Point(5, 5);
@@ -1480,8 +1448,7 @@ public class TestHeadquarter {
 
         // Start single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 15, 15);
+        var map = new GameMap(List.of(player0), 15, 15);
 
         // Place headquarters
         var point0 = new Point(5, 5);
@@ -1512,8 +1479,7 @@ public class TestHeadquarter {
 
         // Start single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 15, 15);
+        var map = new GameMap(List.of(player0), 15, 15);
 
         // Place headquarters
         var point0 = new Point(5, 5);
@@ -1570,8 +1536,7 @@ public class TestHeadquarter {
 
         // Start single player game
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
-        var players = new ArrayList<Player>();        players.add(player0);
-        var map = new GameMap(players, 15, 15);
+        var map = new GameMap(List.of(player0), 15, 15);
 
         // Place headquarters
         var point0 = new Point(5, 5);
@@ -1621,13 +1586,7 @@ public class TestHeadquarter {
         // Create player list with two players
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
         var player1 = new Player("Player 1", PlayerColor.GREEN, Nation.ROMANS, PlayerType.HUMAN);
-
-        var players = new LinkedList<Player>();
-        players.add(player0);
-        players.add(player1);
-
-        // Create game map choosing two players
-        var map = new GameMap(players, 100, 101);
+        var map = new GameMap(List.of(player0, player1), 100, 101);
 
         // Place player 0's headquarters
         var point0 = new Point(9, 5);
@@ -1694,13 +1653,7 @@ public class TestHeadquarter {
         // Create player list with two players
         var player0 = new Player("Player 0", PlayerColor.BLUE, Nation.ROMANS, PlayerType.HUMAN);
         var player1 = new Player("Player 1", PlayerColor.GREEN, Nation.ROMANS, PlayerType.HUMAN);
-
-        var players = new LinkedList<Player>();
-        players.add(player0);
-        players.add(player1);
-
-        // Create game map choosing two players
-        var map = new GameMap(players, 100, 101);
+        var map = new GameMap(List.of(player0, player1), 100, 101);
 
         // Place player 0's headquarters
         var point0 = new Point(9, 5);
@@ -1761,7 +1714,7 @@ public class TestHeadquarter {
         players.add(player0);
 
         // Create game map choosing two players
-        var map = new GameMap(players, 100, 101);
+        var map = new GameMap(List.of(player0), 100, 101);
 
         // Place player 0's headquarters
         var point0 = new Point(9, 5);
